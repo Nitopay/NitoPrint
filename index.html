@@ -15,6 +15,7 @@
       --navy-soft: #1e3566;
       --accent: #0f766e;
       --pink: #e11d63;
+      --wa: #16a34a;
       --bg: #f4f6fa;
       --card: #ffffff;
       --text: #0f172a;
@@ -160,6 +161,34 @@
       letter-spacing: -0.01em;
     }
 
+    .style-bar {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    @media (max-width: 540px) {
+      .style-bar { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    .style-btn {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 9px 10px;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .style-btn.active {
+      background: var(--navy);
+      color: #fff;
+      border-color: var(--navy);
+    }
+
     .grid-2 {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -196,12 +225,6 @@
       box-shadow: 0 0 0 3px rgba(30, 53, 102, 0.08);
     }
 
-    input[readonly] {
-      background: #f8fafc;
-      color: #0f172a;
-      font-weight: 600;
-    }
-
     textarea {
       resize: vertical;
       min-height: 70px;
@@ -212,6 +235,14 @@
       flex-wrap: wrap;
       gap: 8px;
       margin-top: 4px;
+    }
+
+    .btn-row-center {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 12px;
     }
 
     button {
@@ -231,6 +262,7 @@
     .btn-primary { background: var(--navy); color: #fff; }
     .btn-accent { background: var(--accent); color: #fff; }
     .btn-pink { background: var(--pink); color: #fff; }
+    .btn-wa { background: var(--wa); color: #fff; }
     .btn-outline { background: #fff; color: var(--navy); border: 1px solid #cbd5e1; }
     .btn-danger { background: #dc2626; color: #fff; }
     button:disabled { opacity: 0.5; cursor: not-allowed; }
@@ -254,8 +286,7 @@
       margin: 0 auto 10px;
     }
 
-    .extra-fields-box {
-      display: none;
+    .style-extra-fields {
       border-top: 1px dashed var(--border);
       padding-top: 12px;
       margin-top: 4px;
@@ -287,12 +318,12 @@
     .receipt .row { display: flex; justify-content: space-between; gap: 6px; margin: 2px 0; }
     .receipt .row span:last-child { text-align: right; word-break: break-word; }
     .receipt .token-box {
-      margin: 4px 0;
-      padding: 4px;
-      border: 1px dashed #000;
+      margin: 5px 0;
+      padding: 5px 4px;
+      border: 1px solid #000;
       text-align: center;
       font-weight: bold;
-      letter-spacing: 0.4px;
+      letter-spacing: 0.3px;
       word-break: break-all;
     }
 
@@ -441,12 +472,6 @@
       padding: 20px;
       box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
     }
-
-    @media print {
-      body * { visibility: hidden; }
-      .receipt, .receipt * { visibility: visible; }
-      .receipt { position: fixed; left: 0; top: 0; width: 58mm; border: none; padding: 0; }
-    }
   </style>
 </head>
 <body>
@@ -590,24 +615,27 @@
       <div id="pendingList">Memuat data...</div>
     </div>
 
-    <!-- 1. PALING ATAS: PREVIEW STRUK -->
+    <!-- 1. PALING ATAS: PILIH STYLE & PREVIEW STRUK + TOMBOL CETAK & BAGIKAN WA -->
     <div class="card">
       <h2>Preview Struk Thermal (58mm)</h2>
+
+      <div class="style-bar" id="styleBar">
+        <button type="button" class="style-btn active" data-style="bank">1. Style Bank</button>
+        <button type="button" class="style-btn" data-style="ewallet">2. Style E-Wallet</button>
+        <button type="button" class="style-btn" data-style="token">3. Style Token Listrik</button>
+        <button type="button" class="style-btn" data-style="tagihan">4. Style Tagihan</button>
+      </div>
+
       <div class="receipt-wrapper">
         <div class="receipt" id="receiptPreview">
-          <div class="center bold">STRUK BUKTI TRANSAKSI</div>
+          <div class="center bold" id="rHeaderTitle">STRUK BUKTI TRANSAKSI</div>
           <div class="center bold" id="rShopName">NITOPAY / NITOPRINT</div>
           <div class="center" id="rShopAddress">Gunung Talang, Kab. Solok</div>
           <div class="center" id="rShopPhone">NITOPAY DIGITAL</div>
           <div class="line"></div>
           <div class="center bold" id="rStatus">-</div>
           <div class="line"></div>
-          <div class="row"><span>Tanggal</span><span id="rTanggal">-</span></div>
-          <div class="row"><span>Layanan</span><span id="rChannel">-</span></div>
-          <div class="row"><span>Tujuan</span><span id="rTujuan">-</span></div>
-          <div class="row"><span>No. Rek/HP/ID</span><span id="rNorek">-</span></div>
-          <div class="row"><span>No. Ref</span><span id="rRef">-</span></div>
-          <div id="rDynamicRows"></div>
+          <div id="rBodyRows"></div>
           <div id="rTokenBox" class="token-box" style="display:none;"></div>
           <div class="line"></div>
           <div class="row"><span>Nominal</span><span id="rNominal">Rp0</span></div>
@@ -617,16 +645,22 @@
           <div class="center" id="rFooter">Simpan struk ini sebagai bukti transaksi sah. Terima kasih!</div>
         </div>
       </div>
+
+      <div class="btn-row-center">
+        <button type="button" class="btn-outline" id="btnConnectBt">Hubungkan Printer BT</button>
+        <button type="button" class="btn-accent" id="btnPrintBt" disabled>Cetak Struk BT</button>
+        <button type="button" class="btn-wa" id="btnShareWa">Bagikan WA</button>
+      </div>
     </div>
 
-    <!-- 2. DI BAWAHNYA: UPLOAD / BAGIKAN FILE & HAPUS FOTO -->
+    <!-- 2. UPLOAD / BAGIKAN FILE & HAPUS FOTO -->
     <div class="card">
       <h2>Upload atau Bagikan Bukti Transaksi</h2>
       <label for="screenshotInput">Pilih Gambar Bukti Transaksi</label>
       <input type="file" id="screenshotInput" accept="image/*" />
 
       <div id="previewBox" class="preview-box">
-        <img id="imgPreview" class="preview-img" alt="Preview bukti transfer" />
+        <img id="imgPreview" class="preview-img" alt="Preview bukti transaksi" />
         <button type="button" class="btn-danger btn-mini" id="btnRemovePhoto">Hapus Foto</button>
       </div>
 
@@ -637,13 +671,13 @@
       </div>
     </div>
 
-    <!-- 3. DI BAWAHNYA LAGI: DETAIL TRANSAKSI -->
+    <!-- 3. DETAIL TRANSAKSI SESUAI STYLE -->
     <div class="card">
       <h2>Detail Transaksi</h2>
       <div class="grid-2">
         <div>
           <label for="channel">Layanan / Metode</label>
-          <input type="text" id="channel" readonly placeholder="-" />
+          <input type="text" id="channel" placeholder="-" />
         </div>
         <div>
           <label for="statusTrx">Status Transaksi</label>
@@ -657,11 +691,11 @@
 
       <div class="grid-2">
         <div>
-          <label for="tujuan">Tujuan / Penerima / Tagihan</label>
+          <label for="tujuan" id="lblTujuan">Nama Penerima / Tujuan</label>
           <input type="text" id="tujuan" placeholder="-" />
         </div>
         <div>
-          <label for="norek">No. Rek / HP / ID Pelanggan</label>
+          <label for="norek" id="lblNorek">No. Rekening / Akun</label>
           <input type="text" id="norek" placeholder="-" />
         </div>
       </div>
@@ -679,7 +713,7 @@
 
       <div class="grid-2">
         <div>
-          <label for="tanggal">Tanggal & Waktu (Angka)</label>
+          <label for="tanggal">Tanggal & Waktu</label>
           <input type="text" id="tanggal" placeholder="-" />
         </div>
         <div>
@@ -688,21 +722,37 @@
         </div>
       </div>
 
-      <div id="dynamicFieldsBox" class="extra-fields-box"></div>
+      <!-- Bidang khusus sesuai Style yang dipilih -->
+      <div id="styleTokenFields" class="style-extra-fields" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label for="tokenCode">Nomor Token (20 Digit)</label>
+            <input type="text" id="tokenCode" placeholder="XXXX-XXXX-XXXX-XXXX-XXXX" />
+          </div>
+          <div>
+            <label for="dayaKwh">Tarif / Daya / kWh</label>
+            <input type="text" id="dayaKwh" placeholder="-" />
+          </div>
+        </div>
+      </div>
 
-      <div class="btn-row">
-        <button type="button" class="btn-outline" id="btnConnectBt">1. Hubungkan Printer BT</button>
-        <button type="button" class="btn-accent" id="btnPrintBt" disabled>2. Cetak ke Printer BT</button>
-        <button type="button" class="btn-outline" id="btnPrintBrowser">Print Browser / PDF</button>
+      <div id="styleTagihanFields" class="style-extra-fields" style="display:none;">
+        <div class="grid-2">
+          <div>
+            <label for="jenisTagihan">Jenis Tagihan</label>
+            <input type="text" id="jenisTagihan" placeholder="Contoh: PLN Pascabayar / PDAM / BPJS" />
+          </div>
+          <div>
+            <label for="periodeTagihan">Periode / Info Tagihan</label>
+            <input type="text" id="periodeTagihan" placeholder="-" />
+          </div>
+        </div>
       </div>
     </div>
   </div>
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
-    // Opsional: isi URL Web App Google Apps Script AI Proxy jika ingin pembacaan langsung oleh AI
-    const AI_PROXY_URL = "";
-
     const LICENSE_STORAGE_KEY = "nitoprint_license_session";
     const TRIAL_USED_KEY = "nitoprint_trial_used_count";
     const DEVICE_FP_KEY = "nitoprint_device_fp";
@@ -741,6 +791,18 @@
       btnOpenAgentModal: document.getElementById("btnOpenAgentModal"),
       btnCloseAgentModal: document.getElementById("btnCloseAgentModal"),
       btnSaveAgent: document.getElementById("btnSaveAgent"),
+      styleBar: document.getElementById("styleBar"),
+      rHeaderTitle: document.getElementById("rHeaderTitle"),
+      rBodyRows: document.getElementById("rBodyRows"),
+      rTokenBox: document.getElementById("rTokenBox"),
+      lblTujuan: document.getElementById("lblTujuan"),
+      lblNorek: document.getElementById("lblNorek"),
+      styleTokenFields: document.getElementById("styleTokenFields"),
+      styleTagihanFields: document.getElementById("styleTagihanFields"),
+      tokenCode: document.getElementById("tokenCode"),
+      dayaKwh: document.getElementById("dayaKwh"),
+      jenisTagihan: document.getElementById("jenisTagihan"),
+      periodeTagihan: document.getElementById("periodeTagihan"),
       screenshotInput: document.getElementById("screenshotInput"),
       previewBox: document.getElementById("previewBox"),
       imgPreview: document.getElementById("imgPreview"),
@@ -755,27 +817,61 @@
       adminFee: document.getElementById("adminFee"),
       tanggal: document.getElementById("tanggal"),
       refId: document.getElementById("refId"),
-      dynamicFieldsBox: document.getElementById("dynamicFieldsBox"),
-      rDynamicRows: document.getElementById("rDynamicRows"),
-      rTokenBox: document.getElementById("rTokenBox"),
       shopName: document.getElementById("shopName"),
       shopPhone: document.getElementById("shopPhone"),
       shopAddress: document.getElementById("shopAddress"),
       shopFooter: document.getElementById("shopFooter"),
-      btnPrintBrowser: document.getElementById("btnPrintBrowser"),
       btnConnectBt: document.getElementById("btnConnectBt"),
-      btnPrintBt: document.getElementById("btnPrintBt")
+      btnPrintBt: document.getElementById("btnPrintBt"),
+      btnShareWa: document.getElementById("btnShareWa")
     };
 
+    let currentStyle = "bank"; // "bank" | "ewallet" | "token" | "tagihan"
     let deferredInstallPrompt = null;
     let btDevice = null;
     let btCharacteristic = null;
-    let dynamicExtras = [];
 
     window.addEventListener("load", () => {
       setTimeout(() => {
         if (els.splashScreen) els.splashScreen.classList.add("hidden");
       }, 1000);
+    });
+
+    function setActiveStyle(styleName) {
+      currentStyle = styleName;
+      els.styleBar.querySelectorAll(".style-btn").forEach(btn => {
+        btn.classList.toggle("active", btn.getAttribute("data-style") === styleName);
+      });
+
+      if (styleName === "bank") {
+        els.lblTujuan.textContent = "Nama Penerima / Tujuan Bank";
+        els.lblNorek.textContent = "No. Rekening Tujuan";
+        els.styleTokenFields.style.display = "none";
+        els.styleTagihanFields.style.display = "none";
+      } else if (styleName === "ewallet") {
+        els.lblTujuan.textContent = "Nama Akun / Penerima";
+        els.lblNorek.textContent = "No. HP / ID E-Wallet";
+        els.styleTokenFields.style.display = "none";
+        els.styleTagihanFields.style.display = "none";
+      } else if (styleName === "token") {
+        els.lblTujuan.textContent = "Nama Pelanggan";
+        els.lblNorek.textContent = "No. Meter / ID Pelanggan";
+        els.styleTokenFields.style.display = "block";
+        els.styleTagihanFields.style.display = "none";
+      } else if (styleName === "tagihan") {
+        els.lblTujuan.textContent = "Nama Pelanggan / Tujuan";
+        els.lblNorek.textContent = "ID Pelanggan / No. Tagihan";
+        els.styleTokenFields.style.display = "none";
+        els.styleTagihanFields.style.display = "block";
+      }
+
+      updatePreview();
+    }
+
+    els.styleBar.querySelectorAll(".style-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        setActiveStyle(btn.getAttribute("data-style"));
+      });
     });
 
     function isStandaloneInstalled() {
@@ -1201,7 +1297,6 @@
     }
 
     function clearTransactionDetailsOnly() {
-      dynamicExtras = [];
       els.channel.value = "";
       els.statusTrx.value = "-";
       els.tujuan.value = "";
@@ -1210,7 +1305,10 @@
       els.adminFee.value = "0";
       els.tanggal.value = "";
       els.refId.value = "";
-      renderDynamicFieldsAndReceipt();
+      els.tokenCode.value = "";
+      els.dayaKwh.value = "";
+      els.jenisTagihan.value = "";
+      els.periodeTagihan.value = "";
       updatePreview();
     }
 
@@ -1223,71 +1321,6 @@
     }
 
     els.btnRemovePhoto.addEventListener("click", resetAllWhenPhotoRemoved);
-
-    async function blobToBase64(blob) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
-        reader.onerror = reject;
-        reader.readAsDataURL(blob);
-      });
-    }
-
-    async function tryParseWithAiProxy(ocrText, blobOrFile) {
-      if (!AI_PROXY_URL) return null;
-      try {
-        const payload = {
-          action: "parse_receipt",
-          text: ocrText || ""
-        };
-        if (blobOrFile) {
-          payload.imageBase64 = await blobToBase64(blobOrFile);
-          payload.mimeType = blobOrFile.type || "image/jpeg";
-        }
-        const res = await fetch(AI_PROXY_URL, {
-          method: "POST",
-          headers: { "Content-Type": "text/plain;charset=utf-8" },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) return null;
-        const data = await res.json();
-        return data && data.ok && data.parsed ? data.parsed : null;
-      } catch (_) {
-        return null;
-      }
-    }
-
-    function applyAiParsedData(p) {
-      clearTransactionDetailsOnly();
-      if (p.layanan) els.channel.value = String(p.layanan).trim();
-      if (p.status) {
-        const st = String(p.status).toUpperCase();
-        els.statusTrx.value = st.includes("GAGAL") || st.includes("FAILED") ? "TRANSAKSI GAGAL" : "TRANSAKSI BERHASIL";
-      }
-      if (p.tujuan) els.tujuan.value = String(p.tujuan).trim();
-      if (p.norek) els.norek.value = String(p.norek).trim();
-      if (p.nominal !== undefined && p.nominal !== null && p.nominal !== "") els.nominal.value = Number(p.nominal) || 0;
-      if (p.biayaAdmin !== undefined && p.biayaAdmin !== null && p.biayaAdmin !== "") els.adminFee.value = Number(p.biayaAdmin) || 0;
-      if (p.tanggal) els.tanggal.value = String(p.tanggal).trim();
-      if (p.noRef) els.refId.value = String(p.noRef).trim();
-
-      if (p.tokenListrik) {
-        dynamicExtras.push({ label: "Token Listrik", value: String(p.tokenListrik).trim(), isToken: true });
-      }
-      if (Array.isArray(p.extras)) {
-        p.extras.forEach(item => {
-          if (item && item.label && item.value) {
-            dynamicExtras.push({
-              label: String(item.label).trim(),
-              value: String(item.value).trim(),
-              isToken: Boolean(item.isToken)
-            });
-          }
-        });
-      }
-      renderDynamicFieldsAndReceipt();
-      updatePreview();
-    }
 
     async function checkIncomingSharedPayload() {
       if (!("caches" in window)) return;
@@ -1318,48 +1351,6 @@
       return "Rp" + n.toLocaleString("id-ID");
     }
 
-    function renderDynamicFieldsAndReceipt() {
-      const nonToken = dynamicExtras.filter(x => !x.isToken && x.value);
-      const tokens = dynamicExtras.filter(x => x.isToken && x.value);
-
-      if (nonToken.length > 0) {
-        els.dynamicFieldsBox.style.display = "block";
-        els.dynamicFieldsBox.innerHTML = '<div class="grid-2">' + nonToken.map((item, idx) => `
-          <div>
-            <label>${escapeHtml(item.label)}</label>
-            <input type="text" data-dyn-idx="${idx}" class="dyn-input" value="${escapeHtml(item.value)}" />
-          </div>
-        `).join("") + "</div>";
-
-        els.dynamicFieldsBox.querySelectorAll(".dyn-input").forEach(inp => {
-          inp.addEventListener("input", (e) => {
-            const i = Number(e.target.getAttribute("data-dyn-idx"));
-            if (dynamicExtras[i]) {
-              dynamicExtras[i].value = e.target.value;
-              updatePreview();
-            }
-          });
-        });
-      } else {
-        els.dynamicFieldsBox.style.display = "none";
-        els.dynamicFieldsBox.innerHTML = "";
-      }
-
-      els.rDynamicRows.innerHTML = nonToken.map(item =>
-        `<div class="row"><span>${escapeHtml(item.label)}</span><span>${escapeHtml(item.value)}</span></div>`
-      ).join("");
-
-      if (tokens.length > 0) {
-        els.rTokenBox.style.display = "block";
-        els.rTokenBox.innerHTML = tokens.map(t =>
-          `<div style="font-size:10px;font-weight:normal;">${escapeHtml(t.label)}</div><div>${escapeHtml(t.value)}</div>`
-        ).join("");
-      } else {
-        els.rTokenBox.style.display = "none";
-        els.rTokenBox.innerHTML = "";
-      }
-    }
-
     function escapeHtml(s) {
       return String(s || "")
         .replace(/&/g, "&amp;")
@@ -1368,21 +1359,76 @@
         .replace(/"/g, "&quot;");
     }
 
+    function getStyleRows() {
+      const rows = [];
+      const tgl = els.tanggal.value || "-";
+      const lay = els.channel.value || "-";
+      const tuj = els.tujuan.value || "-";
+      const rek = els.norek.value || "-";
+      const ref = els.refId.value || "-";
+
+      if (currentStyle === "bank") {
+        rows.push(["Tanggal", tgl]);
+        rows.push(["Bank / Layanan", lay]);
+        rows.push(["Penerima", tuj]);
+        rows.push(["No. Rekening", rek]);
+        rows.push(["No. Ref", ref]);
+      } else if (currentStyle === "ewallet") {
+        rows.push(["Tanggal", tgl]);
+        rows.push(["E-Wallet", lay]);
+        rows.push(["Nama Akun", tuj]);
+        rows.push(["No. HP / ID", rek]);
+        rows.push(["No. Ref", ref]);
+      } else if (currentStyle === "token") {
+        rows.push(["Tanggal", tgl]);
+        rows.push(["Layanan", lay || "Token Listrik"]);
+        rows.push(["Pelanggan", tuj]);
+        rows.push(["No. Meter", rek]);
+        if (els.dayaKwh.value) rows.push(["Tarif/Daya", els.dayaKwh.value]);
+        rows.push(["No. Ref", ref]);
+      } else if (currentStyle === "tagihan") {
+        rows.push(["Tanggal", tgl]);
+        rows.push(["Tagihan", els.jenisTagihan.value || lay || "Tagihan"]);
+        rows.push(["Pelanggan", tuj]);
+        rows.push(["ID / No. Tag", rek]);
+        if (els.periodeTagihan.value) rows.push(["Periode", els.periodeTagihan.value]);
+        rows.push(["No. Ref", ref]);
+      }
+      return rows;
+    }
+
     function updatePreview() {
       const nom = Number(els.nominal.value) || 0;
       const adm = Number(els.adminFee.value) || 0;
       const tot = nom + adm;
 
+      const titles = {
+        bank: "STRUK TRANSFER BANK",
+        ewallet: "STRUK E-WALLET",
+        token: "STRUK TOKEN LISTRIK",
+        tagihan: "STRUK PEMBAYARAN TAGIHAN"
+      };
+
+      els.rHeaderTitle.textContent = titles[currentStyle] || "STRUK BUKTI TRANSAKSI";
       document.getElementById("rShopName").textContent = els.shopName.value || "NITOPRINT";
       document.getElementById("rShopAddress").textContent = els.shopAddress.value || "";
       document.getElementById("rShopPhone").textContent = els.shopPhone.value || "";
       document.getElementById("rShopPhone").style.display = els.shopPhone.value ? "block" : "none";
       document.getElementById("rStatus").textContent = els.statusTrx.value || "-";
-      document.getElementById("rTanggal").textContent = els.tanggal.value || "-";
-      document.getElementById("rChannel").textContent = els.channel.value || "-";
-      document.getElementById("rTujuan").textContent = els.tujuan.value || "-";
-      document.getElementById("rNorek").textContent = els.norek.value || "-";
-      document.getElementById("rRef").textContent = els.refId.value || "-";
+
+      const rows = getStyleRows();
+      els.rBodyRows.innerHTML = rows.map(([k, v]) =>
+        `<div class="row"><span>${escapeHtml(k)}</span><span>${escapeHtml(v)}</span></div>`
+      ).join("");
+
+      if (currentStyle === "token" && els.tokenCode.value.trim()) {
+        els.rTokenBox.style.display = "block";
+        els.rTokenBox.innerHTML = `<div style="font-size:10px;font-weight:normal;">TOKEN LISTRIK</div><div>${escapeHtml(els.tokenCode.value.trim())}</div>`;
+      } else {
+        els.rTokenBox.style.display = "none";
+        els.rTokenBox.innerHTML = "";
+      }
+
       document.getElementById("rNominal").textContent = formatRupiah(nom);
       document.getElementById("rAdmin").textContent = formatRupiah(adm);
       document.getElementById("rTotal").textContent = formatRupiah(tot);
@@ -1402,20 +1448,13 @@
     }
 
     async function runOcrOnBlob(blobOrFile) {
-      let clean = "";
       try {
         const result = await Tesseract.recognize(blobOrFile, "ind+eng");
-        clean = (result.data.text || "").trim();
+        const clean = (result.data.text || "").trim();
         els.rawOcrText.value = clean;
+        parseReceiptAuto(clean);
       } catch (err) {
         console.error("OCR error:", err);
-      }
-
-      const aiResult = await tryParseWithAiProxy(clean, blobOrFile);
-      if (aiResult) {
-        applyAiParsedData(aiResult);
-      } else if (clean) {
-        parseReceiptAuto(clean);
       }
     }
 
@@ -1443,39 +1482,52 @@
       return s;
     }
 
-    function detectLayananAuto(text, lines) {
+    function detectStyleAndLayanan(text, lines) {
       const lower = text.toLowerCase();
-      if (/\b(token\s*(pln|listrik)|stroom|prabayar)\b/i.test(lower)) return "Token Listrik";
-      if (/\b(tagihan\s*listrik|pln\s*pascabayar)\b/i.test(lower) && !/transfer/i.test(lower)) return "Tagihan PLN";
-      if (/\b(pdam|air\s*minum)\b/i.test(lower)) return "Tagihan PDAM";
-      if (/\bbpjs\b/i.test(lower)) return "BPJS";
-      if (/\b(pulsa|paket\s*data|voucher)\b/i.test(lower) && !/transfer/i.test(lower)) return "Pulsa / Paket Data";
+
+      if (/\b(token\s*(pln|listrik)|stroom|prabayar)\b/i.test(lower)) {
+        return { style: "token", layanan: "Token Listrik" };
+      }
+      if (/\b(tagihan\s*listrik|pln\s*pascabayar|pdam|air\s*minum|bpjs|tagihan)\b/i.test(lower) && !/transfer/i.test(lower)) {
+        let jns = "Tagihan";
+        if (/pdam|air\s*minum/i.test(lower)) jns = "Tagihan PDAM";
+        else if (/bpjs/i.test(lower)) jns = "BPJS";
+        else if (/pln|listrik/i.test(lower)) jns = "Tagihan PLN";
+        return { style: "tagihan", layanan: jns };
+      }
 
       const pjIdx = lines.findIndex(l => /^penyedia\s*jasa\b/i.test(l));
       if (pjIdx !== -1 && pjIdx + 1 < lines.length) {
         const pj = lines[pjIdx + 1].trim();
-        if (/shopeepay/i.test(pj)) return "ShopeePay";
-        if (/\bdana\b/i.test(pj)) return "DANA";
-        if (/\bovo\b/i.test(pj)) return "OVO";
-        if (/\bgopay\b/i.test(pj)) return "GoPay";
-        if (pj) return pj;
+        if (/shopeepay/i.test(pj)) return { style: "ewallet", layanan: "ShopeePay" };
+        if (/\bdana\b/i.test(pj)) return { style: "ewallet", layanan: "DANA" };
+        if (/\bovo\b/i.test(pj)) return { style: "ewallet", layanan: "OVO" };
+        if (/\bgopay\b/i.test(pj)) return { style: "ewallet", layanan: "GoPay" };
+      }
+      if (/shopeepay|\bdana\b|\bovo\b|\bgopay\b|linkaja/i.test(lower)) {
+        let ew = "E-Wallet";
+        if (/shopeepay/i.test(lower)) ew = "ShopeePay";
+        else if (/\bdana\b/i.test(lower)) ew = "DANA";
+        else if (/\bovo\b/i.test(lower)) ew = "OVO";
+        else if (/\bgopay\b/i.test(lower)) ew = "GoPay";
+        return { style: "ewallet", layanan: ew };
       }
 
-      if (/shopeepay/.test(lower)) return "ShopeePay";
-      if (/\bdana\b/.test(lower)) return "DANA";
-      if (/\bovo\b/.test(lower)) return "OVO";
-      if (/\bgopay\b/.test(lower)) return "GoPay";
-      if (/qris/.test(lower)) return "QRIS";
+      let bnk = "Transfer Bank";
       if (/livin|mandiri/.test(lower) && /transfer|bi\s*fast|rekening\s*sumber/.test(lower)) {
-        return /bi\s*fast/.test(lower) ? "Transfer BI Fast" : "Transfer Mandiri";
+        bnk = /bi\s*fast/.test(lower) ? "Transfer BI Fast" : "Transfer Mandiri";
+      } else if (/bank\s*bri|transfer\s*bank\s*bri|brmo|\bbri\b/.test(lower)) {
+        bnk = "Transfer Bank BRI";
+      } else if (/mybca|\bbca\b/.test(lower)) {
+        bnk = "Transfer BCA";
+      } else if (/\bbni\b/.test(lower)) {
+        bnk = "Transfer BNI";
+      } else if (/\bbsi\b/.test(lower)) {
+        bnk = "Transfer BSI";
+      } else if (/nagari|bpd\s*sumbar/.test(lower)) {
+        bnk = "Transfer Bank Nagari";
       }
-      if (/bank\s*bri|transfer\s*bank\s*bri|brmo|\bbri\b/.test(lower)) return "Transfer Bank BRI";
-      if (/mybca|\bbca\b/.test(lower)) return "Transfer BCA";
-      if (/\bbni\b/.test(lower)) return "Transfer BNI";
-      if (/\bbsi\b/.test(lower)) return "Transfer BSI";
-      if (/nagari|bpd\s*sumbar/.test(lower)) return "Transfer Bank Nagari";
-      if (/transfer|kirim\s*uang|bayar|pembayaran/.test(lower)) return "Transfer";
-      return "";
+      return { style: "bank", layanan: bnk };
     }
 
     function extractNumericDateTime(text) {
@@ -1545,9 +1597,10 @@
       }
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const lower = text.toLowerCase();
-      const extras = [];
 
-      els.channel.value = detectLayananAuto(text, lines);
+      const detected = detectStyleAndLayanan(text, lines);
+      els.channel.value = detected.layanan;
+      setActiveStyle(detected.style);
 
       if (/\b(gagal|failed|ditolak|batal|error|expired)\b/i.test(lower)) {
         els.statusTrx.value = "TRANSAKSI GAGAL";
@@ -1559,36 +1612,12 @@
       let norek = "";
       let refId = "";
 
-      // Token listrik HANYA diambil jika ada konteks token/stroom/pln/prabayar
-      if (/\b(token|stroom|pln\s*prabayar|token\s*listrik)\b/i.test(lower)) {
-        const tokenMatch = text.match(/(?:token|stroom)[^\d]{0,18}(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})/i)
+      // Token listrik HANYA diambil bila ada kata token/stroom/pln prabayar
+      if (detected.style === "token" || /\b(token|stroom)\b/i.test(lower)) {
+        const tMatch = text.match(/(?:token|stroom)[^\d]{0,18}(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})/i)
           || text.match(/\b(\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4})\b/);
-        if (tokenMatch && tokenMatch[1]) {
-          const cleanToken = tokenMatch[1].replace(/[\s\-]+/g, "-");
-          extras.push({ label: "Token Listrik", value: cleanToken, isToken: true });
-        }
-      }
-
-      for (let i = 0; i < lines.length; i++) {
-        const l = lines[i];
-        const nxt = i + 1 < lines.length ? lines[i + 1] : "";
-
-        if (/^(id\s*pel(?:anggan)?|no\.?\s*meter(?:an)?|nomor\s*meter)\b/i.test(l)) {
-          const m = l.match(/(?:id\s*pel(?:anggan)?|no\.?\s*meter(?:an)?|nomor\s*meter)\s*[:=\-]?\s*([A-Za-z0-9\s\-]{6,25})$/i);
-          const val = (m && m[1] ? m[1] : nxt).trim();
-          if (val && !/^(nominal|total|biaya|tanggal|nama)/i.test(val)) {
-            if (!norek) norek = val.replace(/\s+/g, "");
-            extras.push({ label: "ID Pel / Meter", value: val.trim(), isToken: false });
-          }
-        }
-
-        if (/^(tarif\s*\/?\s*daya|daya|periode|tagihan|jenis\s*tagihan|nama\s*pelanggan)\b/i.test(l)) {
-          const m = l.match(/^(tarif\s*\/?\s*daya|daya|periode|tagihan|jenis\s*tagihan|nama\s*pelanggan)\s*[:=\-]?\s*(.*)$/i);
-          const val = (m && m[2] ? m[2] : nxt).trim();
-          if (val && !/^(nominal|total|biaya|tanggal|no\.?\s*ref)/i.test(val)) {
-            if (/^nama\s*pelanggan$/i.test(l) && !tujuan) tujuan = val;
-            else extras.push({ label: l.split(/[:=]/)[0].trim(), value: val, isToken: false });
-          }
+        if (tMatch && tMatch[1]) {
+          els.tokenCode.value = tMatch[1].replace(/[\s\-]+/g, "-");
         }
       }
 
@@ -1625,19 +1654,8 @@
           }
         }
       }
-      if (!norek) {
-        for (let i = 0; i < lines.length; i++) {
-          if (/^nomor\s*va\b/i.test(lines[i])) {
-            const mVa = lines[i].match(/nomor\s*va\s*[:\-]?\s*(\d{6,22})/i);
-            const nxtVa = i + 1 < lines.length ? lines[i + 1].match(/\b\d{6,22}\b/) : null;
-            if (mVa && mVa[1]) norek = mVa[1].trim();
-            else if (nxtVa) norek = nxtVa[0];
-            break;
-          }
-        }
-      }
 
-      const startBlockIdx = lines.findIndex(l => /^(penerima|tujuan|nama\s*penerima)\b/i.test(l) && !/tujuan\s*transaksi/i.test(l));
+      const startBlockIdx = lines.findIndex(l => /^(penerima|tujuan|nama\s*penerima|nama\s*pelanggan)\b/i.test(l) && !/tujuan\s*transaksi/i.test(l));
       if (startBlockIdx !== -1 && (!tujuan || !norek)) {
         const stopRe = /^(detail\s*transaksi|jenis\s*transaksi|metode\s*transfer|catatan|nominal|biaya\s*admin|biaya\s*transaksi|total|no\.?\s*ref|id\s*transaksi|informasi|sumber\s*dana|rekening\s*sumber)/i;
         let namaBank = "";
@@ -1670,24 +1688,6 @@
           tujuan = namaOr && namaBank ? `${namaOr} (${namaBank})` : (namaOr || namaBank);
         }
         if (!norek && rekOr) norek = rekOr;
-      }
-
-      if (!tujuan) {
-        const payTo = text.match(/pembayaran\s+ke\s+([^\n]+)/i);
-        if (payTo && payTo[1]) {
-          tujuan = payTo[1].trim();
-        } else {
-          for (let i = 0; i < lines.length; i++) {
-            if (/^nama\s*merchant\b/i.test(lines[i]) && i + 1 < lines.length) {
-              const mLines = [lines[i + 1]];
-              if (i + 2 < lines.length && !/^(merchant\s*location|merchant\s*pan|id\s*terminal|rrn|id\s*transaksi)/i.test(lines[i + 2])) {
-                mLines.push(lines[i + 2]);
-              }
-              tujuan = mLines.join(" ").replace(/\s+/g, " ").trim();
-              break;
-            }
-          }
-        }
       }
 
       if (!norek) {
@@ -1751,12 +1751,10 @@
       const dtNumeric = extractNumericDateTime(text);
       if (dtNumeric) els.tanggal.value = dtNumeric;
 
-      dynamicExtras = extras;
-      renderDynamicFieldsAndReceipt();
       updatePreview();
     }
 
-    els.btnParseText.addEventListener("click", async () => {
+    els.btnParseText.addEventListener("click", () => {
       const currentText = els.rawOcrText.value;
       if (!currentText.trim()) {
         clearTransactionDetailsOnly();
@@ -1764,15 +1762,45 @@
       }
       clearTransactionDetailsOnly();
       els.rawOcrText.value = currentText;
-      const aiResult = await tryParseWithAiProxy(currentText, null);
-      if (aiResult) applyAiParsedData(aiResult);
-      else parseReceiptAuto(currentText);
+      parseReceiptAuto(currentText);
     });
 
-    els.btnPrintBrowser.addEventListener("click", async () => {
+    function buildReceiptText() {
+      const nom = Number(els.nominal.value) || 0;
+      const adm = Number(els.adminFee.value) || 0;
+      const tot = nom + adm;
+      const linesOut = [
+        `*${els.rHeaderTitle.textContent}*`,
+        `*${els.shopName.value || "NITOPRINT"}*`,
+        els.shopAddress.value || ""
+      ];
+      if (els.shopPhone.value) linesOut.push(els.shopPhone.value);
+      linesOut.push(`Status: *${els.statusTrx.value || "-"}*`, "------------------------");
+
+      getStyleRows().forEach(([k, v]) => {
+        linesOut.push(`${k}: ${v}`);
+      });
+
+      if (currentStyle === "token" && els.tokenCode.value.trim()) {
+        linesOut.push("------------------------", `*TOKEN:* ${els.tokenCode.value.trim()}`);
+      }
+
+      linesOut.push(
+        "------------------------",
+        `Nominal: ${formatRupiah(nom)}`,
+        `Biaya Admin: ${formatRupiah(adm)}`,
+        `*TOTAL: ${formatRupiah(tot)}*`,
+        "------------------------",
+        els.shopFooter.value || "Terima kasih!"
+      );
+      return linesOut.filter(Boolean).join("\n");
+    }
+
+    els.btnShareWa.addEventListener("click", async () => {
       if (!(await consumeTrialUse())) return;
       updatePreview();
-      window.print();
+      const msg = encodeURIComponent(buildReceiptText());
+      window.open(`https://wa.me/?text=${msg}`, "_blank", "noopener");
     });
 
     const PRINTER_SERVICES = [
@@ -1784,7 +1812,7 @@
 
     els.btnConnectBt.addEventListener("click", async () => {
       if (!navigator.bluetooth) {
-        alert("Browser tidak mendukung Web Bluetooth. Gunakan Print Browser / PDF.");
+        alert("Browser tidak mendukung Web Bluetooth.");
         return;
       }
       try {
@@ -1833,33 +1861,26 @@
       const tot = nom + adm;
 
       const bodyLines = [
-        "STRUK BUKTI TRANSAKSI",
+        els.rHeaderTitle.textContent,
         els.shopName.value || "NITOPRINT",
         els.shopAddress.value || ""
       ];
       if (els.shopPhone.value) bodyLines.push(els.shopPhone.value);
-      bodyLines.push(
-        "--------------------------------",
-        els.statusTrx.value || "-",
-        "--------------------------------",
-        "Tanggal   : " + (els.tanggal.value || "-"),
-        "Layanan   : " + (els.channel.value || "-"),
-        "Tujuan    : " + (els.tujuan.value || "-"),
-        "Rek/HP/ID : " + (els.norek.value || "-"),
-        "No. Ref   : " + (els.refId.value || "-")
-      );
+      bodyLines.push("--------------------------------", els.statusTrx.value || "-", "--------------------------------");
 
-      dynamicExtras.forEach(item => {
-        if (item.value) {
-          bodyLines.push(`${item.label}: ${item.value}`);
-        }
+      getStyleRows().forEach(([k, v]) => {
+        bodyLines.push(`${k}: ${v}`);
       });
 
+      if (currentStyle === "token" && els.tokenCode.value.trim()) {
+        bodyLines.push("--------------------------------", "TOKEN: " + els.tokenCode.value.trim());
+      }
+
       bodyLines.push(
         "--------------------------------",
-        "Nominal   : " + formatRupiah(nom),
-        "Admin     : " + formatRupiah(adm),
-        "TOTAL     : " + formatRupiah(tot),
+        "Nominal : " + formatRupiah(nom),
+        "Admin   : " + formatRupiah(adm),
+        "TOTAL   : " + formatRupiah(tot),
         "--------------------------------",
         els.shopFooter.value || "Terima kasih!",
         "\n\n\n"
@@ -1878,12 +1899,14 @@
     [
       els.channel, els.statusTrx, els.tujuan, els.norek,
       els.nominal, els.adminFee, els.tanggal, els.refId,
+      els.tokenCode, els.dayaKwh, els.jenisTagihan, els.periodeTagihan,
       els.shopName, els.shopPhone, els.shopAddress, els.shopFooter
     ].forEach(input => input.addEventListener("input", updatePreview));
 
     updateInstallButtonsVisibility();
     checkSavedLicense();
     loadShopSettings();
+    setActiveStyle("bank");
   </script>
 </body>
 </html>
