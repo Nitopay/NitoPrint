@@ -136,16 +136,9 @@
     }
 
     .container {
-      max-width: 1020px;
+      max-width: 720px;
       margin: 20px auto;
       padding: 0 16px;
-      display: grid;
-      grid-template-columns: 1fr 350px;
-      gap: 18px;
-    }
-
-    @media (max-width: 840px) {
-      .container { grid-template-columns: 1fr; }
     }
 
     .card {
@@ -165,6 +158,10 @@
       border-bottom: 1px solid var(--border);
       padding-bottom: 10px;
       letter-spacing: -0.01em;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
 
     .grid-2 {
@@ -253,15 +250,23 @@
       line-height: 1.45;
     }
 
-    .preview-img {
-      max-width: 100%;
-      max-height: 190px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
+    .preview-box {
       display: none;
       margin-bottom: 12px;
-      object-fit: contain;
       background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .preview-img {
+      max-width: 100%;
+      max-height: 210px;
+      border-radius: 10px;
+      object-fit: contain;
+      display: block;
+      margin: 0 auto 10px;
     }
 
     .receipt-wrapper {
@@ -288,19 +293,6 @@
     .receipt .line { border-top: 1px dashed #000; margin: 6px 0; }
     .receipt .row { display: flex; justify-content: space-between; gap: 6px; margin: 2px 0; }
     .receipt .row span:last-child { text-align: right; word-break: break-word; }
-
-    .history-item {
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 10px 12px;
-      margin-bottom: 8px;
-      font-size: 0.8rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 8px;
-      background: #fcfcfd;
-    }
 
     #accessGate {
       position: fixed;
@@ -425,6 +417,29 @@
       font-size: 0.8rem;
     }
 
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      backdrop-filter: blur(3px);
+      z-index: 12000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      overflow-y: auto;
+    }
+
+    .modal-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      max-width: 480px;
+      width: 100%;
+      padding: 20px;
+      box-shadow: 0 20px 45px rgba(15, 23, 42, 0.25);
+    }
+
     @media print {
       body * { visibility: hidden; }
       .receipt, .receipt * { visibility: visible; }
@@ -446,7 +461,7 @@
       <div class="gate-header">
         <img src="./logo.png" alt="NitoPrint" class="gate-logo" />
         <div>
-          <h2 style="margin:0 0 2px;color:#132242;font-size:1.08rem;">NitoPrint</h2>
+          <h2 style="margin:0 0 2px;color:#132242;font-size:1.08rem;border:none;padding:0;">NitoPrint</h2>
           <div style="font-size:0.78rem;color:#64748b;">Masuk atau Daftar Aplikasi</div>
         </div>
       </div>
@@ -519,6 +534,34 @@
     </div>
   </div>
 
+  <!-- Modal / Menu Terpisah Pengaturan Identitas Agen -->
+  <div id="agentModal" class="modal-backdrop">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:10px;margin-bottom:14px;">
+        <h3 style="margin:0;font-size:1rem;color:var(--navy);">Pengaturan Identitas Agen</h3>
+        <button type="button" id="btnCloseAgentModal" class="btn-outline btn-mini">Tutup</button>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="shopName">Nama Toko / Agen</label>
+          <input type="text" id="shopName" value="NITOPAY / NITOPRINT" />
+        </div>
+        <div>
+          <label for="shopPhone">Info Toko (Opsional)</label>
+          <input type="text" id="shopPhone" value="NITOPAY DIGITAL" />
+        </div>
+      </div>
+      <label for="shopAddress">Alamat</label>
+      <input type="text" id="shopAddress" value="Gunung Talang, Kab. Solok" />
+      <label for="shopFooter">Catatan Kaki Struk</label>
+      <input type="text" id="shopFooter" value="Simpan struk ini sebagai bukti transaksi sah. Terima kasih!" />
+      <div id="agentSaveMsg" class="status-box" style="display:none;"></div>
+      <div class="btn-row">
+        <button type="button" id="btnSaveAgent" class="btn-accent" style="flex:1;">Simpan Identitas</button>
+      </div>
+    </div>
+  </div>
+
   <header>
     <div class="header-brand">
       <img src="./logo.png" alt="Logo NitoPrint" class="header-logo" />
@@ -528,6 +571,7 @@
       </div>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
+      <button type="button" class="btn-outline" id="btnOpenAgentModal" style="padding:6px 10px;font-size:0.74rem;background:#fff;">Identitas Agen</button>
       <button type="button" class="btn-pink" id="btnInstallApp" style="padding:7px 11px;font-size:0.75rem;">Install App</button>
       <button type="button" id="btnOpenPayModal" class="btn-accent" style="display:none;padding:6px 10px;font-size:0.74rem;">Daftar</button>
       <button type="button" class="btn-outline" id="btnLogoutCode" style="padding:6px 10px;font-size:0.74rem;background:#fff;">Keluar</button>
@@ -536,143 +580,121 @@
   </header>
 
   <div class="container">
-    <div>
-      <div id="ownerDashboard" class="card admin-box">
-        <h2>Dashboard Admin Owner — Konfirmasi & Terbitkan Kode</h2>
-        <div style="font-size:0.8rem;color:#475569;margin-bottom:8px;">
-          Setujui pendaftaran agar sistem menerbitkan kode akses dan menguncinya ke IP jaringan pengguna.
-        </div>
-        <button type="button" id="btnRefreshPending" class="btn-outline btn-mini" style="margin-bottom:10px;">Muat Ulang Antrean</button>
-        <div id="pendingList">Memuat data...</div>
+    <div id="ownerDashboard" class="card admin-box">
+      <h2>Dashboard Admin Owner — Konfirmasi & Terbitkan Kode</h2>
+      <div style="font-size:0.8rem;color:#475569;margin-bottom:8px;">
+        Setujui pendaftaran agar sistem menerbitkan kode akses dan menguncinya ke IP jaringan pengguna.
       </div>
+      <button type="button" id="btnRefreshPending" class="btn-outline btn-mini" style="margin-bottom:10px;">Muat Ulang Antrean</button>
+      <div id="pendingList">Memuat data...</div>
+    </div>
 
-      <div class="card">
-        <h2>1. Bagikan atau Upload Bukti Transaksi</h2>
-        <div id="shareBanner" class="status-box">
-          Unggah gambar bukti transfer atau bagikan langsung dari aplikasi lain ke <strong>NitoPrint</strong>. Data struk akan otomatis diperbarui sesuai file terbaru.
+    <!-- 1. PALING ATAS: DETAIL / PREVIEW STRUK -->
+    <div class="card">
+      <h2>Preview Struk Thermal (58mm)</h2>
+      <div class="receipt-wrapper">
+        <div class="receipt" id="receiptPreview">
+          <div class="center bold">STRUK BUKTI TRANSAKSI</div>
+          <div class="center bold" id="rShopName">NITOPAY / NITOPRINT</div>
+          <div class="center" id="rShopAddress">Gunung Talang, Kab. Solok</div>
+          <div class="center" id="rShopPhone">NITOPAY DIGITAL</div>
+          <div class="line"></div>
+          <div class="center bold" id="rStatus">TRANSAKSI BERHASIL</div>
+          <div class="line"></div>
+          <div class="row"><span>Tanggal</span><span id="rTanggal">-</span></div>
+          <div class="row"><span>Layanan</span><span id="rChannel">-</span></div>
+          <div class="row"><span>Tujuan</span><span id="rTujuan">-</span></div>
+          <div class="row"><span>No. Rek/HP</span><span id="rNorek">-</span></div>
+          <div class="row"><span>No. Ref</span><span id="rRef">-</span></div>
+          <div class="line"></div>
+          <div class="row"><span>Nominal</span><span id="rNominal">Rp0</span></div>
+          <div class="row"><span>Biaya Admin</span><span id="rAdmin">Rp0</span></div>
+          <div class="row bold"><span>TOTAL</span><span id="rTotal">Rp0</span></div>
+          <div class="line"></div>
+          <div class="center" id="rFooter">Simpan struk ini sebagai bukti transaksi sah. Terima kasih!</div>
         </div>
-        <label for="screenshotInput">Pilih Gambar Bukti Transaksi</label>
-        <input type="file" id="screenshotInput" accept="image/*" />
-        <img id="imgPreview" class="preview-img" alt="Preview bukti transfer" />
-
-        <div id="ocrStatus" class="status-box">Menunggu gambar atau teks bukti transaksi.</div>
-        <label for="rawOcrText">Teks Terbaca / Dibagikan</label>
-        <textarea id="rawOcrText" placeholder="Hasil baca otomatis atau teks yang dibagikan akan tampil di sini..."></textarea>
-        <div class="btn-row">
-          <button type="button" class="btn-outline" id="btnParseText">Baca Ulang Teks</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>2. Detail Transaksi (Otomatis dari File)</h2>
-        <div class="grid-2">
-          <div>
-            <label for="channel">Metode (Otomatis Terbaca)</label>
-            <input type="text" id="channel" readonly placeholder="Otomatis terbaca dari file" />
-          </div>
-          <div>
-            <label for="statusTrx">Status Transaksi</label>
-            <select id="statusTrx">
-              <option value="TRANSAKSI BERHASIL">TRANSAKSI BERHASIL</option>
-              <option value="TRANSAKSI GAGAL">TRANSAKSI GAGAL</option>
-            </select>
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="tujuan">Nama Tujuan / Penerima</label>
-            <input type="text" id="tujuan" placeholder="Nama tujuan & Bank ..." />
-          </div>
-          <div>
-            <label for="norek">No. HP / No. Rekening Tujuan</label>
-            <input type="text" id="norek" placeholder="No. HP (08...) atau No. Rekening" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="nominal">Nominal (Total Bayar / Nominal Transfer)</label>
-            <input type="number" id="nominal" placeholder="0" min="0" />
-          </div>
-          <div>
-            <label for="adminFee">Biaya Admin (Rp)</label>
-            <input type="number" id="adminFee" placeholder="0" min="0" value="0" />
-          </div>
-        </div>
-
-        <div class="grid-2">
-          <div>
-            <label for="tanggal">Tanggal & Waktu (Angka)</label>
-            <input type="text" id="tanggal" placeholder="dd/mm/yyyy HH:mm:ss" />
-          </div>
-          <div>
-            <label for="refId">No. Ref (ID Transaksi)</label>
-            <input type="text" id="refId" placeholder="ID Transaksi" />
-          </div>
-        </div>
-
-        <div class="btn-row">
-          <button type="button" class="btn-outline" id="btnConnectBt">1. Hubungkan Printer BT</button>
-          <button type="button" class="btn-accent" id="btnPrintBt" disabled>2. Cetak ke Printer BT</button>
-          <button type="button" class="btn-primary" id="btnSaveHistory">Simpan Riwayat</button>
-          <button type="button" class="btn-outline" id="btnPrintBrowser">Print Browser / PDF</button>
-        </div>
-        <div id="btStatus" class="status-box" style="margin-top:12px;">
-          Bluetooth Printer: Belum terhubung. Pastikan Bluetooth HP aktif & printer dalam mode pairing.
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>3. Pengaturan Identitas Agen / Toko</h2>
-        <div class="grid-2">
-          <div>
-            <label for="shopName">Nama Toko / Agen</label>
-            <input type="text" id="shopName" value="NITOPAY / NITOPRINT" />
-          </div>
-          <div>
-            <label for="shopPhone">Info Toko (Opsional)</label>
-            <input type="text" id="shopPhone" value="NITOPAY DIGITAL" />
-          </div>
-        </div>
-        <label for="shopAddress">Alamat</label>
-        <input type="text" id="shopAddress" value="Gunung Talang, Kab. Solok" />
-        <label for="shopFooter">Catatan Kaki Struk</label>
-        <input type="text" id="shopFooter" value="Simpan struk ini sebagai bukti transaksi sah. Terima kasih!" />
       </div>
     </div>
 
-    <div>
-      <div class="card">
-        <h2>Preview Struk Thermal (58mm)</h2>
-        <div class="receipt-wrapper">
-          <div class="receipt" id="receiptPreview">
-            <div class="center bold">STRUK BUKTI TRANSAKSI</div>
-            <div class="center bold" id="rShopName">NITOPAY / NITOPRINT</div>
-            <div class="center" id="rShopAddress">Gunung Talang, Kab. Solok</div>
-            <div class="center" id="rShopPhone">NITOPAY DIGITAL</div>
-            <div class="line"></div>
-            <div class="center bold" id="rStatus">TRANSAKSI BERHASIL</div>
-            <div class="line"></div>
-            <div class="row"><span>Tanggal</span><span id="rTanggal">-</span></div>
-            <div class="row"><span>Layanan</span><span id="rChannel">-</span></div>
-            <div class="row"><span>Tujuan</span><span id="rTujuan">-</span></div>
-            <div class="row"><span>No. Rek/HP</span><span id="rNorek">-</span></div>
-            <div class="row"><span>No. Ref</span><span id="rRef">-</span></div>
-            <div class="line"></div>
-            <div class="row"><span>Nominal</span><span id="rNominal">Rp0</span></div>
-            <div class="row"><span>Biaya Admin</span><span id="rAdmin">Rp0</span></div>
-            <div class="row bold"><span>TOTAL</span><span id="rTotal">Rp0</span></div>
-            <div class="line"></div>
-            <div class="center" id="rFooter">Simpan struk ini sebagai bukti transaksi sah. Terima kasih!</div>
-          </div>
+    <!-- 2. DI BAWAHNYA: UPLOAD / BAGIKAN FILE & HAPUS FOTO -->
+    <div class="card">
+      <h2>Upload atau Bagikan Bukti Transaksi</h2>
+      <div id="shareBanner" class="status-box">
+        Unggah atau bagikan foto bukti transaksi. Jika foto dihapus, detail transaksi otomatis ikut terhapus/reset.
+      </div>
+      <label for="screenshotInput">Pilih Gambar Bukti Transaksi</label>
+      <input type="file" id="screenshotInput" accept="image/*" />
+
+      <div id="previewBox" class="preview-box">
+        <img id="imgPreview" class="preview-img" alt="Preview bukti transfer" />
+        <button type="button" class="btn-danger btn-mini" id="btnRemovePhoto">Hapus Foto</button>
+      </div>
+
+      <div id="ocrStatus" class="status-box">Menunggu gambar atau teks bukti transaksi.</div>
+      <label for="rawOcrText">Teks Terbaca / Dibagikan</label>
+      <textarea id="rawOcrText" placeholder="Hasil baca otomatis atau teks yang dibagikan akan tampil di sini..."></textarea>
+      <div class="btn-row">
+        <button type="button" class="btn-outline" id="btnParseText">Baca Ulang Teks</button>
+      </div>
+    </div>
+
+    <!-- 3. DI BAWAHNYA LAGI: DETAIL TRANSAKSI -->
+    <div class="card">
+      <h2>Detail Transaksi</h2>
+      <div class="grid-2">
+        <div>
+          <label for="channel">Layanan / Metode</label>
+          <input type="text" id="channel" readonly placeholder="Otomatis terbaca" />
+        </div>
+        <div>
+          <label for="statusTrx">Status Transaksi</label>
+          <select id="statusTrx">
+            <option value="TRANSAKSI BERHASIL">TRANSAKSI BERHASIL</option>
+            <option value="TRANSAKSI GAGAL">TRANSAKSI GAGAL</option>
+          </select>
         </div>
       </div>
 
-      <div class="card">
-        <h2>Riwayat Struk Tersimpan</h2>
-        <div id="historyList"></div>
-        <button type="button" class="btn-danger" id="btnClearHistory" style="width:100%;">Hapus Semua Riwayat</button>
+      <div class="grid-2">
+        <div>
+          <label for="tujuan">Tujuan / Penerima</label>
+          <input type="text" id="tujuan" placeholder="Nama tujuan / penerima" />
+        </div>
+        <div>
+          <label for="norek">No. Rek / HP</label>
+          <input type="text" id="norek" placeholder="No. rekening / VA / HP" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="nominal">Nominal (Total Bayar / Transfer)</label>
+          <input type="number" id="nominal" placeholder="0" min="0" />
+        </div>
+        <div>
+          <label for="adminFee">Biaya Admin (Rp)</label>
+          <input type="number" id="adminFee" placeholder="0" min="0" value="0" />
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div>
+          <label for="tanggal">Tanggal & Waktu (Angka)</label>
+          <input type="text" id="tanggal" placeholder="dd/mm/yyyy HH:mm:ss" />
+        </div>
+        <div>
+          <label for="refId">No. Ref / ID Transaksi</label>
+          <input type="text" id="refId" placeholder="No. Ref / ID Transaksi" />
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button type="button" class="btn-outline" id="btnConnectBt">1. Hubungkan Printer BT</button>
+        <button type="button" class="btn-accent" id="btnPrintBt" disabled>2. Cetak ke Printer BT</button>
+        <button type="button" class="btn-outline" id="btnPrintBrowser">Print Browser / PDF</button>
+      </div>
+      <div id="btStatus" class="status-box" style="margin-top:12px;">
+        Bluetooth Printer: Belum terhubung. Pastikan Bluetooth HP aktif & printer dalam mode pairing.
       </div>
     </div>
   </div>
@@ -713,9 +735,16 @@
       ownerDashboard: document.getElementById("ownerDashboard"),
       btnRefreshPending: document.getElementById("btnRefreshPending"),
       pendingList: document.getElementById("pendingList"),
+      agentModal: document.getElementById("agentModal"),
+      btnOpenAgentModal: document.getElementById("btnOpenAgentModal"),
+      btnCloseAgentModal: document.getElementById("btnCloseAgentModal"),
+      btnSaveAgent: document.getElementById("btnSaveAgent"),
+      agentSaveMsg: document.getElementById("agentSaveMsg"),
       shareBanner: document.getElementById("shareBanner"),
       screenshotInput: document.getElementById("screenshotInput"),
+      previewBox: document.getElementById("previewBox"),
       imgPreview: document.getElementById("imgPreview"),
+      btnRemovePhoto: document.getElementById("btnRemovePhoto"),
       ocrStatus: document.getElementById("ocrStatus"),
       rawOcrText: document.getElementById("rawOcrText"),
       btnParseText: document.getElementById("btnParseText"),
@@ -731,13 +760,10 @@
       shopPhone: document.getElementById("shopPhone"),
       shopAddress: document.getElementById("shopAddress"),
       shopFooter: document.getElementById("shopFooter"),
-      btnSaveHistory: document.getElementById("btnSaveHistory"),
       btnPrintBrowser: document.getElementById("btnPrintBrowser"),
       btnConnectBt: document.getElementById("btnConnectBt"),
       btnPrintBt: document.getElementById("btnPrintBt"),
-      btStatus: document.getElementById("btStatus"),
-      historyList: document.getElementById("historyList"),
-      btnClearHistory: document.getElementById("btnClearHistory")
+      btStatus: document.getElementById("btStatus")
     };
 
     let deferredInstallPrompt = null;
@@ -794,6 +820,29 @@
 
     els.btnInstallApp.addEventListener("click", () => triggerAppInstall(false));
     els.btnInstallGate.addEventListener("click", () => triggerAppInstall(true));
+
+    // Menu terpisah Pengaturan Identitas Agen
+    els.btnOpenAgentModal.addEventListener("click", () => {
+      els.agentSaveMsg.style.display = "none";
+      els.agentModal.style.display = "flex";
+    });
+    els.btnCloseAgentModal.addEventListener("click", () => {
+      els.agentModal.style.display = "none";
+    });
+    els.btnSaveAgent.addEventListener("click", () => {
+      localStorage.setItem("nitoprint_shop", JSON.stringify({
+        shopName: els.shopName.value.trim(),
+        shopPhone: els.shopPhone.value.trim(),
+        shopAddress: els.shopAddress.value.trim(),
+        shopFooter: els.shopFooter.value.trim()
+      }));
+      updatePreview();
+      els.agentSaveMsg.textContent = "Identitas agen berhasil disimpan.";
+      els.agentSaveMsg.style.display = "block";
+      setTimeout(() => {
+        els.agentModal.style.display = "none";
+      }, 600);
+    });
 
     function getTrialUsed() {
       const n = parseInt(localStorage.getItem(TRIAL_USED_KEY) || "0", 10);
@@ -1157,7 +1206,24 @@
       });
     }
 
-    function resetTransactionFormForNewFile() {
+    function resetAllTransactionAndPhoto(statusNote = "Menunggu gambar atau teks bukti transaksi.") {
+      els.screenshotInput.value = "";
+      els.imgPreview.src = "";
+      els.previewBox.style.display = "none";
+      els.rawOcrText.value = "";
+      els.channel.value = "";
+      els.statusTrx.value = "TRANSAKSI BERHASIL";
+      els.tujuan.value = "";
+      els.norek.value = "";
+      els.nominal.value = "";
+      els.adminFee.value = "0";
+      els.tanggal.value = "";
+      els.refId.value = "";
+      els.ocrStatus.textContent = statusNote;
+      updatePreview();
+    }
+
+    function resetTransactionForNewInput() {
       els.channel.value = "";
       els.statusTrx.value = "TRANSAKSI BERHASIL";
       els.tujuan.value = "";
@@ -1169,6 +1235,10 @@
       updatePreview();
     }
 
+    els.btnRemovePhoto.addEventListener("click", () => {
+      resetAllTransactionAndPhoto("Foto dihapus. Detail transaksi telah direset ulang.");
+    });
+
     async function checkIncomingSharedPayload() {
       if (!("caches" in window)) return;
       const cache = await caches.open("nitoprint-v3");
@@ -1177,7 +1247,7 @@
 
       const payload = await resp.json();
       await cache.delete("/__shared_payload__");
-      resetTransactionFormForNewFile();
+      resetTransactionForNewInput();
 
       els.shareBanner.textContent = "File/data baru diterima dari menu Bagikan (Share).";
 
@@ -1189,7 +1259,7 @@
 
       if (payload.imageDataUrl) {
         els.imgPreview.src = payload.imageDataUrl;
-        els.imgPreview.style.display = "block";
+        els.previewBox.style.display = "block";
         const blob = await (await fetch(payload.imageDataUrl)).blob();
         await runOcrOnBlob(blob);
       }
@@ -1211,7 +1281,7 @@
       document.getElementById("rShopPhone").style.display = els.shopPhone.value ? "block" : "none";
       document.getElementById("rStatus").textContent = els.statusTrx.value;
       document.getElementById("rTanggal").textContent = els.tanggal.value || "-";
-      document.getElementById("rChannel").textContent = els.channel.value || "Transfer";
+      document.getElementById("rChannel").textContent = els.channel.value || "-";
       document.getElementById("rTujuan").textContent = els.tujuan.value || "-";
       document.getElementById("rNorek").textContent = els.norek.value || "-";
       document.getElementById("rRef").textContent = els.refId.value || "-";
@@ -1219,13 +1289,6 @@
       document.getElementById("rAdmin").textContent = formatRupiah(adm);
       document.getElementById("rTotal").textContent = formatRupiah(tot);
       document.getElementById("rFooter").textContent = els.shopFooter.value || "";
-
-      localStorage.setItem("nitoprint_shop", JSON.stringify({
-        shopName: els.shopName.value,
-        shopPhone: els.shopPhone.value,
-        shopAddress: els.shopAddress.value,
-        shopFooter: els.shopFooter.value
-      }));
     }
 
     function loadShopSettings() {
@@ -1255,124 +1318,227 @@
 
     els.screenshotInput.addEventListener("change", async (e) => {
       const file = e.target.files[0];
-      if (!file) return;
-      resetTransactionFormForNewFile();
+      if (!file) {
+        resetAllTransactionAndPhoto("Foto tidak ada. Detail transaksi direset ulang.");
+        return;
+      }
+      resetTransactionForNewInput();
       els.imgPreview.src = URL.createObjectURL(file);
-      els.imgPreview.style.display = "block";
+      els.previewBox.style.display = "block";
       await runOcrOnBlob(file);
     });
 
-    // --- EKSTRAKSI KHUSUS BUKTI TRANSFER (SUMBER DANA vs TUJUAN) ---
-    function normalizeBankPrefix(bankRaw) {
-      if (!bankRaw) return "";
-      const clean = bankRaw.replace(/\b(pt\.?|persero|tbk)\b/gi, "").replace(/\s+/g, " ").trim();
-      if (!clean) return "";
-      const upper = clean.toUpperCase();
-      if (/^BANK\s+/i.test(clean)) {
-        return "Bank " + clean.replace(/^BANK\s+/i, "").toUpperCase();
+    // --- EKSTRAKSI UNIVERSAL SEMUA JENIS BUKTI TRANSAKSI ---
+    function formatWithBankPrefix(raw) {
+      if (!raw) return "";
+      let s = raw.replace(/\b(pt\.?|persero|tbk)\b/gi, "").replace(/\s+/g, " ").trim();
+      if (!s) return "";
+      const upper = s.toUpperCase();
+      if (/^BANK\s+/i.test(s)) {
+        return "Bank " + s.replace(/^BANK\s+/i, "").trim();
       }
-      if (/^(BRI|BCA|BNI|BSI|MANDIRI|NAGARI|BPD|BTN|CIMB|PERMATA|DANAMON|SEABANK|JAGO)$/.test(upper)) {
+      if (/^(BRI|BCA|BNI|BSI|MANDIRI|NAGARI|BPD|BTN|CIMB|PERMATA|DANAMON|SEABANK|JAGO|BTPN|OCBC|MAYBANK)$/.test(upper)) {
         return "Bank " + upper;
       }
-      return clean;
+      return s;
     }
 
-    function detectPaymentMethod(text) {
+    function detectLayanan(text, lines) {
       const lower = text.toLowerCase();
-      if (/transfer\s*bank\s*bri|bank\s*bri|brmo|\bbri\b/.test(lower)) return "BRI";
-      if (/mybca|\bbca\b/.test(lower)) return "BCA";
-      if (/livin|mandiri/.test(lower)) return "Mandiri";
-      if (/\bbni\b/.test(lower)) return "BNI";
-      if (/\bbsi\b/.test(lower)) return "BSI";
-      if (/nagari|bpd\s*sumbar/.test(lower)) return "Bank Nagari";
+
+      // Cek Penyedia Jasa (misal Top-up ShopeePay / e-wallet)
+      const pjIdx = lines.findIndex(l => /^penyedia\s*jasa\b/i.test(l));
+      if (pjIdx !== -1 && pjIdx + 1 < lines.length) {
+        const pjLine = lines[pjIdx + 1].trim();
+        if (/shopeepay/i.test(pjLine)) return "ShopeePay";
+        if (/\bdana\b/i.test(pjLine)) return "DANA";
+        if (/\bovo\b/i.test(pjLine)) return "OVO";
+        if (/\bgopay\b/i.test(pjLine)) return "GoPay";
+        if (/linkaja/i.test(pjLine)) return "LinkAja";
+        if (pjLine && !/^(detail|rekening|nominal|total)/i.test(pjLine)) return pjLine;
+      }
+
+      if (/shopeepay/.test(lower)) return "ShopeePay";
+      if (/top-?up/.test(lower) && !/transfer\s*bank/.test(lower)) return "Top-up";
       if (/\bdana\b/.test(lower)) return "DANA";
       if (/\bovo\b/.test(lower)) return "OVO";
       if (/\bgopay\b/.test(lower)) return "GoPay";
-      if (/shopeepay/.test(lower)) return "ShopeePay";
+      if (/linkaja/.test(lower)) return "LinkAja";
       if (/qris/.test(lower)) return "QRIS";
-      if (/transfer|kirim\s*uang|bayar|pembayaran/.test(lower)) return "Transfer";
-      return "Pembayaran";
-    }
-
-    function getDestinationBlockLines(lines) {
-      const startIdx = lines.findIndex(l => /^(tujuan|penerima|nama\s*penerima|pembayaran\s*ke|bayar\s*ke)\b/i.test(l.trim()));
-      if (startIdx === -1) return [];
-      const stopRe = /^(jenis\s*transaksi|catatan|nominal|biaya\s*admin|admin|total|no\.?\s*ref|id\s*transaksi|informasi|sumber\s*dana)/i;
-      const block = [];
-      for (let i = startIdx + 1; i < lines.length; i++) {
-        const line = lines[i].trim();
-        if (!line) continue;
-        if (stopRe.test(line)) break;
-        block.push(line);
+      if (/livin|mandiri/.test(lower) && /transfer\s*rupiah|bi\s*fast|rekening\s*sumber/.test(lower)) {
+        return /bi\s*fast/.test(lower) ? "Transfer BI Fast" : "Transfer Mandiri";
       }
-      return block;
+      if (/bank\s*bri|transfer\s*bank\s*bri|brmo|\bbri\b/.test(lower)) return "Transfer Bank BRI";
+      if (/mybca|\bbca\b/.test(lower)) return "Transfer BCA";
+      if (/\bbni\b/.test(lower)) return "Transfer BNI";
+      if (/\bbsi\b/.test(lower)) return "Transfer BSI";
+      if (/nagari|bpd\s*sumbar/.test(lower)) return "Transfer Bank Nagari";
+      if (/transfer|kirim\s*uang|bayar|pembayaran/.test(lower)) return "Transfer";
+      return "Transaksi";
     }
 
-    function extractDestinationInfo(text, lines) {
-      const block = getDestinationBlockLines(lines);
-      let name = "";
-      let bank = "";
-      let account = "";
+    function extractUniversalFields(text, lines) {
+      let tujuan = "";
+      let norek = "";
+      let refId = "";
 
-      if (block.length > 0) {
-        for (const line of block) {
-          if (/^[A-Z]{1,2}$/.test(line)) continue;
+      // 1. Format DANA "Kirim Uang Rp... ke Nama - 08..." atau "Pembayaran ke Merchant"
+      const danaKirimMatch = text.match(/kirim\s*uang\s+rp[\d.,]+\s+ke\s+(.+?)\s*[-–]\s*(08\d{7,13}|628\d{7,13})/i);
+      if (danaKirimMatch) {
+        tujuan = danaKirimMatch[1].replace(/\s+/g, " ").trim();
+        norek = danaKirimMatch[2].replace(/\s+/g, "").trim();
+      }
 
-          const digitsOnly = line.replace(/\s+/g, "");
-          if (/^(?:08\d{8,12}|628\d{8,12}|\d{6,20})$/.test(digitsOnly) && !/\*/.test(line)) {
-            if (!account) account = digitsOnly;
-            continue;
+      // Cek blok "Detail Penerima" (Nama & Akun DANA)
+      const dpIdx = lines.findIndex(l => /^detail\s*penerima\b/i.test(l));
+      if (dpIdx !== -1) {
+        for (let i = dpIdx + 1; i < Math.min(lines.length, dpIdx + 8); i++) {
+          const l = lines[i];
+          if (/^detail\s*transaksi\b/i.test(l)) break;
+          if (/^nama$/i.test(l) && i + 1 < lines.length && !tujuan) {
+            tujuan = lines[i + 1].trim();
           }
+          const mNamaInline = l.match(/^nama\s*[:\-]?\s*(.+)$/i);
+          if (mNamaInline && mNamaInline[1] && !tujuan) tujuan = mNamaInline[1].trim();
 
-          if (/\b(bank\s+[a-z]+|bri|bca|bni|bsi|mandiri|nagari|btn|cimb|permata|danamon|seabank|jago)\b/i.test(line) && !/\d{4,}/.test(line)) {
-            if (!bank) bank = normalizeBankPrefix(line);
-            continue;
+          if (/^akun\s*(dana|ovo|gopay|shopeepay|tujuan|hp)$/i.test(l) && i + 1 < lines.length && !norek) {
+            const ph = lines[i + 1].match(/\b(?:08\d{7,13}|628\d{7,13}|\d{6,20})\b/);
+            if (ph) norek = ph[0];
           }
-
-          if (!name && /[A-Za-z]{2,}/.test(line) && !/^\d+$/.test(line)) {
-            name = line.replace(/\s+/g, " ").trim();
+          const mAkunInline = l.match(/akun\s*(?:dana|tujuan|hp)?\s*[:\-]?\s*((?:08|628|\d)[\d\s-]{5,20})/i);
+          if (mAkunInline && mAkunInline[1] && !norek) {
+            norek = mAkunInline[1].replace(/[\s-]/g, "").trim();
           }
         }
       }
 
-      if (!name) {
-        for (let i = 0; i < lines.length; i++) {
-          const m = lines[i].match(/(?:nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke)\s*[:=\-]?\s*(.+)$/i);
-          if (m && m[1]) {
-            name = m[1].trim();
-            break;
+      // 2. Format "Penyedia Jasa" (misal ShopeePay: "RIZXXX NITX PUTXX - 893081372281312")
+      const pjIdx = lines.findIndex(l => /^penyedia\s*jasa\b/i.test(l));
+      if (pjIdx !== -1 && (!tujuan || !norek)) {
+        for (let i = pjIdx + 1; i < Math.min(lines.length, pjIdx + 5); i++) {
+          const l = lines[i];
+          if (/^detail\s*transaksi\b/i.test(l)) break;
+          const dashMatch = l.match(/^(.+?)\s*[-–]\s*(\d{6,22})$/);
+          if (dashMatch) {
+            if (!tujuan) tujuan = dashMatch[1].trim();
+            if (!norek) norek = dashMatch[2].trim();
           }
-          if (/^(nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke)$/i.test(lines[i]) && i + 1 < lines.length) {
-            const nxt = lines[i + 1].trim();
-            if (nxt && !/^(sumber\s*dana|nominal|total|no\.?\s*ref)/i.test(nxt)) {
-              name = nxt;
+        }
+      }
+
+      // Cek baris "Nomor VA"
+      if (!norek) {
+        for (let i = 0; i < lines.length; i++) {
+          if (/^nomor\s*va\b/i.test(lines[i])) {
+            const inlineVa = lines[i].match(/nomor\s*va\s*[:\-]?\s*(\d{6,22})/i);
+            if (inlineVa && inlineVa[1]) {
+              norek = inlineVa[1].trim();
+              break;
+            }
+            if (i + 1 < lines.length) {
+              const nxtVa = lines[i + 1].match(/\b\d{6,22}\b/);
+              if (nxtVa) {
+                norek = nxtVa[0];
+                break;
+              }
+            }
+          }
+        }
+      }
+
+      // 3. Format Transfer Bank ("Penerima" atau "Tujuan" + Bank + No Rekening)
+      const blockLabels = /^(penerima|tujuan|nama\s*penerima)\b/i;
+      const stopLabels = /^(detail\s*transaksi|jenis\s*transaksi|metode\s*transfer|catatan|nominal|biaya\s*admin|biaya\s*transaksi|total|no\.?\s*ref|id\s*transaksi|informasi|sumber\s*dana|rekening\s*sumber)/i;
+      const startBlockIdx = lines.findIndex(l => blockLabels.test(l) && !/tujuan\s*transaksi/i.test(l));
+
+      if (startBlockIdx !== -1 && (!tujuan || !norek)) {
+        let namaBank = "";
+        let namaOr = "";
+        let rekOr = "";
+
+        for (let i = startBlockIdx + 1; i < lines.length; i++) {
+          const l = lines[i];
+          if (stopLabels.test(l)) break;
+          if (/^[A-Z]{1,2}$/.test(l)) continue;
+
+          const bankMatch = l.match(/\b(bank\s+rakyat\s+indonesia|bank\s+[a-z\s]+|bri|bca|bni|bsi|mandiri|nagari|btn|cimb|permata|danamon|seabank|jago)\b/i);
+          const acctMatch = l.match(/\b(\d[\d\s]{5,22})\b/);
+
+          if (bankMatch && acctMatch) {
+            namaBank = formatWithBankPrefix(bankMatch[1]);
+            const cleanAcct = acctMatch[1].replace(/\s+/g, "");
+            if (!/\*/.test(cleanAcct) && cleanAcct.length >= 6) rekOr = cleanAcct;
+          } else if (bankMatch && !/\d{4,}/.test(l)) {
+            namaBank = formatWithBankPrefix(bankMatch[1]);
+          } else if (acctMatch && !/\*/.test(acctMatch[1])) {
+            const cleanAcct = acctMatch[1].replace(/\s+/g, "");
+            if (cleanAcct.length >= 6) rekOr = cleanAcct;
+          } else if (!namaOr && /[A-Za-z]{2,}/.test(l) && !/^\d+$/.test(l)) {
+            namaOr = l.replace(/\s+/g, " ").trim();
+          }
+        }
+
+        if (!tujuan) {
+          if (namaOr && namaBank) tujuan = `${namaOr} (${namaBank})`;
+          else if (namaOr) tujuan = namaOr;
+          else if (namaBank) tujuan = namaBank;
+        }
+        if (!norek && rekOr) norek = rekOr;
+      }
+
+      // 4. Format Pembayaran Merchant / QRIS ("Pembayaran ke ..." atau "Nama Merchant")
+      if (!tujuan) {
+        const payToMatch = text.match(/pembayaran\s+ke\s+([^\n]+)/i);
+        if (payToMatch && payToMatch[1]) {
+          tujuan = payToMatch[1].trim();
+        } else {
+          for (let i = 0; i < lines.length; i++) {
+            if (/^nama\s*merchant\b/i.test(lines[i]) && i + 1 < lines.length) {
+              const mLines = [lines[i + 1]];
+              if (i + 2 < lines.length && !/^(merchant\s*location|merchant\s*pan|id\s*terminal|rrn|id\s*transaksi)/i.test(lines[i + 2])) {
+                mLines.push(lines[i + 2]);
+              }
+              tujuan = mLines.join(" ").replace(/\s+/g, " ").trim();
               break;
             }
           }
         }
       }
 
-      if (!account) {
-        const noRefLine = lines.find(l => /\bno\.?\s*ref\b/i.test(l)) || "";
-        const filteredText = text.replace(noRefLine, "");
-        const ph = filteredText.match(/\b(?:08\d{8,12}|628\d{8,12})\b/);
-        if (ph) {
-          account = ph[0];
-        } else {
-          const candidates = [...filteredText.matchAll(/\b(?:\d[\s-]?){6,20}\b/g)]
-            .map(m => m[0].replace(/[\s-]/g, ""))
-            .filter(d => !/\*/.test(d) && d.length >= 6 && d.length <= 20);
-          if (candidates.length > 0) {
-            account = candidates[candidates.length - 1];
+      if (!norek) {
+        const phGlobal = text.match(/\b(?:08\d{7,13}|628\d{7,13})\b/);
+        if (phGlobal) norek = phGlobal[0];
+      }
+
+      // 5. Ekstrak No. Ref / ID Transaksi
+      for (let i = 0; i < lines.length; i++) {
+        if (/^(no\.?\s*ref(?:erensi)?|id\s*transaksi)\b/i.test(lines[i])) {
+          const sameMatch = lines[i].match(/(?:no\.?\s*ref(?:erensi)?|id\s*transaksi)\s*(?:bi\s*fast)?\s*[:=\-]?\s*([A-Za-z0-9\-_]{5,40})$/i);
+          if (sameMatch && sameMatch[1]) {
+            refId = sameMatch[1].trim();
+            if (i + 1 < lines.length && /^[A-Za-z0-9\-_]{5,40}$/.test(lines[i + 1]) && !/^(tujuan\s*transaksi|saldo\s*topup|biaya|id\s*order)/i.test(lines[i + 1])) {
+              refId += lines[i + 1].trim();
+            }
+            break;
+          }
+          const parts = [];
+          for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+            const nxt = lines[j].trim();
+            if (/^(tujuan\s*transaksi|saldo\s*topup|biaya\s*admin|id\s*order|detail\s*transaksi|informasi)/i.test(nxt)) break;
+            if (/^[A-Za-z0-9\-_]{4,40}$/.test(nxt)) {
+              parts.push(nxt);
+            } else {
+              break;
+            }
+          }
+          if (parts.length > 0) {
+            refId = parts.join("");
+            break;
           }
         }
       }
 
-      const formattedTujuan = name
-        ? (bank ? `${name} (${bank})` : name)
-        : (bank || "");
-
-      return { tujuan: formattedTujuan, norek: account };
+      return { tujuan, norek, refId };
     }
 
     function extractNumericDateTime(text) {
@@ -1391,9 +1557,12 @@
         des: "12", desember: "12", dec: "12", december: "12"
       };
 
-      const timeMatch = text.match(/\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b/);
-      const timeNumeric = timeMatch
-        ? `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}${timeMatch[3] ? ":" + timeMatch[3] : ""}`
+      // Hindari jam status bar di pojok kiri atas (seperti "0:07" / "0:06" / "0:03" / "23:51") jika ada waktu transaksi lengkap
+      const txTimeMatch = text.match(/\b(\d{1,2})[:.](\d{2})[:.](\d{2})\b/);
+      const anyTimeMatch = text.match(/\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b/);
+      const chosenTime = txTimeMatch || anyTimeMatch;
+      const timeNumeric = chosenTime
+        ? `${chosenTime[1].padStart(2, "0")}:${chosenTime[2]}${chosenTime[3] ? ":" + chosenTime[3] : ""}`
         : "";
 
       const monthNamesRe = Object.keys(monthMap).join("|");
@@ -1426,18 +1595,15 @@
       return timeNumeric;
     }
 
-    function parseRupiahAmount(str) {
+    function parseRupiahFromLine(str) {
       if (!str) return 0;
-      const matches = [...str.matchAll(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{4,9})(?:[.,]\d{1,2})?/gi)];
-      let best = 0;
-      for (const m of matches) {
+      const m = str.match(/rp\.?\s*(\d{1,3}(?:[.,]\d{3})+|\d{3,9})(?:[.,]\d{1,2})?/i);
+      if (m && m[1]) {
         const rawNum = m[1].replace(/,\d{1,2}$/, "");
-        const cleaned = parseInt(rawNum.replace(/[.,]/g, ""), 10);
-        if (!isNaN(cleaned) && cleaned >= 500 && cleaned < 1000000000 && cleaned > best) {
-          best = cleaned;
-        }
+        const val = parseInt(rawNum.replace(/[.,]/g, ""), 10);
+        if (!isNaN(val)) return val;
       }
-      return best;
+      return 0;
     }
 
     function parseOcrText(text) {
@@ -1445,7 +1611,7 @@
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const lower = text.toLowerCase();
 
-      els.channel.value = detectPaymentMethod(text);
+      els.channel.value = detectLayanan(text, lines);
 
       if (/\b(gagal|failed|ditolak|batal|error|expired)\b/i.test(lower)) {
         els.statusTrx.value = "TRANSAKSI GAGAL";
@@ -1453,50 +1619,43 @@
         els.statusTrx.value = "TRANSAKSI BERHASIL";
       }
 
-      const dest = extractDestinationInfo(text, lines);
-      if (dest.tujuan) els.tujuan.value = dest.tujuan;
-      if (dest.norek) els.norek.value = dest.norek;
+      const info = extractUniversalFields(text, lines);
+      if (info.tujuan) els.tujuan.value = info.tujuan;
+      if (info.norek) els.norek.value = info.norek;
+      if (info.refId) els.refId.value = info.refId;
 
+      // Nominal: cari baris Nominal / Total Transaksi / Total Bayar
       let parsedNom = 0;
       for (let i = 0; i < lines.length; i++) {
-        if (/^(total\s*transaksi|total\s*bayar|nominal\s*transfer|total\s*transfer|nominal)\b/i.test(lines[i])) {
-          const sameLineVal = parseRupiahAmount(lines[i]);
-          const nextLineVal = i + 1 < lines.length ? parseRupiahAmount(lines[i + 1]) : 0;
-          parsedNom = sameLineVal || nextLineVal;
-          if (parsedNom > 0) break;
+        if (/^(nominal|nominal\s*transfer|total\s*transaksi|total\s*bayar|total\s*transfer)\b/i.test(lines[i])) {
+          const val = parseRupiahFromLine(lines[i]) || (i + 1 < lines.length ? parseRupiahFromLine(lines[i + 1]) : 0);
+          if (val > 0) {
+            parsedNom = val;
+            break;
+          }
         }
       }
       if (!parsedNom) {
-        const safeLines = lines.filter(l =>
-          !/\b(no\.?\s*ref|id\s*transaksi|referensi|npwp|tanggal|jam|waktu|biaya\s*admin)\b/i.test(l)
-        );
-        parsedNom = parseRupiahAmount(safeLines.join("\n"));
+        const kirimInline = text.match(/kirim\s*uang\s+rp\.?\s*([\d.,]+)/i);
+        if (kirimInline && kirimInline[1]) {
+          parsedNom = parseInt(kirimInline[1].replace(/[.,]/g, ""), 10) || 0;
+        }
       }
       if (parsedNom > 0) els.nominal.value = parsedNom;
 
+      // Biaya admin / biaya transaksi
+      let parsedAdmin = 0;
       for (let i = 0; i < lines.length; i++) {
-        if (/^biaya\s*admin\b/i.test(lines[i])) {
-          const val = parseRupiahAmount(lines[i]) || (i + 1 < lines.length ? parseRupiahAmount(lines[i + 1]) : 0);
-          els.adminFee.value = val;
+        if (/^(biaya\s*admin|biaya\s*transaksi|biaya\s*layanan)\b/i.test(lines[i])) {
+          parsedAdmin = parseRupiahFromLine(lines[i]) || (i + 1 < lines.length ? parseRupiahFromLine(lines[i + 1]) : 0);
           break;
         }
       }
+      els.adminFee.value = parsedAdmin;
 
+      // Tanggal & waktu angka saja
       const dtNumeric = extractNumericDateTime(text);
       if (dtNumeric) els.tanggal.value = dtNumeric;
-
-      for (let i = 0; i < lines.length; i++) {
-        if (/^no\.?\s*ref\b/i.test(lines[i])) {
-          const mInline = lines[i].match(/no\.?\s*ref\s*[:=\-]?\s*([A-Za-z0-9\-_/.]+)/i);
-          if (mInline && mInline[1]) {
-            els.refId.value = mInline[1].trim();
-          } else if (i + 1 < lines.length) {
-            const nxt = lines[i + 1].trim();
-            if (/^[A-Za-z0-9\-_/.]{4,}$/.test(nxt)) els.refId.value = nxt;
-          }
-          break;
-        }
-      }
 
       updatePreview();
       els.ocrStatus.textContent = "Detail transaksi berhasil divalidasi & diperbarui ke struk.";
@@ -1504,73 +1663,13 @@
 
     els.btnParseText.addEventListener("click", () => {
       const currentText = els.rawOcrText.value;
-      resetTransactionFormForNewFile();
-      els.rawOcrText.value = currentText;
-      parseOcrText(currentText);
-    });
-
-    function getHistory() {
-      return JSON.parse(localStorage.getItem("nitoprint_history") || "[]");
-    }
-
-    function renderHistory() {
-      const items = getHistory();
-      if (!items.length) {
-        els.historyList.innerHTML = '<div style="color:#64748b;font-size:0.82rem;margin-bottom:10px;">Belum ada riwayat struk.</div>';
+      if (!currentText.trim()) {
+        resetAllTransactionAndPhoto("Teks kosong. Detail transaksi direset.");
         return;
       }
-      els.historyList.innerHTML = "";
-      items.forEach((item, idx) => {
-        const div = document.createElement("div");
-        div.className = "history-item";
-        div.innerHTML = `
-          <div>
-            <strong>${item.tujuan || item.norek || "Tanpa Tujuan"}</strong> (${item.channel || "Transfer"})<br/>
-            <span>${formatRupiah(Number(item.nominal || 0) + Number(item.adminFee || 0))} • ${item.statusTrx || "TRANSAKSI BERHASIL"}</span>
-          </div>
-          <button type="button" class="btn-outline" onclick="loadHistoryItem(${idx})">Pakai</button>
-        `;
-        els.historyList.appendChild(div);
-      });
-    }
-
-    window.loadHistoryItem = function(idx) {
-      const item = getHistory()[idx];
-      if (!item) return;
-      els.channel.value = item.channel || "Transfer";
-      els.statusTrx.value = item.statusTrx || "TRANSAKSI BERHASIL";
-      els.tujuan.value = item.tujuan || "";
-      els.norek.value = item.norek || "";
-      els.nominal.value = item.nominal || 0;
-      els.adminFee.value = item.adminFee || 0;
-      els.tanggal.value = item.tanggal || "";
-      els.refId.value = item.refId || "";
-      updatePreview();
-    };
-
-    els.btnSaveHistory.addEventListener("click", async () => {
-      if (!(await consumeTrialUse("Simpan riwayat"))) return;
-      const items = getHistory();
-      items.unshift({
-        channel: els.channel.value || "Transfer",
-        statusTrx: els.statusTrx.value,
-        tujuan: els.tujuan.value,
-        norek: els.norek.value,
-        nominal: Number(els.nominal.value) || 0,
-        adminFee: Number(els.adminFee.value) || 0,
-        tanggal: els.tanggal.value,
-        refId: els.refId.value
-      });
-      localStorage.setItem("nitoprint_history", JSON.stringify(items.slice(0, 30)));
-      renderHistory();
-      alert("Transaksi disimpan ke riwayat.");
-    });
-
-    els.btnClearHistory.addEventListener("click", () => {
-      if (confirm("Hapus semua riwayat struk?")) {
-        localStorage.removeItem("nitoprint_history");
-        renderHistory();
-      }
+      resetTransactionForNewInput();
+      els.rawOcrText.value = currentText;
+      parseOcrText(currentText);
     });
 
     els.btnPrintBrowser.addEventListener("click", async () => {
@@ -1658,7 +1757,7 @@
         els.statusTrx.value,
         "--------------------------------",
         "Tanggal: " + (els.tanggal.value || "-"),
-        "Layanan: " + (els.channel.value || "Transfer"),
+        "Layanan: " + (els.channel.value || "-"),
         "Tujuan : " + (els.tujuan.value || "-"),
         "Rek/HP : " + (els.norek.value || "-"),
         "No. Ref: " + (els.refId.value || "-"),
@@ -1691,7 +1790,6 @@
     updateInstallButtonsVisibility();
     checkSavedLicense();
     loadShopSettings();
-    renderHistory();
   </script>
 </body>
 </html>
