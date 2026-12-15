@@ -1,5 +1,5 @@
-const CACHE_NAME = "nitoprint-v2";
-const ASSETS = ["./index.html", "./manifest.json"];
+const CACHE_NAME = "nitoprint-v3";
+const ASSETS = ["./index.html", "./manifest.json", "./logo.png"];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
