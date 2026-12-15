@@ -626,7 +626,7 @@
       <input type="file" id="screenshotInput" accept="image/*" />
 
       <div id="previewBox" class="preview-box">
-        <img id="imgPreview" class="preview-img" alt="Preview bukti transaksi" />
+        <img id="imgPreview" class="preview-img" alt="Preview bukti transfer" />
         <button type="button" class="btn-danger btn-mini" id="btnRemovePhoto">Hapus Foto</button>
       </div>
 
@@ -688,7 +688,6 @@
         </div>
       </div>
 
-      <!-- Bidang Dinamis Otomatis (Token PLN, Meteran, Daya, Tagihan, dll.) -->
       <div id="dynamicFieldsBox" class="extra-fields-box"></div>
 
       <div class="btn-row">
@@ -701,6 +700,9 @@
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
+    // Opsional: isi URL Web App Google Apps Script AI Proxy jika ingin pembacaan langsung oleh AI
+    const AI_PROXY_URL = "";
+
     const LICENSE_STORAGE_KEY = "nitoprint_license_session";
     const TRIAL_USED_KEY = "nitoprint_trial_used_count";
     const DEVICE_FP_KEY = "nitoprint_device_fp";
@@ -768,7 +770,7 @@
     let deferredInstallPrompt = null;
     let btDevice = null;
     let btCharacteristic = null;
-    let dynamicExtras = []; // [{ label, value, isToken }]
+    let dynamicExtras = [];
 
     window.addEventListener("load", () => {
       setTimeout(() => {
@@ -821,7 +823,6 @@
     els.btnInstallApp.addEventListener("click", () => triggerAppInstall(false));
     els.btnInstallGate.addEventListener("click", () => triggerAppInstall(true));
 
-    // Menu terpisah Pengaturan Identitas Agen
     els.btnOpenAgentModal.addEventListener("click", () => {
       els.agentModal.style.display = "flex";
     });
@@ -1223,6 +1224,71 @@
 
     els.btnRemovePhoto.addEventListener("click", resetAllWhenPhotoRemoved);
 
+    async function blobToBase64(blob) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || "").split(",")[1] || "");
+        reader.onerror = reject;
+        reader.readAsDataURL(blob);
+      });
+    }
+
+    async function tryParseWithAiProxy(ocrText, blobOrFile) {
+      if (!AI_PROXY_URL) return null;
+      try {
+        const payload = {
+          action: "parse_receipt",
+          text: ocrText || ""
+        };
+        if (blobOrFile) {
+          payload.imageBase64 = await blobToBase64(blobOrFile);
+          payload.mimeType = blobOrFile.type || "image/jpeg";
+        }
+        const res = await fetch(AI_PROXY_URL, {
+          method: "POST",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        if (!res.ok) return null;
+        const data = await res.json();
+        return data && data.ok && data.parsed ? data.parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function applyAiParsedData(p) {
+      clearTransactionDetailsOnly();
+      if (p.layanan) els.channel.value = String(p.layanan).trim();
+      if (p.status) {
+        const st = String(p.status).toUpperCase();
+        els.statusTrx.value = st.includes("GAGAL") || st.includes("FAILED") ? "TRANSAKSI GAGAL" : "TRANSAKSI BERHASIL";
+      }
+      if (p.tujuan) els.tujuan.value = String(p.tujuan).trim();
+      if (p.norek) els.norek.value = String(p.norek).trim();
+      if (p.nominal !== undefined && p.nominal !== null && p.nominal !== "") els.nominal.value = Number(p.nominal) || 0;
+      if (p.biayaAdmin !== undefined && p.biayaAdmin !== null && p.biayaAdmin !== "") els.adminFee.value = Number(p.biayaAdmin) || 0;
+      if (p.tanggal) els.tanggal.value = String(p.tanggal).trim();
+      if (p.noRef) els.refId.value = String(p.noRef).trim();
+
+      if (p.tokenListrik) {
+        dynamicExtras.push({ label: "Token Listrik", value: String(p.tokenListrik).trim(), isToken: true });
+      }
+      if (Array.isArray(p.extras)) {
+        p.extras.forEach(item => {
+          if (item && item.label && item.value) {
+            dynamicExtras.push({
+              label: String(item.label).trim(),
+              value: String(item.value).trim(),
+              isToken: Boolean(item.isToken)
+            });
+          }
+        });
+      }
+      renderDynamicFieldsAndReceipt();
+      updatePreview();
+    }
+
     async function checkIncomingSharedPayload() {
       if (!("caches" in window)) return;
       const cache = await caches.open("nitoprint-v3");
@@ -1336,13 +1402,20 @@
     }
 
     async function runOcrOnBlob(blobOrFile) {
+      let clean = "";
       try {
         const result = await Tesseract.recognize(blobOrFile, "ind+eng");
-        const clean = (result.data.text || "").trim();
+        clean = (result.data.text || "").trim();
         els.rawOcrText.value = clean;
-        parseReceiptAuto(clean);
       } catch (err) {
         console.error("OCR error:", err);
+      }
+
+      const aiResult = await tryParseWithAiProxy(clean, blobOrFile);
+      if (aiResult) {
+        applyAiParsedData(aiResult);
+      } else if (clean) {
+        parseReceiptAuto(clean);
       }
     }
 
@@ -1358,7 +1431,6 @@
       await runOcrOnBlob(file);
     });
 
-    // --- EKSTRAKSI ADAPTIF OTOMATIS UNTUK BERBAGAI JENIS STRUK ---
     function formatBankName(raw) {
       if (!raw) return "";
       const s = raw.replace(/\b(pt\.?|persero|tbk)\b/gi, "").replace(/\s+/g, " ").trim();
@@ -1373,11 +1445,11 @@
 
     function detectLayananAuto(text, lines) {
       const lower = text.toLowerCase();
-      if (/token\s*(pln|listrik)|stroom/i.test(lower)) return "Token Listrik";
-      if (/tagihan\s*listrik|pln\s*pascabayar|pln/i.test(lower) && !/transfer/i.test(lower)) return "Tagihan PLN";
-      if (/pdam|air\s*minum/i.test(lower)) return "Tagihan PDAM";
-      if (/bpjs/i.test(lower)) return "BPJS";
-      if (/pulsa|paket\s*data|voucher/i.test(lower) && !/transfer/i.test(lower)) return "Pulsa / Paket Data";
+      if (/\b(token\s*(pln|listrik)|stroom|prabayar)\b/i.test(lower)) return "Token Listrik";
+      if (/\b(tagihan\s*listrik|pln\s*pascabayar)\b/i.test(lower) && !/transfer/i.test(lower)) return "Tagihan PLN";
+      if (/\b(pdam|air\s*minum)\b/i.test(lower)) return "Tagihan PDAM";
+      if (/\bbpjs\b/i.test(lower)) return "BPJS";
+      if (/\b(pulsa|paket\s*data|voucher)\b/i.test(lower) && !/transfer/i.test(lower)) return "Pulsa / Paket Data";
 
       const pjIdx = lines.findIndex(l => /^penyedia\s*jasa\b/i.test(l));
       if (pjIdx !== -1 && pjIdx + 1 < lines.length) {
@@ -1487,19 +1559,20 @@
       let norek = "";
       let refId = "";
 
-      // Token listrik 20 digit (dipisahkan spasi atau tanda hubung)
-      const tokenMatch = text.match(/\b(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})\b/);
-      if (tokenMatch && tokenMatch[1]) {
-        const cleanToken = tokenMatch[1].replace(/[\s\-]+/g, "-");
-        extras.push({ label: "Token Listrik", value: cleanToken, isToken: true });
+      // Token listrik HANYA diambil jika ada konteks token/stroom/pln/prabayar
+      if (/\b(token|stroom|pln\s*prabayar|token\s*listrik)\b/i.test(lower)) {
+        const tokenMatch = text.match(/(?:token|stroom)[^\d]{0,18}(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})/i)
+          || text.match(/\b(\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4})\b/);
+        if (tokenMatch && tokenMatch[1]) {
+          const cleanToken = tokenMatch[1].replace(/[\s\-]+/g, "-");
+          extras.push({ label: "Token Listrik", value: cleanToken, isToken: true });
+        }
       }
 
-      // Pasangan label-nilai umum pada struk bank / e-wallet / PPOB
       for (let i = 0; i < lines.length; i++) {
         const l = lines[i];
         const nxt = i + 1 < lines.length ? lines[i + 1] : "";
 
-        // No. Meter / ID Pelanggan
         if (/^(id\s*pel(?:anggan)?|no\.?\s*meter(?:an)?|nomor\s*meter)\b/i.test(l)) {
           const m = l.match(/(?:id\s*pel(?:anggan)?|no\.?\s*meter(?:an)?|nomor\s*meter)\s*[:=\-]?\s*([A-Za-z0-9\s\-]{6,25})$/i);
           const val = (m && m[1] ? m[1] : nxt).trim();
@@ -1509,7 +1582,6 @@
           }
         }
 
-        // Tarif / Daya / Periode / Jenis Tagihan
         if (/^(tarif\s*\/?\s*daya|daya|periode|tagihan|jenis\s*tagihan|nama\s*pelanggan)\b/i.test(l)) {
           const m = l.match(/^(tarif\s*\/?\s*daya|daya|periode|tagihan|jenis\s*tagihan|nama\s*pelanggan)\s*[:=\-]?\s*(.*)$/i);
           const val = (m && m[2] ? m[2] : nxt).trim();
@@ -1520,14 +1592,12 @@
         }
       }
 
-      // Format DANA Kirim Uang
       const danaKirim = text.match(/kirim\s*uang\s+rp[\d.,]+\s+ke\s+(.+?)\s*[-–]\s*(08\d{7,13}|628\d{7,13})/i);
       if (danaKirim) {
         tujuan = danaKirim[1].replace(/\s+/g, " ").trim();
         norek = danaKirim[2].trim();
       }
 
-      // Blok Detail Penerima
       const dpIdx = lines.findIndex(l => /^detail\s*penerima\b/i.test(l));
       if (dpIdx !== -1) {
         for (let i = dpIdx + 1; i < Math.min(lines.length, dpIdx + 8); i++) {
@@ -1543,7 +1613,6 @@
         }
       }
 
-      // Blok Penyedia Jasa (ShopeePay / e-wallet / VA)
       const pjIdx = lines.findIndex(l => /^penyedia\s*jasa\b/i.test(l));
       if (pjIdx !== -1 && (!tujuan || !norek)) {
         for (let i = pjIdx + 1; i < Math.min(lines.length, pjIdx + 5); i++) {
@@ -1568,7 +1637,6 @@
         }
       }
 
-      // Blok Penerima / Tujuan Transfer Bank
       const startBlockIdx = lines.findIndex(l => /^(penerima|tujuan|nama\s*penerima)\b/i.test(l) && !/tujuan\s*transaksi/i.test(l));
       if (startBlockIdx !== -1 && (!tujuan || !norek)) {
         const stopRe = /^(detail\s*transaksi|jenis\s*transaksi|metode\s*transfer|catatan|nominal|biaya\s*admin|biaya\s*transaksi|total|no\.?\s*ref|id\s*transaksi|informasi|sumber\s*dana|rekening\s*sumber)/i;
@@ -1604,7 +1672,6 @@
         if (!norek && rekOr) norek = rekOr;
       }
 
-      // Merchant / Pembayaran ke
       if (!tujuan) {
         const payTo = text.match(/pembayaran\s+ke\s+([^\n]+)/i);
         if (payTo && payTo[1]) {
@@ -1628,7 +1695,6 @@
         if (ph) norek = ph[0];
       }
 
-      // No. Ref / ID Transaksi
       for (let i = 0; i < lines.length; i++) {
         if (/^(no\.?\s*ref(?:erensi)?|id\s*transaksi)\b/i.test(lines[i])) {
           const sameM = lines[i].match(/(?:no\.?\s*ref(?:erensi)?|id\s*transaksi)\s*(?:bi\s*fast)?\s*[:=\-]?\s*([A-Za-z0-9\-_]{5,40})$/i);
@@ -1657,7 +1723,6 @@
       if (norek) els.norek.value = norek;
       if (refId) els.refId.value = refId;
 
-      // Nominal
       let parsedNom = 0;
       for (let i = 0; i < lines.length; i++) {
         if (/^(nominal|nominal\s*transfer|nominal\s*token|total\s*transaksi|total\s*bayar|total\s*transfer|tagihan)\b/i.test(lines[i])) {
@@ -1674,7 +1739,6 @@
       }
       if (parsedNom > 0) els.nominal.value = parsedNom;
 
-      // Biaya admin
       let parsedAdmin = 0;
       for (let i = 0; i < lines.length; i++) {
         if (/^(biaya\s*admin|biaya\s*transaksi|biaya\s*layanan|biaya\s*pln)\b/i.test(lines[i])) {
@@ -1692,7 +1756,7 @@
       updatePreview();
     }
 
-    els.btnParseText.addEventListener("click", () => {
+    els.btnParseText.addEventListener("click", async () => {
       const currentText = els.rawOcrText.value;
       if (!currentText.trim()) {
         clearTransactionDetailsOnly();
@@ -1700,7 +1764,9 @@
       }
       clearTransactionDetailsOnly();
       els.rawOcrText.value = currentText;
-      parseReceiptAuto(currentText);
+      const aiResult = await tryParseWithAiProxy(currentText, null);
+      if (aiResult) applyAiParsedData(aiResult);
+      else parseReceiptAuto(currentText);
     });
 
     els.btnPrintBrowser.addEventListener("click", async () => {
