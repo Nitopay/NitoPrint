@@ -266,7 +266,7 @@
     .gate-box {
       background: #fff;
       color: #0f172a;
-      max-width: 460px;
+      max-width: 440px;
       width: 100%;
       border-radius: 14px;
       padding: 20px;
@@ -277,13 +277,13 @@
       display: flex;
       align-items: center;
       gap: 12px;
-      margin-bottom: 10px;
+      margin-bottom: 14px;
     }
 
     .gate-logo {
-      width: 52px;
-      height: 52px;
-      border-radius: 12px;
+      width: 48px;
+      height: 48px;
+      border-radius: 11px;
       object-fit: cover;
       border: 1px solid #e2e8f0;
       background: #f8fafc;
@@ -315,9 +315,11 @@
       border: 1px solid #cbd5e1;
       border-radius: 10px;
       padding: 12px;
+      margin-top: 10px;
       margin-bottom: 12px;
       font-size: 0.84rem;
       line-height: 1.5;
+      display: none;
     }
 
     .copy-row {
@@ -348,6 +350,24 @@
       color: #115e59;
     }
 
+    .admin-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 12px;
+      margin-top: 12px;
+      display: none;
+    }
+
+    .pending-card {
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+    }
+
     @media print {
       body * { visibility: hidden; }
       .receipt, .receipt * { visibility: visible; }
@@ -369,24 +389,20 @@
       <div class="gate-header">
         <img src="./logo.png" alt="NitoPrint" class="gate-logo" />
         <div>
-          <h2 style="margin:0 0 3px;color:#162952;font-size:1.15rem;">NitoPrint • Login & Aktivasi</h2>
-          <div style="font-size:0.8rem;color:#475569;">Cetak Struk Transfer & E-Wallet Bluetooth</div>
+          <h2 style="margin:0 0 2px;color:#162952;font-size:1.1rem;">NitoPrint</h2>
+          <div style="font-size:0.78rem;color:#475569;">Masuk atau Daftar Aplikasi</div>
         </div>
       </div>
 
-      <p id="gateSubtitle" style="margin:0 0 12px;font-size:0.83rem;color:#475569;">
-        Masuk dengan kode akses, coba gratis 3x pakai (terikat IP jaringan), atau daftar langganan Rp50.000 / tahun.
-      </p>
-
       <div class="gate-tabs">
-        <button type="button" id="tabLogin" class="gate-tab active">Masuk / Trial</button>
-        <button type="button" id="tabPay" class="gate-tab">Daftar & Bayar (Rp50rb)</button>
+        <button type="button" id="tabLogin" class="gate-tab active">Masuk</button>
+        <button type="button" id="tabRegister" class="gate-tab">Daftar</button>
       </div>
 
       <div id="panelLogin">
-        <label for="inputAccessCode">Kode Akses / Lisensi</label>
+        <label for="inputAccessCode">Kode Akses</label>
         <div style="display:flex;gap:8px;margin-bottom:10px;">
-          <input type="text" id="inputAccessCode" placeholder="Masukkan kode akses Anda" style="margin:0;flex:1;text-transform:uppercase;" />
+          <input type="text" id="inputAccessCode" placeholder="Masukkan kode akses" style="margin:0;flex:1;text-transform:uppercase;" />
           <button type="button" id="btnVerifyCode" class="btn-primary">Masuk</button>
         </div>
 
@@ -397,49 +413,51 @@
         <div class="install-banner-box" id="gateInstallBox">
           <div>
             <strong>Pasang ke Layar Depan HP</strong><br/>
-            Agar muncul di menu Bagikan & akses cepat.
+            Akses cepat & menu Bagikan.
           </div>
           <button type="button" id="btnInstallGate" class="btn-pink btn-mini" style="white-space:nowrap;">
-            Download & Install
+            Install App
           </button>
         </div>
       </div>
 
-      <div id="panelPay" style="display:none;">
-        <div class="gate-bank">
-          <div><strong>Pembayaran Langganan (1 Tahun - Rp50.000):</strong></div>
-          <div>Bank: <strong>BRI</strong></div>
-          <div class="copy-row">
-            <span>No. Rekening: <strong id="rekNumber">725401027460534</strong></span>
-            <button type="button" id="btnCopyRek" class="btn-outline btn-mini">Salin No. Rek</button>
-          </div>
-          <div>Atas Nama: <strong>Rizkya Nito Putra</strong></div>
-        </div>
-
-        <label for="regName">Nama Lengkap / Nama Konter / Toko</label>
-        <input type="text" id="regName" placeholder="Contoh: Toko Berkah Jaya" />
+      <div id="panelRegister" style="display:none;">
+        <label for="regName">Nama Lengkap / Nama Toko</label>
+        <input type="text" id="regName" placeholder="Nama Anda atau nama toko" />
 
         <label for="regWa">Nomor WhatsApp Aktif</label>
         <input type="text" id="regWa" placeholder="Contoh: 081234567890" />
 
-        <label for="regAmount">Nominal Pembayaran (Rp)</label>
-        <input type="number" id="regAmount" value="50000" min="50000" />
-
-        <label for="regNote">Berita / Ref / Jam Transfer BRI</label>
-        <input type="text" id="regNote" placeholder="Wajib diisi sesuai bukti transfer" />
+        <label for="regNote">Catatan / Ref Transfer (Opsional)</label>
+        <input type="text" id="regNote" placeholder="Isi setelah melakukan pembayaran" />
 
         <div class="btn-row">
-          <button type="button" id="btnAutoActivate" class="btn-accent" style="flex:1;">
-            Bayar Rp50.000 & Terbitkan Kode
+          <button type="button" id="btnShowPayment" class="btn-primary" style="flex:1;">
+            Bayar
           </button>
-          <button type="button" id="btnWaConfirm" class="btn-outline">
-            Konfirmasi via WA
+          <button type="button" id="btnWaConfirm" class="btn-accent">
+            Konfirmasi WA
           </button>
+        </div>
+
+        <div id="paymentTargetBox" class="gate-bank">
+          <div><strong>Tujuan Pembayaran:</strong></div>
+          <div>Bank: <strong>BRI</strong></div>
+          <div class="copy-row">
+            <span>No. Rekening: <strong>725401027460534</strong></span>
+            <button type="button" id="btnCopyRek" class="btn-outline btn-mini">Salin No. Rek</button>
+          </div>
+          <div>Atas Nama: <strong>Rizkya Nito Putra</strong></div>
+          <div style="margin-top:8px;">
+            <button type="button" id="btnSubmitRegistration" class="btn-accent" style="width:100%;">
+              Kirim Permintaan Aktivasi
+            </button>
+          </div>
         </div>
       </div>
 
       <div id="gateMsg" style="margin-top:10px;font-size:0.82rem;color:#162952;background:#eff6ff;padding:8px 10px;border-radius:8px;">
-        Silakan masuk dengan kode akses, mulai percobaan gratis 3x, atau buka tab Daftar & Bayar.
+        Masukkan kode akses atau pilih tab Daftar.
       </div>
     </div>
   </div>
@@ -449,12 +467,12 @@
       <img src="./logo.png" alt="Logo NitoPrint" class="header-logo" />
       <div>
         <h1>NitoPrint</h1>
-        <div style="font-size:0.74rem;opacity:0.88;" id="licenseInfoBar">Bagikan Langsung & Cetak Struk BT</div>
+        <div style="font-size:0.74rem;opacity:0.88;" id="licenseInfoBar">Cetak Struk Transfer & E-Wallet</div>
       </div>
     </div>
     <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;justify-content:flex-end;">
-      <button type="button" class="btn-pink" id="btnInstallApp" style="padding:7px 10px;font-size:0.76rem;">Download / Install App</button>
-      <button type="button" id="btnOpenPayModal" class="btn-accent" style="display:none;padding:6px 9px;font-size:0.75rem;">Bayar Rp50rb</button>
+      <button type="button" class="btn-pink" id="btnInstallApp" style="padding:7px 10px;font-size:0.76rem;">Install App</button>
+      <button type="button" id="btnOpenPayModal" class="btn-accent" style="display:none;padding:6px 9px;font-size:0.75rem;">Daftar / Bayar</button>
       <button type="button" class="btn-outline" id="btnLogoutCode" style="padding:6px 9px;font-size:0.75rem;background:#fff;">Keluar</button>
       <span class="badge" id="headerBadge">PWA</span>
     </div>
@@ -462,10 +480,19 @@
 
   <div class="container">
     <div>
+      <div id="ownerDashboard" class="card admin-box">
+        <h2>Dashboard Admin Owner — Konfirmasi & Terbitkan Kode</h2>
+        <div style="font-size:0.8rem;color:#475569;margin-bottom:8px;">
+          Setujui pendaftaran agar sistem menerbitkan kode akses dan menguncinya ke IP jaringan pengguna.
+        </div>
+        <button type="button" id="btnRefreshPending" class="btn-outline btn-mini" style="margin-bottom:10px;">Muat Ulang Antrean</button>
+        <div id="pendingList">Memuat data...</div>
+      </div>
+
       <div class="card">
         <h2>1. Bagikan Langsung ke NitoPrint</h2>
         <div id="shareBanner" class="status-box">
-          Tekan <strong>Download / Install App</strong> agar ikon NitoPrint tampil di layar depan HP dan muncul otomatis di menu <strong>Bagikan / Share</strong>.
+          Tekan <strong>Install App</strong> agar ikon NitoPrint tampil di layar depan HP dan muncul di menu <strong>Bagikan / Share</strong>.
         </div>
         <label for="screenshotInput">Atau Pilih Gambar dari Galeri</label>
         <input type="file" id="screenshotInput" accept="image/*" />
@@ -558,7 +585,7 @@
             <input type="text" id="shopName" value="NITOPAY / NITOPRINT" />
           </div>
           <div>
-            <label for="shopPhone">Kontak / Info Toko (Opsional)</label>
+            <label for="shopPhone">Info Toko (Opsional)</label>
             <input type="text" id="shopPhone" value="NITOPAY DIGITAL" />
           </div>
         </div>
@@ -611,31 +638,35 @@
     const DEVICE_FP_KEY = "nitoprint_device_fp";
     const TRIAL_MAX = 3;
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
-    const ADMIN_WA = "6281200000000";
+    const ADMIN_WA = "6281372281312";
 
     const els = {
       splashScreen: document.getElementById("splashScreen"),
       accessGate: document.getElementById("accessGate"),
-      gateSubtitle: document.getElementById("gateSubtitle"),
       tabLogin: document.getElementById("tabLogin"),
-      tabPay: document.getElementById("tabPay"),
+      tabRegister: document.getElementById("tabRegister"),
       panelLogin: document.getElementById("panelLogin"),
-      panelPay: document.getElementById("panelPay"),
+      panelRegister: document.getElementById("panelRegister"),
       btnStartTrial: document.getElementById("btnStartTrial"),
       trialLeftLabel: document.getElementById("trialLeftLabel"),
       btnInstallGate: document.getElementById("btnInstallGate"),
       gateInstallBox: document.getElementById("gateInstallBox"),
+      btnShowPayment: document.getElementById("btnShowPayment"),
+      paymentTargetBox: document.getElementById("paymentTargetBox"),
       btnCopyRek: document.getElementById("btnCopyRek"),
+      btnSubmitRegistration: document.getElementById("btnSubmitRegistration"),
       btnWaConfirm: document.getElementById("btnWaConfirm"),
       btnOpenPayModal: document.getElementById("btnOpenPayModal"),
       headerBadge: document.getElementById("headerBadge"),
       gateMsg: document.getElementById("gateMsg"),
       inputAccessCode: document.getElementById("inputAccessCode"),
       btnVerifyCode: document.getElementById("btnVerifyCode"),
-      btnAutoActivate: document.getElementById("btnAutoActivate"),
       btnLogoutCode: document.getElementById("btnLogoutCode"),
       licenseInfoBar: document.getElementById("licenseInfoBar"),
       btnInstallApp: document.getElementById("btnInstallApp"),
+      ownerDashboard: document.getElementById("ownerDashboard"),
+      btnRefreshPending: document.getElementById("btnRefreshPending"),
+      pendingList: document.getElementById("pendingList"),
       shareBanner: document.getElementById("shareBanner"),
       screenshotInput: document.getElementById("screenshotInput"),
       imgPreview: document.getElementById("imgPreview"),
@@ -670,7 +701,7 @@
     window.addEventListener("load", () => {
       setTimeout(() => {
         if (els.splashScreen) els.splashScreen.classList.add("hidden");
-      }, 1100);
+      }, 1050);
     });
 
     function isStandaloneInstalled() {
@@ -700,10 +731,8 @@
 
       const guide = "Untuk memasang NitoPrint ke layar depan HP:\n" +
         "• Chrome Android: Ketuk titik tiga (⋮) di pojok kanan atas → pilih 'Install aplikasi' atau 'Tambahkan ke layar utama'.\n" +
-        "• iPhone (Safari): Ketuk ikon Bagikan (kotak panah ke atas) → pilih 'Tambah ke Layar Utama'.";
-      if (fromGate) {
-        setGateMsg(guide);
-      }
+        "• iPhone (Safari): Ketuk ikon Bagikan → pilih 'Tambah ke Layar Utama'.";
+      if (fromGate) setGateMsg(guide);
       alert(guide);
     }
 
@@ -736,7 +765,7 @@
       els.btnStartTrial.disabled = left <= 0;
       els.btnStartTrial.textContent = left > 0
         ? `Coba Gratis (${left}x Pakai Tersisa)`
-        : "Kuota Gratis 3x Habis — Silakan Bayar Rp50.000";
+        : "Kuota Gratis 3x Habis";
     }
 
     function getDeviceFingerprint() {
@@ -811,24 +840,26 @@
     }
 
     function switchGateTab(mode) {
-      const isPay = mode === "pay";
-      els.tabLogin.classList.toggle("active", !isPay);
-      els.tabPay.classList.toggle("active", isPay);
-      els.panelLogin.style.display = isPay ? "none" : "block";
-      els.panelPay.style.display = isPay ? "block" : "none";
-      els.gateSubtitle.textContent = isPay
-        ? "Transfer Rp50.000 / tahun ke rekening BRI di bawah lalu isi konfirmasi untuk mendapat kode akses."
-        : "Masuk dengan kode akses yang sudah dimiliki atau gunakan percobaan gratis 3x pakai.";
+      const isReg = mode === "register";
+      els.tabLogin.classList.toggle("active", !isReg);
+      els.tabRegister.classList.toggle("active", isReg);
+      els.panelLogin.style.display = isReg ? "none" : "block";
+      els.panelRegister.style.display = isReg ? "block" : "none";
     }
 
     els.tabLogin.addEventListener("click", () => switchGateTab("login"));
-    els.tabPay.addEventListener("click", () => switchGateTab("pay"));
+    els.tabRegister.addEventListener("click", () => switchGateTab("register"));
+
+    els.btnShowPayment.addEventListener("click", () => {
+      els.paymentTargetBox.style.display = "block";
+      setGateMsg("Silakan transfer ke rekening BRI di atas lalu klik Kirim Permintaan Aktivasi atau Konfirmasi WA.");
+    });
 
     els.btnCopyRek.addEventListener("click", async () => {
       const rek = "725401027460534";
       try {
         await navigator.clipboard.writeText(rek);
-        setGateMsg("Nomor rekening BRI 725401027460534 berhasil disalin.");
+        setGateMsg("Nomor rekening BRI 725401027460534 disalin.");
       } catch (_) {
         setGateMsg("No. Rekening BRI: 725401027460534 a.n. Rizkya Nito Putra.");
       }
@@ -839,15 +870,46 @@
       const wa = document.getElementById("regWa").value.trim() || "-";
       const note = document.getElementById("regNote").value.trim() || "-";
       const text = encodeURIComponent(
-        `Halo Admin NitoPrint, saya ingin konfirmasi pembayaran Rp50.000 ke BRI 725401027460534 (Rizkya Nito Putra).\nNama/Toko: ${name}\nNo. WA: ${wa}\nRef/Berita/Jam: ${note}`
+        `Halo Admin NitoPrint, saya ingin konfirmasi pembayaran / pendaftaran.\nNama/Toko: ${name}\nNo. WA: ${wa}\nCatatan/Ref: ${note}`
       );
       window.open(`https://wa.me/${ADMIN_WA}?text=${text}`, "_blank", "noopener");
     });
 
+    els.btnSubmitRegistration.addEventListener("click", async () => {
+      const name = document.getElementById("regName").value.trim();
+      const wa = document.getElementById("regWa").value.trim();
+      const note = document.getElementById("regNote").value.trim();
+
+      if (!name || !wa) {
+        setGateMsg("Isi Nama/Toko dan Nomor WhatsApp aktif terlebih dahulu.", true);
+        return;
+      }
+
+      setGateMsg("Mengirim permintaan ke dashboard owner...");
+      try {
+        const ip = await fetchPublicIp();
+        const fp = getDeviceFingerprint();
+        const resp = await callAccessApi({
+          action: "request_access",
+          name,
+          wa,
+          note,
+          ip,
+          deviceFp: fp
+        });
+        if (resp && resp.ok) {
+          setGateMsg(resp.message || "Permintaan terkirim. Menunggu konfirmasi owner.");
+        } else {
+          setGateMsg(resp?.message || "Gagal mengirim permintaan.", true);
+        }
+      } catch (err) {
+        setGateMsg("Gagal terhubung ke server: " + err.message, true);
+      }
+    });
+
     els.btnOpenPayModal.addEventListener("click", () => {
       els.accessGate.style.display = "flex";
-      switchGateTab("pay");
-      setGateMsg("Masa percobaan gratis Anda telah habis atau silakan selesaikan pembayaran Rp50.000 / tahun.");
+      switchGateTab("register");
     });
 
     function setGateMsg(text, isError = false) {
@@ -860,6 +922,17 @@
       localStorage.setItem(LICENSE_STORAGE_KEY, JSON.stringify(sessionData));
       els.accessGate.style.display = "none";
 
+      if (sessionData.role === "owner") {
+        els.ownerDashboard.style.display = "block";
+        els.btnOpenPayModal.style.display = "none";
+        els.licenseInfoBar.textContent = "Mode Owner • Dashboard Konfirmasi Aktif";
+        els.headerBadge.textContent = "OWNER";
+        loadPendingOrders();
+        return;
+      }
+
+      els.ownerDashboard.style.display = "none";
+
       if (sessionData.role === "trial") {
         const left = getTrialLeft();
         els.licenseInfoBar.textContent = `Mode Percobaan • Sisa ${left}x Pakai`;
@@ -869,11 +942,11 @@
       }
 
       els.btnOpenPayModal.style.display = "none";
-      const labelExp = sessionData.expiresAt === "PERMANEN"
-        ? "Lisensi Aktif Permanen"
-        : "Aktif s/d " + new Date(sessionData.expiresAt).toLocaleDateString("id-ID");
+      const labelExp = sessionData.expiresAt
+        ? "Aktif s/d " + new Date(sessionData.expiresAt).toLocaleDateString("id-ID")
+        : "Lisensi Aktif";
       els.licenseInfoBar.textContent = `Kode: ${sessionData.code} • ${labelExp}`;
-      els.headerBadge.textContent = "PRO / AKTIF";
+      els.headerBadge.textContent = "AKTIF";
     }
 
     async function consumeTrialUse(actionLabel) {
@@ -886,8 +959,8 @@
         const currentLeft = getTrialLeft();
         if (currentLeft <= 0) {
           els.accessGate.style.display = "flex";
-          switchGateTab("pay");
-          setGateMsg("Kuota percobaan gratis 3x sudah habis. Silakan bayar Rp50.000 / tahun untuk melanjutkan.", true);
+          switchGateTab("register");
+          setGateMsg("Kuota percobaan gratis 3x sudah habis. Silakan daftar dan lakukan pembayaran.", true);
           refreshTrialUi();
           return false;
         }
@@ -905,8 +978,8 @@
 
         if (left <= 0) {
           els.accessGate.style.display = "flex";
-          switchGateTab("pay");
-          setGateMsg(`${actionLabel} tercatat (3/3 percobaan gratis terpakai). Silakan bayar Rp50.000 ke BRI 725401027460534 untuk melanjutkan.`, true);
+          switchGateTab("register");
+          setGateMsg(`${actionLabel} selesai (3/3 percobaan habis). Silakan daftar dan bayar untuk melanjutkan.`, true);
         } else {
           els.btStatus.textContent = `${actionLabel} selesai. Sisa percobaan gratis: ${left}x lagi.`;
         }
@@ -935,8 +1008,8 @@
             syncTrialWithServer(0).then((st) => {
               if (st.left <= 0) {
                 localStorage.removeItem(LICENSE_STORAGE_KEY);
-                switchGateTab("pay");
-                setGateMsg("Percobaan gratis 3x pada jaringan ini sudah berakhir. Silakan bayar Rp50.000 / tahun.", true);
+                switchGateTab("register");
+                setGateMsg("Percobaan gratis 3x pada jaringan ini sudah berakhir.", true);
                 els.accessGate.style.display = "flex";
               } else {
                 unlockApp({ ...data, ip: st.ip });
@@ -945,8 +1018,8 @@
             return;
           }
           localStorage.removeItem(LICENSE_STORAGE_KEY);
-          switchGateTab("pay");
-          setGateMsg("Percobaan gratis 3x sudah berakhir. Silakan bayar Rp50.000 / tahun.", true);
+          switchGateTab("register");
+          setGateMsg("Percobaan gratis 3x sudah berakhir.", true);
           els.accessGate.style.display = "flex";
           return;
         }
@@ -965,6 +1038,9 @@
         headers: { "Content-Type": "text/plain;charset=utf-8" },
         body: JSON.stringify(payload)
       });
+      if (!res.ok) {
+        throw new Error("HTTP " + res.status);
+      }
       return await res.json();
     }
 
@@ -975,8 +1051,8 @@
       refreshTrialUi();
 
       if (status.left <= 0) {
-        switchGateTab("pay");
-        setGateMsg("Kuota percobaan gratis 3x pada jaringan ini sudah habis. Silakan bayar Rp50.000 ke BRI 725401027460534.", true);
+        switchGateTab("register");
+        setGateMsg("Kuota percobaan gratis 3x pada jaringan ini sudah habis.", true);
         return;
       }
 
@@ -996,54 +1072,79 @@
         return;
       }
       if (code === OWNER_KEY) {
-        unlockApp({ role: "owner", code: OWNER_KEY, name: "Administrator", expiresAt: "PERMANEN" });
+        unlockApp({ role: "owner", code: OWNER_KEY, name: "Owner", expiresAt: "PERMANEN" });
         return;
       }
-      setGateMsg("Memeriksa kode akses...");
+      setGateMsg("Memeriksa kode akses dan IP jaringan...");
       try {
-        const resp = await callAccessApi({ action: "login_code", code });
-        if (resp.ok) unlockApp(resp);
-        else setGateMsg(resp.message || "Kode akses tidak valid.", true);
+        const ip = await fetchPublicIp();
+        const fp = getDeviceFingerprint();
+        const resp = await callAccessApi({ action: "login_code", code, ip, deviceFp: fp });
+        if (resp && resp.ok) unlockApp(resp);
+        else setGateMsg(resp?.message || "Kode akses tidak valid atau berbeda IP jaringan.", true);
       } catch (err) {
-        setGateMsg("Gagal menghubungi server aktivasi: " + err.message, true);
+        setGateMsg("Gagal menghubungi server: " + err.message, true);
       }
     });
 
-    els.btnAutoActivate.addEventListener("click", async () => {
-      const name = document.getElementById("regName").value.trim();
-      const wa = document.getElementById("regWa").value.trim();
-      const amount = Number(document.getElementById("regAmount").value || 0);
-      const transferNote = document.getElementById("regNote").value.trim();
-
-      if (!name || !wa || !transferNote) {
-        setGateMsg("Lengkapi Nama/Toko, No. WA, dan Berita/Ref/Jam Transfer BRI.", true);
-        return;
-      }
-      if (amount < 50000) {
-        setGateMsg("Minimal pembayaran Rp50.000 untuk masa aktif 1 tahun.", true);
-        return;
-      }
-
-      setGateMsg("Memproses aktivasi & menerbitkan kode akses...");
+    async function loadPendingOrders() {
+      els.pendingList.innerHTML = "Memuat antrean...";
       try {
-        const resp = await callAccessApi({ action: "activate_paid", name, wa, amount, transferNote });
-        if (resp.ok) {
-          setGateMsg(resp.message, false);
-          setTimeout(() => unlockApp(resp), 1200);
+        const resp = await callAccessApi({ action: "list_pending", ownerCode: OWNER_KEY });
+        if (!resp || !resp.ok) {
+          els.pendingList.innerHTML = `<div style="color:#b91c1c;">${resp?.message || "Gagal memuat data."}</div>`;
+          return;
+        }
+        const list = resp.items || [];
+        if (!list.length) {
+          els.pendingList.innerHTML = '<div style="color:#64748b;font-size:0.82rem;">Tidak ada permintaan menunggu konfirmasi.</div>';
+          return;
+        }
+        els.pendingList.innerHTML = "";
+        list.forEach((item) => {
+          const card = document.createElement("div");
+          card.className = "pending-card";
+          card.innerHTML = `
+            <div><strong>${item.name}</strong> • WA: ${item.wa}</div>
+            <div>IP: <strong>${item.ip || "-"}</strong> • Ref/Catatan: ${item.note || "-"}</div>
+            <div style="margin-top:6px;display:flex;gap:6px;">
+              <button type="button" class="btn-accent btn-mini" onclick="approveOrder('${item.requestId}')">Konfirmasi & Buat Kode</button>
+            </div>
+          `;
+          els.pendingList.appendChild(card);
+        });
+      } catch (err) {
+        els.pendingList.innerHTML = `<div style="color:#b91c1c;">Error: ${err.message}</div>`;
+      }
+    }
+
+    window.approveOrder = async function(requestId) {
+      try {
+        const resp = await callAccessApi({
+          action: "approve_request",
+          ownerCode: OWNER_KEY,
+          requestId
+        });
+        if (resp && resp.ok) {
+          alert(`Kode akses dibuat: ${resp.code}\nTerkunci IP: ${resp.ip}\nBerlaku s/d: ${new Date(resp.expiresAt).toLocaleDateString("id-ID")}`);
+          loadPendingOrders();
         } else {
-          setGateMsg(resp.message || "Aktivasi gagal.", true);
+          alert(resp?.message || "Gagal membuat kode akses.");
         }
       } catch (err) {
-        setGateMsg("Gagal memproses aktivasi: " + err.message, true);
+        alert("Gagal memproses: " + err.message);
       }
-    });
+    };
+
+    els.btnRefreshPending.addEventListener("click", loadPendingOrders);
 
     els.btnLogoutCode.addEventListener("click", () => {
       localStorage.removeItem(LICENSE_STORAGE_KEY);
+      els.ownerDashboard.style.display = "none";
       els.inputAccessCode.value = "";
       refreshTrialUi();
       switchGateTab("login");
-      setGateMsg("Silakan masukkan kode akses, mulai percobaan gratis 3x, atau buka tab Daftar & Bayar.");
+      setGateMsg("Masukkan kode akses atau pilih tab Daftar.");
       els.accessGate.style.display = "flex";
     });
 
@@ -1198,14 +1299,12 @@
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const lower = text.toLowerCase();
 
-      // 1. Status: TRANSAKSI GAGAL atau TRANSAKSI BERHASIL
       if (/\b(gagal|failed|ditolak|batal|error|expired)\b/i.test(lower)) {
         els.statusTrx.value = "TRANSAKSI GAGAL";
       } else {
         els.statusTrx.value = "TRANSAKSI BERHASIL";
       }
 
-      // 2. Metode / Bank / E-Wallet
       const channels = ["bri", "bca", "mandiri", "bni", "bsi", "dana", "ovo", "gopay", "shopeepay"];
       for (const ch of channels) {
         if (lower.includes(ch)) {
@@ -1219,7 +1318,6 @@
         }
       }
 
-      // 3. Tujuan: Nama Penerima atau Pembayaran Ke (bukan ID)
       const tujuanFound = extractLabeledValue(lines, [
         /(?:nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke|ke\s*tujuan|tujuan)\s*[:=\-]?\s*(.+)$/i
       ]);
@@ -1227,7 +1325,6 @@
         els.tujuan.value = tujuanFound.replace(/\s*\([^)]*\)\s*$/, "").trim();
       }
 
-      // 4. Nominal: Total Bayar atau Nominal Transfer (tidak mengambil ID)
       const nomLineVal = extractLabeledValue(lines, [
         /(?:total\s*bayar|nominal\s*transfer|total\s*transfer|jumlah\s*transfer|nominal)\s*[:=\-]?\s*(.+)$/i
       ]);
@@ -1240,7 +1337,6 @@
         els.nominal.value = parsedNom;
       }
 
-      // 5. No. Ref: ID Transaksi (atau No. Ref)
       const refFound = extractLabeledValue(lines, [
         /(?:id\s*transaksi|transaction\s*id|no\.?\s*ref(?:erensi)?|ref(?:erensi)?)\s*[:=\-]?\s*([A-Za-z0-9\-_/.]+)$/i
       ]);
@@ -1248,7 +1344,6 @@
         els.refId.value = refFound;
       }
 
-      // 6. No. Rekening / No. HP jika ada
       const numMatch = text.match(/\b(08\d{8,12}|\d{10,16})\b/);
       if (numMatch) {
         els.norek.value = numMatch[1];
