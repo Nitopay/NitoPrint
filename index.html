@@ -582,7 +582,7 @@
         <div class="grid-2">
           <div>
             <label for="tujuan">Nama Tujuan / Penerima</label>
-            <input type="text" id="tujuan" placeholder="Nama penerima atau pembayaran ke" />
+            <input type="text" id="tujuan" placeholder="Nama tujuan & Bank ..." />
           </div>
           <div>
             <label for="norek">No. HP / No. Rekening Tujuan</label>
@@ -603,8 +603,8 @@
 
         <div class="grid-2">
           <div>
-            <label for="tanggal">Tanggal, Jam & Waktu (Sesuai File)</label>
-            <input type="text" id="tanggal" placeholder="Tanggal dan jam dari bukti transaksi" />
+            <label for="tanggal">Tanggal & Waktu (Angka)</label>
+            <input type="text" id="tanggal" placeholder="dd/mm/yyyy HH:mm:ss" />
           </div>
           <div>
             <label for="refId">No. Ref (ID Transaksi)</label>
@@ -1262,60 +1262,168 @@
       await runOcrOnBlob(file);
     });
 
-    // --- EKSTRAKSI & VALIDASI KETAT ---
+    // --- EKSTRAKSI KHUSUS BUKTI TRANSFER (SUMBER DANA vs TUJUAN) ---
+    function normalizeBankPrefix(bankRaw) {
+      if (!bankRaw) return "";
+      const clean = bankRaw.replace(/\b(pt\.?|persero|tbk)\b/gi, "").replace(/\s+/g, " ").trim();
+      if (!clean) return "";
+      const upper = clean.toUpperCase();
+      if (/^BANK\s+/i.test(clean)) {
+        return "Bank " + clean.replace(/^BANK\s+/i, "").toUpperCase();
+      }
+      if (/^(BRI|BCA|BNI|BSI|MANDIRI|NAGARI|BPD|BTN|CIMB|PERMATA|DANAMON|SEABANK|JAGO)$/.test(upper)) {
+        return "Bank " + upper;
+      }
+      return clean;
+    }
+
     function detectPaymentMethod(text) {
       const lower = text.toLowerCase();
-      const map = [
-        { key: "bpd sumbar", label: "Bank Nagari / BPD Sumbar" },
-        { key: "nagari", label: "Bank Nagari" },
-        { key: "brmo", label: "BRI / BRImo" },
-        { key: "bri", label: "BRI" },
-        { key: "mybca", label: "BCA / myBCA" },
-        { key: "bca", label: "BCA" },
-        { key: "livin", label: "Mandiri / Livin'" },
-        { key: "mandiri", label: "Mandiri" },
-        { key: "bni", label: "BNI" },
-        { key: "bsi", label: "BSI" },
-        { key: "seabank", label: "SeaBank" },
-        { key: "jago", label: "Bank Jago" },
-        { key: "permata", label: "Permata" },
-        { key: "dana", label: "DANA" },
-        { key: "ovo", label: "OVO" },
-        { key: "gopay", label: "GoPay" },
-        { key: "shopeepay", label: "ShopeePay" },
-        { key: "linkaja", label: "LinkAja" },
-        { key: "qris", label: "QRIS" }
-      ];
-      for (const item of map) {
-        if (lower.includes(item.key)) return item.label;
-      }
-      if (/\b(transfer|kirim uang|bayar|pembayaran)\b/i.test(lower)) {
-        return "Transfer";
-      }
+      if (/transfer\s*bank\s*bri|bank\s*bri|brmo|\bbri\b/.test(lower)) return "BRI";
+      if (/mybca|\bbca\b/.test(lower)) return "BCA";
+      if (/livin|mandiri/.test(lower)) return "Mandiri";
+      if (/\bbni\b/.test(lower)) return "BNI";
+      if (/\bbsi\b/.test(lower)) return "BSI";
+      if (/nagari|bpd\s*sumbar/.test(lower)) return "Bank Nagari";
+      if (/\bdana\b/.test(lower)) return "DANA";
+      if (/\bovo\b/.test(lower)) return "OVO";
+      if (/\bgopay\b/.test(lower)) return "GoPay";
+      if (/shopeepay/.test(lower)) return "ShopeePay";
+      if (/qris/.test(lower)) return "QRIS";
+      if (/transfer|kirim\s*uang|bayar|pembayaran/.test(lower)) return "Transfer";
       return "Pembayaran";
     }
 
-    function extractLabeledValue(lines, labelPatterns, rejectPattern = null) {
-      for (let i = 0; i < lines.length; i++) {
+    function getDestinationBlockLines(lines) {
+      const startIdx = lines.findIndex(l => /^(tujuan|penerima|nama\s*penerima|pembayaran\s*ke|bayar\s*ke)\b/i.test(l.trim()));
+      if (startIdx === -1) return [];
+      const stopRe = /^(jenis\s*transaksi|catatan|nominal|biaya\s*admin|admin|total|no\.?\s*ref|id\s*transaksi|informasi|sumber\s*dana)/i;
+      const block = [];
+      for (let i = startIdx + 1; i < lines.length; i++) {
         const line = lines[i].trim();
         if (!line) continue;
-        for (const re of labelPatterns) {
-          const m = line.match(re);
-          if (m && m[1]) {
-            const val = m[1].replace(/^[:=\-\s]+/, "").trim();
-            if (val && (!rejectPattern || !rejectPattern.test(val))) {
-              return val;
-            }
+        if (stopRe.test(line)) break;
+        block.push(line);
+      }
+      return block;
+    }
+
+    function extractDestinationInfo(text, lines) {
+      const block = getDestinationBlockLines(lines);
+      let name = "";
+      let bank = "";
+      let account = "";
+
+      if (block.length > 0) {
+        for (const line of block) {
+          if (/^[A-Z]{1,2}$/.test(line)) continue;
+
+          const digitsOnly = line.replace(/\s+/g, "");
+          if (/^(?:08\d{8,12}|628\d{8,12}|\d{6,20})$/.test(digitsOnly) && !/\*/.test(line)) {
+            if (!account) account = digitsOnly;
+            continue;
           }
-          if (re.test(line) && i + 1 < lines.length) {
-            const nextVal = lines[i + 1].replace(/^[:=\-\s]+/, "").trim();
-            if (nextVal && !rejectPattern?.test(nextVal) && !/^(nominal|total bayar|nominal transfer|id transaksi|no\.?\s*ref|biaya admin|admin|tanggal|waktu)/i.test(nextVal)) {
-              return nextVal;
+
+          if (/\b(bank\s+[a-z]+|bri|bca|bni|bsi|mandiri|nagari|btn|cimb|permata|danamon|seabank|jago)\b/i.test(line) && !/\d{4,}/.test(line)) {
+            if (!bank) bank = normalizeBankPrefix(line);
+            continue;
+          }
+
+          if (!name && /[A-Za-z]{2,}/.test(line) && !/^\d+$/.test(line)) {
+            name = line.replace(/\s+/g, " ").trim();
+          }
+        }
+      }
+
+      if (!name) {
+        for (let i = 0; i < lines.length; i++) {
+          const m = lines[i].match(/(?:nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke)\s*[:=\-]?\s*(.+)$/i);
+          if (m && m[1]) {
+            name = m[1].trim();
+            break;
+          }
+          if (/^(nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke)$/i.test(lines[i]) && i + 1 < lines.length) {
+            const nxt = lines[i + 1].trim();
+            if (nxt && !/^(sumber\s*dana|nominal|total|no\.?\s*ref)/i.test(nxt)) {
+              name = nxt;
+              break;
             }
           }
         }
       }
-      return "";
+
+      if (!account) {
+        const noRefLine = lines.find(l => /\bno\.?\s*ref\b/i.test(l)) || "";
+        const filteredText = text.replace(noRefLine, "");
+        const ph = filteredText.match(/\b(?:08\d{8,12}|628\d{8,12})\b/);
+        if (ph) {
+          account = ph[0];
+        } else {
+          const candidates = [...filteredText.matchAll(/\b(?:\d[\s-]?){6,20}\b/g)]
+            .map(m => m[0].replace(/[\s-]/g, ""))
+            .filter(d => !/\*/.test(d) && d.length >= 6 && d.length <= 20);
+          if (candidates.length > 0) {
+            account = candidates[candidates.length - 1];
+          }
+        }
+      }
+
+      const formattedTujuan = name
+        ? (bank ? `${name} (${bank})` : name)
+        : (bank || "");
+
+      return { tujuan: formattedTujuan, norek: account };
+    }
+
+    function extractNumericDateTime(text) {
+      const monthMap = {
+        jan: "01", januari: "01", january: "01",
+        feb: "02", februari: "02", february: "02",
+        mar: "03", maret: "03", march: "03",
+        apr: "04", april: "04",
+        mei: "05", may: "05",
+        jun: "06", juni: "06", june: "06",
+        jul: "07", juli: "07", july: "07",
+        agu: "08", agustus: "08", aug: "08", august: "08",
+        sep: "09", september: "09",
+        okt: "10", oktober: "10", oct: "10", october: "10",
+        nov: "11", november: "11",
+        des: "12", desember: "12", dec: "12", december: "12"
+      };
+
+      const timeMatch = text.match(/\b(\d{1,2})[:.](\d{2})(?:[:.](\d{2}))?\b/);
+      const timeNumeric = timeMatch
+        ? `${timeMatch[1].padStart(2, "0")}:${timeMatch[2]}${timeMatch[3] ? ":" + timeMatch[3] : ""}`
+        : "";
+
+      const monthNamesRe = Object.keys(monthMap).join("|");
+      const textDateRe = new RegExp(`\\b(\\d{1,2})\\s+(${monthNamesRe})\\s+(\\d{2,4})\\b`, "i");
+      const mText = text.match(textDateRe);
+      if (mText) {
+        const dd = mText[1].padStart(2, "0");
+        const mm = monthMap[mText[2].toLowerCase()] || "01";
+        let yyyy = mText[3];
+        if (yyyy.length === 2) yyyy = "20" + yyyy;
+        const dateNumeric = `${dd}/${mm}/${yyyy}`;
+        return timeNumeric ? `${dateNumeric} ${timeNumeric}` : dateNumeric;
+      }
+
+      const numDateMatch = text.match(/\b(\d{1,4})[\/\-](\d{1,2})[\/\-](\d{2,4})\b/);
+      if (numDateMatch) {
+        let a = numDateMatch[1];
+        let b = numDateMatch[2].padStart(2, "0");
+        let c = numDateMatch[3];
+        let dateNumeric = "";
+        if (a.length === 4) {
+          dateNumeric = `${c.padStart(2, "0")}/${b}/${a}`;
+        } else {
+          if (c.length === 2) c = "20" + c;
+          dateNumeric = `${a.padStart(2, "0")}/${b}/${c}`;
+        }
+        return timeNumeric ? `${dateNumeric} ${timeNumeric}` : dateNumeric;
+      }
+
+      return timeNumeric;
     }
 
     function parseRupiahAmount(str) {
@@ -1332,158 +1440,62 @@
       return best;
     }
 
-    function extractValidPhoneOrAccount(text, lines) {
-      // 1. Cari nomor HP valid (08xxxxxxxxxx atau 628xxxxxxxxxx)
-      const phoneLabeled = extractLabeledValue(
-        lines,
-        [/(?:no\.?\s*hp|nomor\s*hp|no\.?\s*ponsel|ponsel|no\.?\s*telp|telepon|tujuan\s*hp|nomor\s*tujuan)\s*[:=\-]?\s*(.+)$/i],
-        /^(berhasil|gagal|pending|rp)/i
-      );
-      const phoneMatch = (phoneLabeled + "\n" + text).match(/\b(?:08\d{8,12}|628\d{8,12})\b/);
-      if (phoneMatch) {
-        return phoneMatch[0].trim();
-      }
-
-      // 2. Cari nomor rekening / VA valid yang bukan ID transaksi / referensi
-      const accLabeled = extractLabeledValue(
-        lines,
-        [/(?:no\.?\s*rek(?:ening)?|nomor\s*rek(?:ening)?|rekening\s*tujuan|no\.?\s*va|virtual\s*account|tujuan\s*rek)\s*[:=\-]?\s*(.+)$/i],
-        /^(berhasil|gagal|pending|rp)/i
-      );
-      const accCandidateSource = accLabeled || lines
-        .filter(l => !/\b(id\s*transaksi|no\.?\s*ref|referensi|order\s*id|invoice|struk|tanggal|jam|waktu|total\s*bayar|nominal)\b/i.test(l))
-        .join("\n");
-
-      const accMatch = accCandidateSource.match(/\b\d{6,20}\b/);
-      if (accMatch) {
-        return accMatch[0].trim();
-      }
-
-      return "";
-    }
-
-    function extractValidRecipientName(lines) {
-      const nameVal = extractLabeledValue(
-        lines,
-        [
-          /(?:nama\s*penerima|penerima|pembayaran\s*ke|bayar\s*ke|ke\s*tujuan|nama\s*tujuan|atas\s*nama|a\.?n\.?)\s*[:=\-]?\s*(.+)$/i
-        ],
-        /(?:^rp\b|\b\d{1,3}(?:[.,]\d{3})+\b|\b(berhasil|gagal|id\s*transaksi|no\.?\s*ref)\b)/i
-      );
-      if (!nameVal) return "";
-      const cleaned = nameVal
-        .replace(/\s*[-–|]\s*(08\d{8,12}|\d{6,20})$/, "")
-        .replace(/\s*\([^)]*\)\s*$/, "")
-        .trim();
-      if (/^\d+$/.test(cleaned) || cleaned.length < 2) return "";
-      return cleaned;
-    }
-
-    function extractValidDateTime(text, lines) {
-      const dateLabeled = extractLabeledValue(
-        lines,
-        [/(?:tanggal\s*(?:&|dan)?\s*waktu|tanggal\s*transaksi|tgl\.?\s*transaksi|tanggal|waktu\s*transaksi|waktu|jam)\s*[:=\-]?\s*(.+)$/i]
-      );
-
-      const monthsRe = "(?:jan|feb|mar|apr|mei|may|jun|jul|agu|aug|sep|okt|oct|nov|des|dec)[a-z]*";
-      const datePatterns = [
-        new RegExp(`\\b\\d{1,2}[\\/-]\\d{1,2}[\\/-]\\d{2,4}(?:[,\\s]+\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s*(?:WIB|WITA|WIT|AM|PM))?)?`, "i"),
-        new RegExp(`\\b\\d{4}[\\/-]\\d{1,2}[\\/-]\\d{1,2}(?:[,\\s]+\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s*(?:WIB|WITA|WIT|AM|PM))?)?`, "i"),
-        new RegExp(`\\b\\d{1,2}\\s+${monthsRe}\\s+\\d{2,4}(?:[,\\s]+\\d{1,2}[:.]\\d{2}(?:[:.]\\d{2})?(?:\\s*(?:WIB|WITA|WIT|AM|PM))?)?`, "i")
-      ];
-
-      for (const src of [dateLabeled, text]) {
-        if (!src) continue;
-        for (const pat of datePatterns) {
-          const m = src.match(pat);
-          if (m && m[0]) {
-            let dt = m[0].replace(/\s+/g, " ").trim();
-            // Jika tanggal ketemu tapi belum ada jam, cek apakah ada jam di teks yang sama
-            if (!/\d{1,2}[:.]\d{2}/.test(dt)) {
-              const timeM = text.match(/\b(\d{1,2}[:.]\d{2}(?::\d{2})?(?:\s*(?:WIB|WITA|WIT|AM|PM))?)\b/i);
-              if (timeM && timeM[1]) {
-                dt = `${dt}, ${timeM[1].replace(/\./g, ":").trim()}`;
-              }
-            } else {
-              dt = dt.replace(/(\d{1,2})\.(\d{2})/g, "$1:$2");
-            }
-            return dt;
-          }
-        }
-      }
-
-      const timeOnly = text.match(/\b\d{1,2}[:.]\d{2}(?::\d{2})?(?:\s*(?:WIB|WITA|WIT|AM|PM))?\b/i);
-      return timeOnly ? timeOnly[0].replace(/(\d{1,2})\.(\d{2})/g, "$1:$2").trim() : "";
-    }
-
     function parseOcrText(text) {
       if (!text || !text.trim()) return;
       const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
       const lower = text.toLowerCase();
 
-      // Metode otomatis terbaca
       els.channel.value = detectPaymentMethod(text);
 
-      // Status transaksi
       if (/\b(gagal|failed|ditolak|batal|error|expired)\b/i.test(lower)) {
         els.statusTrx.value = "TRANSAKSI GAGAL";
       } else {
         els.statusTrx.value = "TRANSAKSI BERHASIL";
       }
 
-      // Nama tujuan / penerima
-      const tujuanFound = extractValidRecipientName(lines);
-      if (tujuanFound) {
-        els.tujuan.value = tujuanFound;
-      }
+      const dest = extractDestinationInfo(text, lines);
+      if (dest.tujuan) els.tujuan.value = dest.tujuan;
+      if (dest.norek) els.norek.value = dest.norek;
 
-      // No. HP atau No. Rekening tujuan valid
-      const contactFound = extractValidPhoneOrAccount(text, lines);
-      if (contactFound) {
-        els.norek.value = contactFound;
+      let parsedNom = 0;
+      for (let i = 0; i < lines.length; i++) {
+        if (/^(total\s*transaksi|total\s*bayar|nominal\s*transfer|total\s*transfer|nominal)\b/i.test(lines[i])) {
+          const sameLineVal = parseRupiahAmount(lines[i]);
+          const nextLineVal = i + 1 < lines.length ? parseRupiahAmount(lines[i + 1]) : 0;
+          parsedNom = sameLineVal || nextLineVal;
+          if (parsedNom > 0) break;
+        }
       }
-
-      // Nominal (Total Bayar / Nominal Transfer, bukan ID transaksi)
-      const nomLineVal = extractLabeledValue(
-        lines,
-        [/(?:total\s*bayar|nominal\s*transfer|total\s*transfer|jumlah\s*transfer|jumlah\s*bayar|nominal)\s*[:=\-]?\s*(.+)$/i],
-        /^(id\s*transaksi|no\.?\s*ref)/i
-      );
-      let parsedNom = parseRupiahAmount(nomLineVal);
       if (!parsedNom) {
-        const cleanLines = lines.filter(l =>
-          !/\b(id\s*transaksi|no\.?\s*ref|referensi|order\s*id|invoice|struk|tanggal|jam|waktu|biaya\s*admin|admin)\b/i.test(l) &&
-          !/\b(?:08\d{8,12}|628\d{8,12}|\d{10,20})\b/.test(l.replace(/rp\.?\s*[\d.,]+/gi, ""))
+        const safeLines = lines.filter(l =>
+          !/\b(no\.?\s*ref|id\s*transaksi|referensi|npwp|tanggal|jam|waktu|biaya\s*admin)\b/i.test(l)
         );
-        parsedNom = parseRupiahAmount(cleanLines.join("\n"));
+        parsedNom = parseRupiahAmount(safeLines.join("\n"));
       }
-      if (parsedNom > 0) {
-        els.nominal.value = parsedNom;
+      if (parsedNom > 0) els.nominal.value = parsedNom;
+
+      for (let i = 0; i < lines.length; i++) {
+        if (/^biaya\s*admin\b/i.test(lines[i])) {
+          const val = parseRupiahAmount(lines[i]) || (i + 1 < lines.length ? parseRupiahAmount(lines[i + 1]) : 0);
+          els.adminFee.value = val;
+          break;
+        }
       }
 
-      // Biaya admin jika tertulis jelas
-      const adminLineVal = extractLabeledValue(
-        lines,
-        [/(?:biaya\s*admin|biaya\s*layanan|admin\s*fee|admin)\s*[:=\-]?\s*(.+)$/i]
-      );
-      const parsedAdmin = parseRupiahAmount(adminLineVal);
-      if (parsedAdmin > 0) {
-        els.adminFee.value = parsedAdmin;
-      }
+      const dtNumeric = extractNumericDateTime(text);
+      if (dtNumeric) els.tanggal.value = dtNumeric;
 
-      // Tanggal, jam & waktu sesuai gambar/file
-      const dtFound = extractValidDateTime(text, lines);
-      if (dtFound) {
-        els.tanggal.value = dtFound;
-      }
-
-      // No. Ref / ID Transaksi
-      const refFound = extractLabeledValue(
-        lines,
-        [/(?:id\s*transaksi|transaction\s*id|no\.?\s*ref(?:erensi)?|ref(?:erensi)?)\s*[:=\-]?\s*([A-Za-z0-9\-_/.]+)$/i]
-      );
-      if (refFound) {
-        els.refId.value = refFound;
+      for (let i = 0; i < lines.length; i++) {
+        if (/^no\.?\s*ref\b/i.test(lines[i])) {
+          const mInline = lines[i].match(/no\.?\s*ref\s*[:=\-]?\s*([A-Za-z0-9\-_/.]+)/i);
+          if (mInline && mInline[1]) {
+            els.refId.value = mInline[1].trim();
+          } else if (i + 1 < lines.length) {
+            const nxt = lines[i + 1].trim();
+            if (/^[A-Za-z0-9\-_/.]{4,}$/.test(nxt)) els.refId.value = nxt;
+          }
+          break;
+        }
       }
 
       updatePreview();
