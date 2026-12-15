@@ -179,9 +179,9 @@
     }
 
     .pill-type {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
+      background: #f1f5f9;
+      color: #111111;
+      border: 1px solid #cbd5e1;
       padding: 4px 10px;
       border-radius: 999px;
       font-size: 0.74rem;
@@ -211,9 +211,10 @@
       color: #fff;
     }
 
+    /* Preview Struk Hitam Putih Bersih */
     .receipt-stage {
-      background: linear-gradient(135deg, #eff6ff 0%, #ecfdf5 55%, #fffbeb 100%);
-      border: 1px solid #bfdbfe;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
       border-radius: 18px;
       padding: 18px 12px;
       display: flex;
@@ -224,11 +225,10 @@
       width: 100%;
       max-width: 340px;
       background: #ffffff;
-      color: #0f172a;
-      border-radius: 12px;
-      border-top: 5px solid var(--navy);
-      border-bottom: 5px solid var(--green);
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.1);
+      color: #000000;
+      border-radius: 8px;
+      border: 1px solid #000000;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
       padding: 16px 14px;
       font-family: "Courier New", Courier, monospace;
       font-size: 13px;
@@ -242,7 +242,7 @@
 
     .r-brand {
       text-align: center;
-      color: var(--navy);
+      color: #000000;
       font-weight: 800;
       font-size: 14px;
       letter-spacing: 0.3px;
@@ -250,31 +250,25 @@
 
     .r-sub {
       text-align: center;
-      color: #475569;
+      color: #111111;
       font-size: 11.5px;
     }
 
     .r-divider {
-      border-top: 1.5px dashed #94a3b8;
+      border-top: 1.5px dashed #000000;
       margin: 9px 0;
     }
 
     .r-status {
       text-align: center;
-      background: #ecfdf5;
-      color: #047857;
-      border: 1px solid #a7f3d0;
-      border-radius: 6px;
+      background: #ffffff;
+      color: #000000;
+      border: 1px solid #000000;
+      border-radius: 4px;
       padding: 3px 6px;
       font-weight: 800;
       font-size: 12px;
       margin: 4px 0;
-    }
-
-    .r-status.gagal {
-      background: #fef2f2;
-      color: #b91c1c;
-      border-color: #fecaca;
     }
 
     .r-row {
@@ -286,36 +280,36 @@
     }
 
     .r-label {
-      color: #475569;
+      color: #000000;
       flex-shrink: 0;
     }
 
     .r-val {
       text-align: right;
-      color: #0f172a;
+      color: #000000;
       word-break: break-word;
     }
 
     .r-token-box {
       margin: 10px 0;
       padding: 9px 8px;
-      background: #fffbeb;
-      border: 1.5px solid var(--gold);
-      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px dashed #000000;
+      border-radius: 4px;
       text-align: center;
     }
 
     .r-token-title {
       font-size: 11px;
       font-weight: 800;
-      color: #b45309;
+      color: #000000;
       margin-bottom: 3px;
     }
 
     .r-token-code {
       font-size: 14px;
       font-weight: 800;
-      color: #0f172a;
+      color: #000000;
       letter-spacing: 0.6px;
       word-break: break-all;
     }
@@ -327,16 +321,17 @@
       gap: 10px;
       margin-top: 6px;
       padding: 7px 8px;
-      background: #eff6ff;
-      border-radius: 8px;
-      color: var(--navy);
+      background: #f8fafc;
+      border-top: 1.5px solid #000000;
+      border-bottom: 1.5px solid #000000;
+      color: #000000;
       font-size: 13.5px;
       font-weight: 800;
     }
 
     .r-footer {
       text-align: center;
-      color: #475569;
+      color: #000000;
       font-size: 11.5px;
       margin-top: 8px;
     }
@@ -753,7 +748,7 @@
       <div id="pendingList">Memuat data...</div>
     </div>
 
-    <!-- PREVIEW STRUK BESAR + TOGGLE BOLD/BIASA + 4 TOMBOL UTAMA -->
+    <!-- PREVIEW STRUK HITAM PUTIH + TOGGLE BOLD/BIASA + 4 TOMBOL UTAMA -->
     <div class="card">
       <div class="preview-top-bar">
         <div class="preview-title-group">
@@ -771,10 +766,8 @@
         <div class="receipt-sheet is-bold" id="receiptSheet"></div>
       </div>
 
-      <!-- Hidden file input dipicu tombol 1. Upload File -->
       <input type="file" id="screenshotInput" accept="image/*" style="display:none;" />
 
-      <!-- 4 TOMBOL UTAMA DI BAWAH PREVIEW -->
       <div class="action-grid-4">
         <button type="button" class="btn-4 btn-upload" id="btnActionUpload">1. Upload File</button>
         <button type="button" class="btn-4 btn-edit" id="btnActionEdit">2. Edit</button>
@@ -784,7 +777,7 @@
 
       <div class="status-strip">
         <span id="btStatusLabel">Printer BT: Belum terhubung (klik Cetak Struk untuk pilih printer)</span>
-        <span id="aiStatusLabel" style="font-weight:700;color:var(--navy);">AI Parser Aktif</span>
+        <span id="aiStatusLabel" style="font-weight:700;color:#111111;">AI Parser Aktif</span>
       </div>
 
       <div id="previewBox" class="preview-box">
@@ -793,7 +786,7 @@
       </div>
     </div>
 
-    <!-- PANEL EDIT (MUNCUL SAAT TOMBOL 2. EDIT DIKLIK) -->
+    <!-- PANEL EDIT -->
     <div id="editPanel" class="edit-panel">
       <h2>
         <span>Edit Data Struk</span>
@@ -871,12 +864,9 @@
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
-    // Opsional: isi URL Google Apps Script Web App jika ingin memanggil Gemini API
     const AI_PROXY_URL = "";
 
     const LICENSE_STORAGE_KEY = "nitoprint_license_session";
-    const TRIAL_USED_KEY = "nitoprint_trial_used_count";
-    const DEVICE_FP_KEY = "nitoprint_device_fp";
     const TRIAL_MAX = 3;
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
@@ -948,6 +938,7 @@
     };
 
     let isBoldText = true;
+    let serverTrialLeft = TRIAL_MAX;
     let deferredInstallPrompt = null;
     let btDevice = null;
     let btCharacteristic = null;
@@ -968,7 +959,6 @@
     els.btnWeightBold.addEventListener("click", () => setFontWeightMode(true));
     els.btnWeightNormal.addEventListener("click", () => setFontWeightMode(false));
 
-    // Tombol 2. Edit: membuka/menutup panel edit berisi data yang sedang tampil di preview
     els.btnActionEdit.addEventListener("click", () => {
       const open = els.editPanel.style.display !== "block";
       els.editPanel.style.display = open ? "block" : "none";
@@ -980,7 +970,6 @@
       els.editPanel.style.display = "none";
     });
 
-    // Tombol 1. Upload File
     els.btnActionUpload.addEventListener("click", () => {
       els.screenshotInput.click();
     });
@@ -1047,38 +1036,13 @@
       els.agentModal.style.display = "none";
     });
 
-    function getTrialUsed() {
-      const n = parseInt(localStorage.getItem(TRIAL_USED_KEY) || "0", 10);
-      return isNaN(n) ? 0 : Math.min(Math.max(n, 0), TRIAL_MAX);
-    }
-
-    function getTrialLeft() {
-      return Math.max(0, TRIAL_MAX - getTrialUsed());
-    }
-
-    function refreshTrialUi() {
-      const left = getTrialLeft();
-      els.trialLeftLabel.textContent = left;
-      els.btnStartTrial.disabled = left <= 0;
-      els.btnStartTrial.textContent = left > 0
-        ? `Coba Gratis (${left}x Pakai Tersisa)`
-        : "Kuota Gratis 3x Habis";
-    }
-
-    function getDeviceFingerprint() {
-      let fp = localStorage.getItem(DEVICE_FP_KEY);
-      if (!fp) {
-        const raw = [
-          navigator.userAgent,
-          navigator.language,
-          screen.width + "x" + screen.height,
-          Intl.DateTimeFormat().resolvedOptions().timeZone || "",
-          Math.random().toString(36).slice(2, 10)
-        ].join("|");
-        fp = "FP-" + btoa(unescape(encodeURIComponent(raw))).replace(/[^A-Z0-9]/gi, "").slice(0, 16).toUpperCase();
-        localStorage.setItem(DEVICE_FP_KEY, fp);
-      }
-      return fp;
+    function renderTrialUi(left) {
+      serverTrialLeft = Math.max(0, Math.min(TRIAL_MAX, Number(left) || 0));
+      els.trialLeftLabel.textContent = serverTrialLeft;
+      els.btnStartTrial.disabled = serverTrialLeft <= 0;
+      els.btnStartTrial.textContent = serverTrialLeft > 0
+        ? `Coba Gratis (${serverTrialLeft}x Pakai Tersisa)`
+        : "Kuota Gratis Habis";
     }
 
     async function fetchPublicIp() {
@@ -1095,32 +1059,34 @@
           }
         } catch (_) {}
       }
-      return "UNKNOWN-IP";
+      return "";
     }
 
-    async function syncTrialWithServer(incrementBy = 0) {
-      const localUsed = getTrialUsed();
+    async function callAccessApi(payload) {
+      const res = await fetch(ACCESS_API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "text/plain;charset=utf-8" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return await res.json();
+    }
+
+    // Kuota trial sepenuhnya ditentukan oleh server (tidak memakai localStorage)
+    async function checkServerTrial(consumeOne = false) {
       const ip = await fetchPublicIp();
-      const fp = getDeviceFingerprint();
-      try {
-        const resp = await callAccessApi({
-          action: "trial_check",
-          ip,
-          deviceFp: fp,
-          incrementBy,
-          localUsed
-        });
-        if (resp && resp.ok && typeof resp.used === "number") {
-          const serverUsed = Math.min(Math.max(resp.used, localUsed), TRIAL_MAX);
-          localStorage.setItem(TRIAL_USED_KEY, String(serverUsed));
-          refreshTrialUi();
-          return { used: serverUsed, left: Math.max(0, TRIAL_MAX - serverUsed), ip: resp.ip || ip };
-        }
-      } catch (_) {}
-      const fallbackUsed = Math.min(TRIAL_MAX, localUsed + incrementBy);
-      localStorage.setItem(TRIAL_USED_KEY, String(fallbackUsed));
-      refreshTrialUi();
-      return { used: fallbackUsed, left: Math.max(0, TRIAL_MAX - fallbackUsed), ip };
+      const resp = await callAccessApi({
+        action: consumeOne ? "trial_consume" : "trial_status",
+        ip,
+        maxTrial: TRIAL_MAX
+      });
+      if (!resp || !resp.ok) {
+        throw new Error(resp?.message || "Gagal memverifikasi kuota trial dari server.");
+      }
+      const used = Number(resp.used) || 0;
+      const left = typeof resp.left === "number" ? resp.left : Math.max(0, TRIAL_MAX - used);
+      renderTrialUi(left);
+      return { used, left, ip: resp.ip || ip };
     }
 
     function switchGateTab(mode) {
@@ -1170,8 +1136,7 @@
       setGateMsg("Mengirim permintaan ke dashboard owner...");
       try {
         const ip = await fetchPublicIp();
-        const fp = getDeviceFingerprint();
-        const resp = await callAccessApi({ action: "request_access", name, wa, note, ip, deviceFp: fp });
+        const resp = await callAccessApi({ action: "request_access", name, wa, note, ip });
         if (resp && resp.ok) {
           setGateMsg(resp.message || "Permintaan terkirim. Menunggu konfirmasi owner.");
         } else {
@@ -1208,9 +1173,8 @@
 
       els.ownerDashboard.style.display = "none";
       if (sessionData.role === "trial") {
-        const left = getTrialLeft();
-        els.licenseInfoBar.textContent = `Mode Percobaan • Sisa ${left}x Pakai`;
-        els.headerBadge.textContent = `Trial ${left}/${TRIAL_MAX}`;
+        els.licenseInfoBar.textContent = `Mode Percobaan • Sisa ${serverTrialLeft}x Pakai`;
+        els.headerBadge.textContent = `Trial ${serverTrialLeft}/${TRIAL_MAX}`;
         els.btnOpenPayModal.style.display = "inline-block";
         return;
       }
@@ -1225,96 +1189,72 @@
 
     async function consumeTrialUse() {
       const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
-      if (!raw) return true;
+      if (!raw) return false;
       try {
         const data = JSON.parse(raw);
         if (data.role !== "trial") return true;
-        const currentLeft = getTrialLeft();
-        if (currentLeft <= 0) {
+        const st = await checkServerTrial(true);
+        if (st.left < 0) return false;
+        unlockApp({ role: "trial", code: "TRIAL", name: "Percobaan Gratis", expiresAt: "TRIAL", ip: st.ip });
+        if (st.left <= 0) {
           els.accessGate.style.display = "flex";
           switchGateTab("register");
-          setGateMsg("Kuota percobaan gratis 3x sudah habis. Silakan daftar dan lakukan pembayaran.", true);
-          refreshTrialUi();
-          return false;
-        }
-        const res = await syncTrialWithServer(1);
-        const left = res.left;
-        unlockApp({ role: "trial", code: "TRIAL", name: "Percobaan Gratis", expiresAt: "TRIAL", ip: res.ip });
-        if (left <= 0) {
-          els.accessGate.style.display = "flex";
-          switchGateTab("register");
-          setGateMsg("Kuota percobaan gratis 3x habis. Silakan daftar dan bayar untuk melanjutkan.", true);
+          setGateMsg("Kuota percobaan gratis sudah habis. Silakan daftar dan bayar untuk melanjutkan.", true);
         }
         return true;
-      } catch (_) {
-        return true;
+      } catch (err) {
+        alert("Tidak dapat memverifikasi kuota trial ke server: " + err.message);
+        return false;
       }
     }
 
-    function checkSavedLicense() {
-      refreshTrialUi();
+    async function initAccessGate() {
       const raw = localStorage.getItem(LICENSE_STORAGE_KEY);
-      if (!raw) {
-        els.accessGate.style.display = "flex";
-        return;
-      }
-      try {
-        const data = JSON.parse(raw);
-        if (data.role === "owner" && data.code === OWNER_KEY) {
-          unlockApp(data);
-          return;
-        }
-        if (data.role === "trial") {
-          if (getTrialLeft() > 0) {
+      if (raw) {
+        try {
+          const data = JSON.parse(raw);
+          if (data.role === "owner" && data.code === OWNER_KEY) {
             unlockApp(data);
-            syncTrialWithServer(0).then((st) => {
-              if (st.left <= 0) {
-                localStorage.removeItem(LICENSE_STORAGE_KEY);
-                switchGateTab("register");
-                setGateMsg("Percobaan gratis 3x pada jaringan ini sudah berakhir.", true);
-                els.accessGate.style.display = "flex";
-              } else {
-                unlockApp({ ...data, ip: st.ip });
-              }
-            });
             return;
           }
-          localStorage.removeItem(LICENSE_STORAGE_KEY);
-          switchGateTab("register");
-          setGateMsg("Percobaan gratis 3x sudah berakhir.", true);
-          els.accessGate.style.display = "flex";
-          return;
-        }
-        if (data.expiresAt && new Date() <= new Date(data.expiresAt)) {
-          unlockApp(data);
-          return;
-        }
-      } catch (_) {}
-      localStorage.removeItem(LICENSE_STORAGE_KEY);
-      els.accessGate.style.display = "flex";
-    }
+          if (data.role !== "trial" && data.expiresAt && new Date() <= new Date(data.expiresAt)) {
+            unlockApp(data);
+            return;
+          }
+        } catch (_) {}
+        localStorage.removeItem(LICENSE_STORAGE_KEY);
+      }
 
-    async function callAccessApi(payload) {
-      const res = await fetch(ACCESS_API_URL, {
-        method: "POST",
-        headers: { "Content-Type": "text/plain;charset=utf-8" },
-        body: JSON.stringify(payload)
-      });
-      if (!res.ok) throw new Error("HTTP " + res.status);
-      return await res.json();
+      els.accessGate.style.display = "flex";
+      try {
+        const st = await checkServerTrial(false);
+        if (st.left <= 0) {
+          switchGateTab("register");
+          setGateMsg("Kuota percobaan gratis sudah habis. Silakan daftar atau masukkan kode akses.", true);
+        } else {
+          setGateMsg(`Sisa kuota coba gratis: ${st.left}x pakai.`);
+        }
+      } catch (err) {
+        renderTrialUi(0);
+        setGateMsg("Gagal memuat status trial dari server: " + err.message, true);
+      }
     }
 
     els.btnStartTrial.addEventListener("click", async () => {
       els.btnStartTrial.disabled = true;
-      els.btnStartTrial.textContent = "Memeriksa jaringan & kuota...";
-      const status = await syncTrialWithServer(0);
-      refreshTrialUi();
-      if (status.left <= 0) {
-        switchGateTab("register");
-        setGateMsg("Kuota percobaan gratis 3x pada jaringan ini sudah habis.", true);
-        return;
+      els.btnStartTrial.textContent = "Memeriksa kuota server...";
+      try {
+        const st = await checkServerTrial(false);
+        if (st.left <= 0) {
+          switchGateTab("register");
+          setGateMsg("Kuota percobaan gratis sudah habis.", true);
+          return;
+        }
+        unlockApp({ role: "trial", code: "TRIAL", name: "Percobaan Gratis", expiresAt: "TRIAL", ip: st.ip });
+      } catch (err) {
+        renderTrialUi(0);
+        setGateMsg("Gagal terhubung ke server kuota: " + err.message, true);
       }
-      unlockApp({ role: "trial", code: "TRIAL", name: "Percobaan Gratis", expiresAt: "TRIAL", ip: status.ip });
     });
 
     els.btnVerifyCode.addEventListener("click", async () => {
@@ -1330,8 +1270,7 @@
       setGateMsg("Memeriksa kode akses dan IP jaringan...");
       try {
         const ip = await fetchPublicIp();
-        const fp = getDeviceFingerprint();
-        const resp = await callAccessApi({ action: "login_code", code, ip, deviceFp: fp });
+        const resp = await callAccessApi({ action: "login_code", code, ip });
         if (resp && resp.ok) unlockApp(resp);
         else setGateMsg(resp?.message || "Kode akses tidak valid atau berbeda IP jaringan.", true);
       } catch (err) {
@@ -1386,14 +1325,15 @@
 
     els.btnRefreshPending.addEventListener("click", loadPendingOrders);
 
-    els.btnLogoutCode.addEventListener("click", () => {
+    els.btnLogoutCode.addEventListener("click", async () => {
       localStorage.removeItem(LICENSE_STORAGE_KEY);
       els.ownerDashboard.style.display = "none";
       els.inputAccessCode.value = "";
-      refreshTrialUi();
       switchGateTab("login");
-      setGateMsg("Masukkan kode akses atau pilih tab Daftar.");
       els.accessGate.style.display = "flex";
+      try {
+        await checkServerTrial(false);
+      } catch (_) {}
     });
 
     if ("serviceWorker" in navigator) {
@@ -1477,7 +1417,6 @@
 
       const jenis = els.fJenis.value || "Transaksi";
       const status = els.fStatus.value || "TRANSAKSI BERHASIL";
-      const isGagal = /gagal/i.test(status);
       const tgl = els.fTanggal.value || "-";
       const ref = els.fRef.value || "-";
       const tuj = els.fTujuan.value || "-";
@@ -1524,7 +1463,7 @@
         ${alamat ? `<div class="r-sub">${escapeHtml(alamat)}</div>` : ""}
         ${infoToko ? `<div class="r-sub">${escapeHtml(infoToko)}</div>` : ""}
         <div class="r-divider"></div>
-        <div class="r-status ${isGagal ? "gagal" : ""}">${escapeHtml(status)}</div>
+        <div class="r-status">${escapeHtml(status)}</div>
         <div class="r-divider"></div>
         ${rowsHtml}
         ${tokenHtml}
@@ -1679,7 +1618,6 @@
       let infoExtra = "";
       let tokenCode = "";
 
-      // Token 20 digit HANYA jika ada konteks token/stroom/pln prabayar
       if (/\b(token|stroom)\b/i.test(lower)) {
         const tokM = text.match(/(?:token|stroom)[^\d]{0,18}(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})/i)
           || text.match(/\b(\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4}[\s\-]+\d{4})\b/);
@@ -1805,7 +1743,6 @@
       await smartAnalyzeReceipt(txt, null);
     });
 
-    // Tombol 4. Bagikan
     els.btnActionShare.addEventListener("click", async () => {
       if (!(await consumeTrialUse())) return;
       renderPreview();
@@ -1819,7 +1756,6 @@
       window.open(`https://wa.me/?text=${encodeURIComponent(plain)}`, "_blank", "noopener");
     });
 
-    // Bluetooth ESC/POS
     const PRINTER_SERVICES = [
       "000018f0-0000-1000-8000-00805f9b34fb",
       "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
@@ -1864,7 +1800,6 @@
       }
     }
 
-    // Tombol 3. Cetak Struk: jika belum terhubung, buka pilihan printer BT dulu lalu langsung cetak
     els.btnActionPrint.addEventListener("click", async () => {
       try {
         if (!btCharacteristic || (btDevice && btDevice.gatt && !btDevice.gatt.connected)) {
@@ -1875,8 +1810,8 @@
 
         renderPreview();
         const encoder = new TextEncoder();
-        const initCmd = new Uint8Array([0x1b, 0x40]); // ESC @
-        const boldCmd = new Uint8Array([0x1b, 0x45, isBoldText ? 0x01 : 0x00]); // ESC E n
+        const initCmd = new Uint8Array([0x1b, 0x40]);
+        const boldCmd = new Uint8Array([0x1b, 0x45, isBoldText ? 0x01 : 0x00]);
         const textBytes = encoder.encode(buildPlainReceiptText() + "\n\n\n");
 
         await writeChunked(btCharacteristic, initCmd);
@@ -1897,7 +1832,7 @@
     ].forEach(inp => inp.addEventListener("input", renderPreview));
 
     updateInstallButtonsVisibility();
-    checkSavedLicense();
+    initAccessGate();
     loadShopSettings();
     setFontWeightMode(true);
   </script>
