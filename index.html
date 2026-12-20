@@ -391,8 +391,8 @@
     const FREE_NAME = "NitoPrint";
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
-    const SESSION_KEY = "nitoprint_session_v6";
-    const DEV_KEY = "nitoprint_dev_id_v6";
+    const SESSION_KEY = "nitoprint_session_v7";
+    const DEV_KEY = "nitoprint_dev_id_v7";
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -402,6 +402,45 @@
         <text x="64" y="85" text-anchor="middle" font-family="Arial,sans-serif" font-size="16" font-weight="900" fill="#fff">NP</text>
       </svg>`
     );
+
+    const REGEX_BANK_MAP = {
+      BRI: /\b(?:bank\s*)?b\s*r\s*i\b|\bbrimo\b|\bbriva\b/i,
+      BCA: /\b(?:bank\s*)?b\s*c\s*a\b|\bmybca\b|\bbca\s*va\b/i,
+      BNI: /\b(?:bank\s*)?b\s*n\s*i\b|\bwondr\b|\bbni\s*va\b/i,
+      MANDIRI: /\b(?:bank\s*)?mandiri\b|\blivin\b|\bmandiri\s*va\b/i,
+      BSI: /\b(?:bank\s*)?b\s*s\s*i\b|\bbyond\b|\bbsi\s*va\b/i,
+      CIMB: /\bcimb(?:\s*niaga)?\b|\bocto\b/i,
+      PERMATA: /\bpermata(?:\s*bank)?\b/i,
+      DANAMON: /\bdanamon\b|\bd-?bank\b/i,
+      BTN: /\b(?:bank\s*)?b\s*t\s*n\b|\bbal[eé]?\b/i,
+      OCBC: /\bocbc(?:\s*nisp)?\b/i,
+      PANIN: /\bpanin(?:\s*bank)?\b/i,
+      MAYBANK: /\bmaybank\b/i,
+      MEGA: /\bbank\s*mega\b/i,
+      JENIUS: /\bjenius\b|\bbtpn\b/i,
+      SEABANK: /\bsea\s*bank\b/i,
+      JAGO: /\bbank\s*jago\b/i,
+      NAGARI: /\bbank\s*nagari\b|\bbpd\s*sumbar\b/i,
+      BPD: /\bbpd\b|\bbank\s*(?:jateng|jatim|jabar|bjb|sumut|aceh|riau|kalbar|kalsel|kaltim|sulselbar|bali|ntb|ntt|papua)\b/i
+    };
+
+    const REGEX_EWALLET_MAP = {
+      DANA: /\bd\s*a\s*n\s*a\b/i,
+      OVO: /\bo\s*v\s*o\b/i,
+      GOPAY: /\bgo\s*-?\s*pay\b/i,
+      SHOPEEPAY: /\bshop[e3]{2}\s*pay\b|\bspay\b/i,
+      LINKAJA: /\blink\s*aja\b/i,
+      ISAKU: /\bi\.?\s*saku\b/i,
+      FLIP: /\bflip\b/i
+    };
+
+    const REGEX_TOKEN_PLN = /(?:token\s*pln|stroom|kwh|listrik\s*prabayar|prabayar)/i;
+    const REGEX_PPOB = /(?:idpel|id\s*pelanggan|bl\s*\/\s*th|periode|tarif\s*\/\s*daya|trf\s*\/\s*daya|tagihan\s*listrik|pdam|bpjs|pascabayar|indihome|telkom|pln\s*postpaid)/i;
+    const REGEX_TOKEN_20 = /\b(?:\d[\s-]*){20}\b/;
+    const REGEX_RUPIAH_DOT = /(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/gi;
+    const REGEX_REF_ANCHOR = /(?:no\.?\s*ref(?:erensi)?|nomor\s*referensi|ref(?:erence)?|stan|trace|pln\s*reff)\s*[:=\-]?\s*([A-Z0-9]{8,26})/i;
+    const REGEX_TIME_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i;
+    const REGEX_TIME_CLOCK = /(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)(?:\s*(?:WIB|WITA|WIT))?/i;
 
     const $ = (id) => document.getElementById(id);
 
@@ -552,6 +591,18 @@
       return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function compactRecipient(val) {
+      return String(val || "")
+        .replace(/\(.*?\)/g, "")
+        .replace(/\b\d{6,22}\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim()
+        .split(/\s+/)
+        .slice(0, 4)
+        .join(" ")
+        .toUpperCase();
+    }
+
     function getData() {
       return {
         toko: canEditShopName() ? ($("eToko").value.trim() || FREE_NAME) : FREE_NAME,
@@ -559,7 +610,7 @@
         tid: DEVICE_ID,
         kategori: $("eKategori").value,
         bank: $("eBank").value.trim() || "-",
-        penerima: $("ePenerima").value.trim() || "-",
+        penerima: compactRecipient($("ePenerima").value) || "-",
         norek: $("eNorek").value.trim() || "-",
         ref: $("eRef").value.trim() || "-",
         status: $("eStatus").value.trim() || "SUKSES",
@@ -717,133 +768,107 @@
         .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk|ss)$/i.test(l));
     }
 
-    function detectTrfbtCategory(rawText) {
-      const t = String(rawText || "").toLowerCase();
-      if (/(token|stroom|kwh|prabayar|listrik\s*prabayar)/.test(t)) return "TOKEN PLN";
-      if (/(idpel|tagihan\s*listrik|bl\/th|std\s*mtr|pdam|bpjs|pascabayar|adm\s*bank)/.test(t)) return "PPOB / TAGIHAN";
-      if (/(dana|ovo|gopay|shopeepay|linkaja|e-?wallet|saldo)/.test(t) && !/bank\s*bri|bca|bni|mandiri|doku|briva/.test(t)) return "E-WALLET";
-      return "TRANSFER BANK";
-    }
-
-    function extractAfterAnchor(lines, anchorRegex, skipRegex) {
-      for (let i = 0; i < lines.length; i++) {
-        if (!anchorRegex.test(lines[i])) continue;
-        const sameLine = lines[i].replace(anchorRegex, "").replace(/^[:=\-\s]+/, "").trim();
-        if (sameLine && (!skipRegex || !skipRegex.test(sameLine))) return sameLine;
-
-        const bucket = [];
-        for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
-          const cand = lines[j].trim();
-          if (/^(sumber\s*dana|tujuan|no\.?\s*ref|total\s*transaksi|nominal|admin|status|rincian|stroom|token)$/i.test(cand)) break;
-          if (skipRegex && skipRegex.test(cand)) continue;
-          bucket.push(cand);
-        }
-        if (bucket.length) return bucket.join(" ").trim();
+    function matchMapKey(text, mapObj) {
+      const s = String(text || "");
+      for (const [key, rx] of Object.entries(mapObj)) {
+        if (rx.test(s)) return key;
       }
       return "";
     }
 
-    function parseRupiahBrImoStrict(lines, joined) {
-      for (let i = 0; i < lines.length; i++) {
-        if (/total\s*transaksi|nominal|jumlah|tagihan/i.test(lines[i])) {
-          const same = lines[i].match(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/i);
-          if (same) return Number(same[1].replace(/\./g, ""));
-          const next = (lines[i + 1] || "").match(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/i);
-          if (next) return Number(next[1].replace(/\./g, ""));
-        }
-      }
-      const rpAll = [...joined.matchAll(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/gi)];
-      if (rpAll.length) {
-        const vals = rpAll.map((m) => Number(m[1].replace(/\./g, ""))).filter((n) => n >= 1000 && n <= 500000000);
-        if (vals.length) return Math.max(...vals);
-      }
-      return 0;
+    function detectCategoryByRegex(rawText) {
+      const t = String(rawText || "");
+      if (REGEX_TOKEN_PLN.test(t) || REGEX_TOKEN_20.test(t)) return "TOKEN PLN";
+      if (REGEX_PPOB.test(t)) return "PPOB / TAGIHAN";
+      const hasBankOrVa = Boolean(matchMapKey(t, REGEX_BANK_MAP)) || /\b(?:briva|va|virtual\s*account|doku)\b/i.test(t);
+      if (matchMapKey(t, REGEX_EWALLET_MAP) && !hasBankOrVa) return "E-WALLET";
+      return "TRANSFER BANK";
     }
 
-    function parseReceiptTrfbtStyle(rawText) {
+    function extractNominalByRegex(lines, joined) {
+      for (let i = 0; i < lines.length; i++) {
+        if (/(?:total\s*transaksi|total\s*bayar|nominal|jumlah\s*transfer|tagihan|rp\s*stroom)/i.test(lines[i])) {
+          const pair = [lines[i], lines[i + 1] || ""].join(" ");
+          const m = [...pair.matchAll(REGEX_RUPIAH_DOT)];
+          if (m.length) {
+            const n = Number(m[0][1].replace(/\./g, ""));
+            if (n >= 1000 && n <= 999999999) return n;
+          }
+        }
+      }
+      const all = [...joined.matchAll(REGEX_RUPIAH_DOT)]
+        .map((m) => Number(m[1].replace(/\./g, "")))
+        .filter((n) => n >= 1000 && n <= 999999999);
+      return all.length ? Math.max(...all) : 0;
+    }
+
+    function parseReceiptByRegexSuite(rawText) {
       const lines = normalizeOcrLines(rawText);
       const joined = lines.join("\n");
-      const kategori = detectTrfbtCategory(joined);
+      const kategori = detectCategoryByRegex(joined);
 
-      const tglMatch = joined.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})/i);
-      const jamMatch = joined.match(/(\d{1,2}[:.]\d{2}(?:\s*WIB)?)/i);
-      const waktu = [tglMatch ? tglMatch[1] : "", jamMatch ? jamMatch[1].replace(/\./g, ":").replace(/\s*WIB/i, "") : ""]
-        .filter(Boolean).join(" ");
+      const tgl = (joined.match(REGEX_TIME_DATE) || [])[1] || "";
+      const jam = ((joined.match(REGEX_TIME_CLOCK) || [])[1] || "").replace(/\./g, ":");
+      const waktu = [tgl, jam].filter(Boolean).join(" ");
 
-      let ref = "";
-      const refAnchor = extractAfterAnchor(lines, /^(no\.?\s*ref(?:erensi)?|ref|kode\s*referensi)\b/i);
-      const refM = (refAnchor || joined).match(/\b(\d{10,20})\b/);
-      if (refM) ref = refM[1];
+      const refAnchor = (joined.match(REGEX_REF_ANCHOR) || [])[1] || "";
+      const refFallback = (joined.match(/\b(\d{11,20})\b/) || [])[1] || "";
+      const ref = refAnchor || refFallback;
 
-      const idxTujuan = lines.findIndex((l) => /^tujuan$/i.test(l));
-      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 6) : [];
+      const idxTujuan = lines.findIndex((l) => /^(?:tujuan|penerima|kepada|data\s*penerima)\b/i.test(l));
+      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 6) : lines;
       const tujuanJoined = tujuanLines.join(" ");
 
-      let bank = "";
-      const vaCodeMatch = (tujuanJoined + " " + joined).match(/\(([A-Z0-9]{3,10})\)/);
-      if (vaCodeMatch) {
-        bank = vaCodeMatch[1].toUpperCase();
-      } else {
-        const bMatch = (tujuanJoined + " " + joined).match(/\b(BRI|BCA|BNI|MANDIRI|BSI|CIMB|PERMATA|DANA|OVO|GOPAY|SHOPEEPAY|PLN)\b/i);
-        if (bMatch) bank = bMatch[1].toUpperCase();
-      }
+      const vaTag = (tujuanJoined.match(/\(([A-Z0-9]{3,10})\)/) || [])[1] || "";
+      const bank =
+        (kategori === "E-WALLET" && matchMapKey(tujuanJoined + " " + joined, REGEX_EWALLET_MAP)) ||
+        (vaTag ? vaTag.toUpperCase() : "") ||
+        matchMapKey(tujuanJoined, REGEX_BANK_MAP) ||
+        matchMapKey(joined, REGEX_BANK_MAP) ||
+        (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : "BANK");
 
       let norek = "";
       for (const l of tujuanLines) {
         if (/\*+/.test(l)) continue;
         const m = l.match(/\b(\d{9,20})\b/);
-        if (m && m[1] !== ref) {
-          norek = m[1];
-          break;
-        }
+        if (m && m[1] !== ref) { norek = m[1]; break; }
       }
       if (!norek) {
-        const allNums = [...joined.matchAll(/\b(\d{10,20})\b/g)].map((m) => m[1]);
-        norek = allNums.find((n) => n !== ref && !/^5546/.test(n)) || "";
+        const nums = [...joined.matchAll(/\b(\d{10,20})\b/g)].map((x) => x[1]);
+        norek = nums.find((n) => n !== ref && !/^(?:5546|628)/.test(n)) || "";
       }
 
-      let penerima = tujuanLines
-        .filter((l) => !/\*+/.test(l))
-        .filter((l) => !/^\d{9,20}$/.test(l))
-        .filter((l) => !/^pt\.?\s*nusa\s*satu\s*inti\s*artha/i.test(l))
-        .join(" ")
-        .replace(/\(.*?\)/g, "")
-        .replace(/\b\d{9,20}\b/g, "")
-        .replace(/\s+/g, " ")
-        .trim();
-
-      if (!penerima || penerima.length < 2) {
-        penerima = extractAfterAnchor(lines, /^(penerima|nama\s*penerima|nama\s*pelanggan|tujuan)\b/i);
+      let penerima = "";
+      for (const l of tujuanLines) {
+        if (/\*+/.test(l) || /^\d{9,20}$/.test(l)) continue;
+        const c = compactRecipient(l);
+        if (c.length >= 2) { penerima = c; break; }
       }
 
-      const idpel = extractAfterAnchor(lines, /^(idpel|id\s*pelanggan|no\.?\s*meter)\b/i).replace(/\D+/g, "").slice(0, 15);
-      const periode = extractAfterAnchor(lines, /^(bl\s*\/\s*th|periode)\b/i);
-      const daya = extractAfterAnchor(lines, /^(trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\b/i);
+      const idpel = (joined.match(/(?:idpel|id\s*pelanggan|no\.?\s*meter)\s*[:=\-]?\s*(\d{8,15})/i) || [])[1] || "";
+      const periode = (joined.match(/(?:bl\s*\/\s*th|periode)\s*[:=\-]?\s*([0-9]{4,6}|[A-Za-z]{3,9}\s*\d{4})/i) || [])[1] || "";
+      const daya = (joined.match(/(?:trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\s*[:=\-]?\s*([A-Z0-9\/\-]{3,15})/i) || [])[1] || "";
+      const tokenRaw = (joined.match(REGEX_TOKEN_20) || [])[0] || "";
+      const token = tokenRaw ? tokenRaw.replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim() : "";
 
-      let token = "";
-      if (kategori === "TOKEN PLN") {
-        const tMatch = joined.match(/\b(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})\b/);
-        if (tMatch) token = tMatch[1].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
-      }
-
-      const nominal = parseRupiahBrImoStrict(lines, joined);
-      const adminLine = extractAfterAnchor(lines, /^(biaya\s*admin|admin|adm\s*bank)\b/i);
-      const admin = adminLine ? parseRupiahBrImoStrict([adminLine], adminLine) : 0;
+      const nominal = extractNominalByRegex(lines, joined);
+      const adminMatch = joined.match(/(?:biaya\s*admin|admin|adm\s*bank)\s*[:=\-]?\s*(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})*|\d{3,6})/i);
+      const admin = adminMatch ? Number(adminMatch[1].replace(/\./g, "")) : 0;
 
       return {
         kategori,
         waktu,
         tid: DEVICE_ID,
         ref,
-        bank: bank || (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : "BANK"),
+        bank,
         norek: idpel || norek,
-        penerima: String(penerima || "").toUpperCase(),
+        penerima,
         periode,
         daya,
         token,
         nominal,
         admin,
-        status: /gagal|failed|batal/i.test(joined) ? "GAGAL" : "SUKSES"
+        status: /(?:gagal|failed|batal|ditolak)/i.test(joined) ? "GAGAL" : "SUKSES"
       };
     }
 
@@ -853,7 +878,7 @@
       if (d.waktu) $("eWaktu").value = d.waktu;
       if (d.bank) $("eBank").value = d.bank;
       if (d.norek) $("eNorek").value = d.norek;
-      if (d.penerima) $("ePenerima").value = d.penerima;
+      if (d.penerima) $("ePenerima").value = compactRecipient(d.penerima);
       if (d.ref) $("eRef").value = d.ref;
       if (d.periode) $("ePeriode").value = d.periode;
       if (d.daya) $("eDaya").value = d.daya;
@@ -878,13 +903,10 @@
 
     async function autoAnalyzeAndRender(text, file) {
       $("btLabel").textContent = "Membaca otomatis & menyesuaikan style...";
-      if (AI_PROXY_URL) {
+      applyParsedData(parseReceiptByRegexSuite(text));
+      if (AI_PROXY_URL && file) {
         try {
-          const body = { action: "parse_receipt", text: text || "" };
-          if (file) {
-            body.imageBase64 = await fileToBase64(file);
-            body.mimeType = file.type || "image/jpeg";
-          }
+          const body = { action: "parse_receipt", text: text || "", imageBase64: await fileToBase64(file), mimeType: file.type || "image/jpeg" };
           const res = await fetch(AI_PROXY_URL, {
             method: "POST",
             headers: { "Content-Type": "text/plain;charset=utf-8" },
@@ -892,15 +914,10 @@
           });
           if (res.ok) {
             const j = await res.json();
-            if (j && j.ok && j.data) {
-              applyParsedData(j.data);
-              $("btLabel").textContent = "Baca otomatis selesai";
-              return;
-            }
+            if (j && j.ok && j.data) applyParsedData(j.data);
           }
         } catch (_) {}
       }
-      applyParsedData(parseReceiptTrfbtStyle(text));
       $("btLabel").textContent = "Baca otomatis selesai";
     }
 
