@@ -37,7 +37,7 @@
     #splashScreen {
       position: fixed; inset: 0; background: #ffffff; z-index: 20000;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      transition: opacity 0.35s ease, visibility 0.35s ease;
+      transition: opacity 0.3s ease, visibility 0.3s ease;
     }
     #splashScreen.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
 
@@ -114,27 +114,24 @@
 
     .receipt-card {
       width: 100%; max-width: 340px; background: #ffffff; color: #000000;
-      padding: 18px 16px 24px; box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
-      font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.45;
-      clip-path: polygon(
-        0% 0%, 100% 0%, 100% calc(100% - 10px),
-        96% 100%, 92% calc(100% - 10px), 88% 100%, 84% calc(100% - 10px), 80% 100%,
-        76% calc(100% - 10px), 72% 100%, 68% calc(100% - 10px), 64% 100%, 60% calc(100% - 10px),
-        56% 100%, 52% calc(100% - 10px), 48% 100%, 44% calc(100% - 10px), 40% 100%,
-        36% calc(100% - 10px), 32% 100%, 28% calc(100% - 10px), 24% 100%, 20% calc(100% - 10px),
-        16% 100%, 12% calc(100% - 10px), 8% 100%, 4% calc(100% - 10px), 0% calc(100% - 10px)
-      );
+      padding: 18px 16px 22px;
+      border: 1px solid #e2e8f0;
+      border-bottom: 4px dashed #94a3b8;
+      box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+      font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.48;
+      border-radius: 6px;
+      overflow-wrap: anywhere;
     }
     .receipt-card.bold-mode { font-weight: 700; }
     .receipt-card.theme-ppob { border-top: 4px solid #0f172a; }
-    .receipt-card.theme-token { outline: 1.5px dashed #000000; outline-offset: -5px; }
-    .receipt-card.theme-ewallet { letter-spacing: 0.2px; }
+    .receipt-card.theme-token { border-top: 4px double #000000; }
+    .receipt-card.theme-ewallet { border-top: 4px solid #4f46e5; }
 
     .r-center { text-align: center; }
     .r-bold { font-weight: 800; }
     .r-eq { border-top: 1.5px solid #000; border-bottom: 1.5px solid #000; height: 4px; margin: 7px 0; }
     .r-dash { border-top: 1.5px dashed #000; margin: 7px 0; }
-    .r-row { display: flex; justify-content: space-between; gap: 10px; margin: 3px 0; }
+    .r-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 10px; margin: 3px 0; }
     .r-k { flex-shrink: 0; }
     .r-v { text-align: right; word-break: break-word; }
     .r-big-rp { text-align: center; font-size: 18px; font-weight: 900; margin: 6px 0; }
@@ -182,12 +179,15 @@
 
   <div id="gateModal">
     <div class="gate-card">
-      <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
-        <img class="logo-img" id="gateLogo" src="./logo.png" alt="NitoPrint" style="width:42px;height:42px;" />
-        <div>
-          <div style="font-weight:900;font-size:1rem;">NitoPrint</div>
-          <div style="font-size:0.74rem;color:var(--muted);">ID HP: <strong id="gateDevId">-</strong></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:10px;">
+          <img class="logo-img" id="gateLogo" src="./logo.png" alt="NitoPrint" style="width:42px;height:42px;" />
+          <div>
+            <div style="font-weight:900;font-size:1rem;">NitoPrint</div>
+            <div style="font-size:0.74rem;color:var(--muted);">ID HP: <strong id="gateDevId">-</strong></div>
+          </div>
         </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCloseGate">Tutup</button>
       </div>
 
       <label for="codeInput">Kode Akses Berbayar (Buka Ubah Nama Cetak)</label>
@@ -388,12 +388,14 @@
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
     const AI_PROXY_URL = "";
+    const CACHE_NAME = "nitoprint-v4";
+    const SHARED_PAYLOAD_PATH = "/__shared_payload__";
     const TRIAL_MAX = 1;
     const FREE_NAME = "NitoPrint";
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
-    const SESSION_KEY = "nitoprint_session_v5";
-    const DEV_KEY = "nitoprint_dev_id_v5";
+    const SESSION_KEY = "nitoprint_session_v6";
+    const DEV_KEY = "nitoprint_dev_id_v6";
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -425,7 +427,15 @@
     let lastPrintPayload = null;
     let lastUploadedFile = null;
 
-    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 600));
+    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 500));
+
+    $("btnBackTop").addEventListener("click", () => {
+      if ($("editSheet").classList.contains("open")) {
+        $("editSheet").classList.remove("open");
+        return;
+      }
+      if (window.history.length > 1) window.history.back();
+    });
 
     function getCookie(name) {
       const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
@@ -701,7 +711,6 @@
       $("editSheet").classList.remove("open");
     });
 
-    // Parser Anchor Ala TRFBT
     function normalizeOcrLines(rawText) {
       return String(rawText || "")
         .replace(/\r/g, "")
@@ -888,10 +897,10 @@
       $("btLabel").textContent = "Baca otomatis selesai & style disesuaikan";
     }
 
-    async function preprocessImageForOcr(file) {
+    async function preprocessImageForOcr(file, fullFrame = false) {
       const bmp = await createImageBitmap(file);
-      const cropY = Math.round(bmp.height * 0.12);
-      const cropH = Math.max(100, Math.round(bmp.height * 0.70));
+      const cropY = fullFrame ? 0 : Math.round(bmp.height * 0.05);
+      const cropH = fullFrame ? bmp.height : Math.max(100, Math.round(bmp.height * 0.90));
       const scale = Math.min(2, 1600 / Math.max(bmp.width, cropH));
       const c = document.createElement("canvas");
       c.width = Math.round(bmp.width * scale);
@@ -900,6 +909,18 @@
       ctx.filter = "grayscale(100%) contrast(155%)";
       ctx.drawImage(bmp, 0, cropY, bmp.width, cropH, 0, 0, c.width, c.height);
       return await new Promise(res => c.toBlob(res, "image/png"));
+    }
+
+    async function runOcrWithFallback(file) {
+      const cleanBlob = await preprocessImageForOcr(file, false);
+      const res = await Tesseract.recognize(cleanBlob, "ind+eng");
+      let txt = (res.data.text || "").trim();
+      if (txt.length < 30) {
+        const fullBlob = await preprocessImageForOcr(file, true);
+        const resFull = await Tesseract.recognize(fullBlob, "ind+eng");
+        txt = (resFull.data.text || "").trim();
+      }
+      return txt;
     }
 
     $("uploadTrigger").addEventListener("click", () => $("fileInput").click());
@@ -914,9 +935,7 @@
       $("photoStrip").style.display = "block";
       $("btLabel").textContent = "OCR sedang membaca gambar...";
       try {
-        const cleanBlob = await preprocessImageForOcr(file);
-        const res = await Tesseract.recognize(cleanBlob, "ind+eng");
-        const txt = (res.data.text || "").trim();
+        const txt = await runOcrWithFallback(file);
         $("eOcrRaw").value = txt;
         await autoAnalyzeWithAi(txt, file);
       } catch (err) {
@@ -940,11 +959,11 @@
     async function consumeSharedTargetIfAny() {
       if (!("caches" in window)) return;
       try {
-        const cache = await caches.open("nitoprint-v4");
-        const resp = await cache.match("/__shared_payload__");
+        const cache = await caches.open(CACHE_NAME);
+        const resp = await cache.match(SHARED_PAYLOAD_PATH);
         if (!resp) return;
         const payload = await resp.json();
-        await cache.delete("/__shared_payload__");
+        await cache.delete(SHARED_PAYLOAD_PATH);
 
         resetTransactionFields();
         const combined = [payload.title, payload.text, payload.url].filter(Boolean).join("\n");
@@ -954,8 +973,7 @@
           const blob = await (await fetch(payload.imageDataUrl)).blob();
           const file = new File([blob], "shared-receipt.png", { type: blob.type || "image/png" });
           lastUploadedFile = file;
-          const res = await Tesseract.recognize(await preprocessImageForOcr(file), "ind+eng");
-          const ocrTxt = (res.data.text || "").trim();
+          const ocrTxt = await runOcrWithFallback(file);
           $("eOcrRaw").value = [combined, ocrTxt].filter(Boolean).join("\n");
           await autoAnalyzeWithAi($("eOcrRaw").value, file);
         } else if (combined) {
@@ -1079,6 +1097,7 @@
     });
 
     $("btnOpenGate").addEventListener("click", () => $("gateModal").style.display = "flex");
+    $("btnCloseGate").addEventListener("click", () => $("gateModal").style.display = "none");
     $("btnLogout").addEventListener("click", async () => {
       localStorage.removeItem(SESSION_KEY);
       session = { role: "trial", code: "TRIAL" };
@@ -1106,7 +1125,7 @@
       const total = d.nominal + d.admin;
       const lines = [
         d.toko.toUpperCase(),
-        `STRUK ${d.kategori}`,
+        d.kategori === "PPOB / TAGIHAN" ? "STRUK PPOB / TAGIHAN" : `BUKTI ${d.kategori}`,
         "--------------------------------",
         `WAKTU    : ${d.waktu}`,
         `TID      : ${d.tid}`,
@@ -1277,7 +1296,7 @@
     (async function boot() {
       resetTransactionFields();
       syncEditFieldsByCategory();
-      renderReceipt();
+      applyStyleTabUi(currentStyle);
 
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) {}
