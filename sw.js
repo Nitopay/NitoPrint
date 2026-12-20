@@ -1,9 +1,22 @@
-const CACHE_NAME = "nitoprint-v3";
-const ASSETS = ["./index.html", "./manifest.json", "./logo.png"];
+const CACHE_NAME = "nitoprint-v4";
+const SHARED_PAYLOAD_PATH = "/__shared_payload__";
+
+const CORE_ASSETS = [
+  "./",
+  "./index.html",
+  "./manifest.json",
+  "./logo.png"
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(ASSETS))
+    caches.open(CACHE_NAME).then(async (cache) => {
+      for (const asset of CORE_ASSETS) {
+        try {
+          await cache.add(asset);
+        } catch (_) {}
+      }
+    })
   );
   self.skipWaiting();
 });
@@ -11,52 +24,83 @@ self.addEventListener("install", (event) => {
 self.addEventListener("activate", (event) => {
   event.waitUntil(
     caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+      Promise.all(
+        keys
+          .filter((key) => key !== CACHE_NAME)
+          .map((key) => caches.delete(key))
+      )
     )
   );
   self.clients.claim();
 });
 
-self.addEventListener("fetch", (event) => {
-  const url = new URL(event.request.url);
-  if (event.request.method === "POST" && url.pathname.endsWith("/index.html")) {
-    event.respondWith(handleSharePost(event.request));
-    return;
+async function blobToDataUrl(blob) {
+  const buf = await blob.arrayBuffer();
+  const bytes = new Uint8Array(buf);
+  let binary = "";
+  const chunk = 0x8000;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    binary += String.fromCharCode.apply(null, bytes.subarray(i, i + chunk));
   }
-  event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
-  );
-});
-
-async function handleSharePost(request) {
-  try {
-    const formData = await request.formData();
-    const title = formData.get("title") || "";
-    const text = formData.get("text") || "";
-    const sharedUrl = formData.get("url") || "";
-    const file = formData.get("shared_image");
-
-    let imageDataUrl = "";
-    let fileName = "";
-    if (file && typeof file.arrayBuffer === "function" && file.size > 0) {
-      const buf = await file.arrayBuffer();
-      const bytes = new Uint8Array(buf);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      imageDataUrl = `data:${file.type || "image/png"};base64,${btoa(binary)}`;
-      fileName = file.name || "shared-bukti.png";
-    }
-
-    const payload = { title, text, url: sharedUrl, imageDataUrl, fileName, ts: Date.now() };
-    const cache = await caches.open(CACHE_NAME);
-    await cache.put("/__shared_payload__", new Response(JSON.stringify(payload), {
-      headers: { "Content-Type": "application/json" }
-    }));
-
-    return Response.redirect("./index.html?shared=1", 303);
-  } catch (err) {
-    return Response.redirect("./index.html?share_error=1", 303);
-  }
+  return `data:${blob.type || "image/png"};base64,${btoa(binary)}`;
 }
+
+async function handleShareTarget(request) {
+  const formData = await request.formData();
+  const title = String(formData.get("title") || "");
+  const text = String(formData.get("text") || "");
+  const url = String(formData.get("url") || "");
+
+  let file = formData.get("image");
+  if (!file || typeof file === "string") {
+    for (const [, val] of formData.entries()) {
+      if (val && typeof val === "object" && "arrayBuffer" in val) {
+        file = val;
+        break;
+      }
+    }
+  }
+
+  let imageDataUrl = "";
+  if (file && typeof file === "object" && file.size > 0) {
+    imageDataUrl = await blobToDataUrl(file);
+  }
+
+  const cache = await caches.open(CACHE_NAME);
+  const payload = JSON.stringify({ title, text, url, imageDataUrl, ts: Date.now() });
+  await cache.put(
+    SHARED_PAYLOAD_PATH,
+    new Response(payload, { headers: { "Content-Type": "application/json" } })
+  );
+
+  return Response.redirect("./", 303);
+}
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+
+  if (req.method === "POST" && url.origin === self.location.origin) {
+    const scopePath = new URL("./", self.registration.scope).pathname;
+    if (url.pathname === scopePath || url.pathname === `${scopePath}index.html`) {
+      event.respondWith(handleShareTarget(req));
+      return;
+    }
+  }
+
+  if (req.method !== "GET") return;
+
+  if (url.origin === self.location.origin) {
+    event.respondWith(
+      fetch(req)
+        .then((res) => {
+          if (res && res.ok && !url.pathname.endsWith(SHARED_PAYLOAD_PATH)) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return res;
+        })
+        .catch(() => caches.match(req).then((cached) => cached || caches.match("./index.html")))
+    );
+  }
+});
