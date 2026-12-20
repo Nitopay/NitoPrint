@@ -268,6 +268,7 @@
     <div class="sub-actions">
       <span id="btLabel">Printer BT: Klik tombol kanan untuk pilih &amp; cetak</span>
       <div style="display:flex;gap:6px;">
+        <button type="button" class="btn btn-outline btn-sm" id="btnSyncRegex">Sync Regex</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnToggleBold">Bold: ON</button>
         <button type="button" class="btn btn-outline btn-sm" id="btnPrintLast" disabled>Cetak Ulang</button>
       </div>
@@ -384,6 +385,9 @@
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
+    const GITHUB_REGEX_URL = "./regex-rules.json";
+    const REGEX_CACHE_KEY = "nitoprint_gh_regex_v1";
+    const REGEX_TTL_MS = 12 * 60 * 60 * 1000;
     const CACHE_NAME = "nitoprint-v4";
     const SHARED_PAYLOAD_PATH = "/__shared_payload__";
     const TRIAL_MAX = 1;
@@ -441,6 +445,87 @@
     const REGEX_SEABANK_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4})\s*,?\s*([01]?\d|2[0-3])[:.]([0-5]\d)/i;
     const REGEX_TIME_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i;
     const REGEX_TIME_CLOCK = /\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::([0-5]\d))?(?:\s*(?:WIB|WITA|WIT))?\b/i;
+    const REGEX_ADMIN_FREE = /(?:biaya\s*(?:transfer|admin)|admin)[\s\S]{0,40}\bgratis\b/i;
+
+    let runtimeRegexRules = [];
+
+    function safeRegex(pattern, flags = "i") {
+      if (!pattern) return null;
+      try { return new RegExp(pattern, flags); } catch (_) { return null; }
+    }
+
+    async function syncRegexFromGithub(force = false) {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(REGEX_CACHE_KEY) || "null"); } catch (_) {}
+
+      if (!force && cached && Array.isArray(cached.rules) && (Date.now() - (cached.fetchedAt || 0) < REGEX_TTL_MS)) {
+        runtimeRegexRules = cached.rules;
+        return cached.rules;
+      }
+
+      try {
+        const sep = GITHUB_REGEX_URL.includes("?") ? "&" : "?";
+        const url = force ? `${GITHUB_REGEX_URL}${sep}t=${Date.now()}` : GITHUB_REGEX_URL;
+        const res = await fetch(url, { cache: "no-store" });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+        const data = await res.json();
+        if (data && Array.isArray(data.rules) && data.rules.length) {
+          const sorted = data.rules
+            .filter((r) => r && r.enabled !== false)
+            .sort((a, b) => (Number(a.priority) || 100) - (Number(b.priority) || 100));
+          runtimeRegexRules = sorted;
+          try {
+            localStorage.setItem(REGEX_CACHE_KEY, JSON.stringify({
+              version: data.version || "",
+              fetchedAt: Date.now(),
+              rules: sorted
+            }));
+          } catch (_) {}
+          return sorted;
+        }
+      } catch (_) {}
+
+      runtimeRegexRules = Array.isArray(cached?.rules) ? cached.rules : [];
+      return runtimeRegexRules;
+    }
+
+    function matchRuleFromGithub(lines, joined) {
+      for (const r of runtimeRegexRules) {
+        const det = safeRegex(r.detect, "i");
+        if (!det || !det.test(joined)) continue;
+
+        const accRx = safeRegex(r.account, "i");
+        const refRx = safeRegex(r.ref, "i");
+        const amtRx = safeRegex(r.amount, "i");
+        const admFreeRx = safeRegex(r.adminFree, "i");
+        const tokRx = safeRegex(r.token, "i");
+        const ancRx = safeRegex(r.recipientAnchor, "i");
+
+        const idx = ancRx ? lines.findIndex((l) => ancRx.test(l)) : -1;
+        const scopeLines = idx >= 0 ? lines.slice(idx + 1, idx + 5) : lines;
+        const scopeText = scopeLines.join(" ");
+
+        const norek = (scopeText.match(accRx || /$^/) || joined.match(accRx || /$^/) || [])[1] || (scopeText.match(accRx || /$^/) || [])[0] || "";
+        const ref = (joined.match(refRx || /$^/) || [])[1] || "";
+        const amtStr = (joined.match(amtRx || /$^/) || [])[1] || "";
+        const nominal = amtStr ? Number(amtStr.replace(/\./g, "")) : 0;
+        const admin = admFreeRx && admFreeRx.test(joined) ? 0 : null;
+        const tokenRaw = tokRx ? (joined.match(tokRx) || [])[0] || "" : "";
+
+        return {
+          ruleId: r.id,
+          kategori: r.category || "TRANSFER BANK",
+          bank: r.bank || "BANK",
+          norek,
+          ref,
+          nominal,
+          admin,
+          token: tokenRaw.replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim(),
+          scopeLines
+        };
+      }
+      return null;
+    }
 
     const $ = (id) => document.getElementById(id);
 
@@ -766,6 +851,12 @@
       renderReceipt();
     });
 
+    $("btnSyncRegex").addEventListener("click", async () => {
+      $("btLabel").textContent = "Sync regex GitHub...";
+      const rules = await syncRegexFromGithub(true);
+      $("btLabel").textContent = `Regex aktif: ${rules.length} aturan`;
+    });
+
     $("btnOpenEdit").addEventListener("click", () => {
       applyShopLock();
       syncEditFieldsByCategory();
@@ -813,7 +904,8 @@
       for (let i = 0; i < lines.length; i++) {
         if (/(?:jumlah\s*total|total\s*transaksi|total\s*bayar|nominal|jumlah\s*transfer|tagihan|rp\s*stroom)/i.test(lines[i])) {
           const pair = [lines[i], lines[i + 1] || ""].join(" ");
-          const m = [...pair.matchAll(REGEX_RUPIAH_DOT)];
+          const cleanPair = pair.replace(/\brp\s*\d[\d.]*\s*gratis\b/gi, "");
+          const m = [...cleanPair.matchAll(REGEX_RUPIAH_DOT)];
           if (m.length) {
             const n = Number(m[0][1].replace(/\./g, ""));
             if (n >= 1000 && n <= 999999999) return n;
@@ -829,7 +921,9 @@
     function parseReceiptByRegexSuite(rawText) {
       const lines = normalizeOcrLines(rawText);
       const joined = lines.join("\n");
-      const kategori = detectCategoryByRegex(joined);
+      const gh = matchRuleFromGithub(lines, joined);
+
+      const kategori = gh?.kategori || detectCategoryByRegex(joined);
 
       const dtMatch = joined.match(REGEX_SEABANK_DATE);
       const tgl = dtMatch ? dtMatch[1] : ((joined.match(REGEX_TIME_DATE) || [])[1] || "");
@@ -839,27 +933,30 @@
 
       const refAnchor = (joined.match(REGEX_TX_NO_ANCHOR) || [])[1] || "";
       const refFallback = (joined.match(/\b(\d{11,22})\b/) || [])[1] || "";
-      const ref = refAnchor || refFallback;
+      const ref = gh?.ref || refAnchor || refFallback;
 
       const idxTujuan = lines.findIndex((l) => /^(?:ke|tujuan|penerima|kepada|data\s*penerima)\b/i.test(l));
-      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 5) : lines;
+      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 5) : (gh?.scopeLines || lines);
       const tujuanJoined = tujuanLines.join(" ");
 
       const bank =
+        gh?.bank ||
         (kategori === "E-WALLET" && matchMapKey(tujuanJoined + " " + joined, REGEX_EWALLET_MAP)) ||
         matchMapKey(tujuanJoined, REGEX_BANK_MAP) ||
         matchMapKey(joined, REGEX_BANK_MAP) ||
         (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : "BANK");
 
-      let norek = "";
-      for (const l of tujuanLines) {
-        const m = l.match(/(\*+\d{3,6}|\b\d{4,16}\b)/);
-        if (m && m[1] !== ref) { norek = m[1]; break; }
+      let norek = gh?.norek || "";
+      if (!norek) {
+        for (const l of tujuanLines) {
+          const m = l.match(/(\*+\d{3,6}|\b\d{4,16}\b)/);
+          if (m && m[1] !== ref) { norek = m[1]; break; }
+        }
       }
 
       let penerima = "";
       for (const l of tujuanLines) {
-        if (/^(?:bca|bri|bni|mandiri|seabank|bi-?fast|realtime|rp\b|\*+|jumlah|transfer|biaya|total|no\.?\s*transaksi|metode|waktu)/i.test(l)) continue;
+        if (/^(?:bca|bri|bni|mandiri|seabank|bi-?fast|realtime|rp\b|\*+|jumlah|transfer|biaya|total|no\.?\s*transaksi|metode|waktu|dari)\b/i.test(l)) continue;
         if (isNonRecipientLabel(l)) continue;
         const c = compactRecipient(l);
         if (c && !/^(?:RP|IDR|WIB|SUKSES|GRATIS|BANK|JUMLAH|TRANSFER|BIAYA|TOTAL)$/i.test(c)) {
@@ -872,17 +969,17 @@
       const periode = (joined.match(/(?:bl\s*\/\s*th|periode)\s*[:=\-]?\s*([0-9]{4,6}|[A-Za-z]{3,9}\s*\d{4})/i) || [])[1] || "";
       const daya = (joined.match(/(?:trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\s*[:=\-]?\s*([A-Z0-9\/\-]{3,15})/i) || [])[1] || "";
 
-      let token = "";
-      if (kategori === "TOKEN PLN") {
+      let token = gh?.token || "";
+      if (!token && kategori === "TOKEN PLN") {
         const tMatch = joined.match(REGEX_TOKEN_20);
         if (tMatch && tMatch[0].replace(/\D+/g, "") !== ref) {
           token = tMatch[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim();
         }
       }
 
-      const nominal = extractNominalByRegex(lines, joined);
+      const nominal = gh?.nominal || extractNominalByRegex(lines, joined);
       const adminMatch = joined.match(/(?:biaya\s*(?:transfer|admin)|admin|adm\s*bank)\s*[:=\-]?\s*(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})*|\d{3,6})/i);
-      const admin = /biaya\s*transfer[^\n]*gratis/i.test(joined)
+      const admin = (gh?.admin === 0 || REGEX_ADMIN_FREE.test(joined))
         ? 0
         : (adminMatch ? Number(adminMatch[1].replace(/\./g, "")) : 0);
 
@@ -974,6 +1071,7 @@
       $("photoStrip").style.display = "block";
       $("btLabel").textContent = "OCR sedang membaca gambar...";
       try {
+        if (!runtimeRegexRules.length) await syncRegexFromGithub(false);
         const txt = await runOcrWithFallback(file);
         $("eOcrRaw").value = txt;
         applyParsedData(parseReceiptByRegexSuite(txt));
@@ -1000,6 +1098,7 @@
         const payload = await resp.json();
         await cache.delete(SHARED_PAYLOAD_PATH);
 
+        if (!runtimeRegexRules.length) await syncRegexFromGithub(false);
         resetTransactionFields();
         const combined = [payload.title, payload.text, payload.url].filter(Boolean).join("\n");
         if (payload.imageDataUrl) {
@@ -1331,6 +1430,7 @@
       resetTransactionFields();
       syncEditFieldsByCategory();
       applyStyleTabUi(currentStyle);
+      syncRegexFromGithub(false).catch(() => {});
 
       let saved = null;
       try { saved = JSON.parse(localStorage.getItem(SESSION_KEY) || "null"); } catch (_) {}
