@@ -93,13 +93,13 @@
     }
 
     .style-tabs {
-      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
+      display: flex; gap: 7px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 10px;
       scrollbar-width: none;
     }
     .style-tabs::-webkit-scrollbar { display: none; }
     .style-tab {
       background: #fff; color: #334155; border: 1px solid #cbd5e1;
-      border-radius: 999px; padding: 7px 14px; font-size: 0.78rem; font-weight: 800;
+      border-radius: 999px; padding: 6px 11px; font-size: 0.74rem; font-weight: 800;
       white-space: nowrap; cursor: pointer; flex-shrink: 0;
     }
     .style-tab.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -285,10 +285,7 @@
     <div class="sheet-panel">
       <div class="sheet-head">
         <div style="font-weight:900;font-size:1rem;">Edit Data Lengkap</div>
-        <div style="display:flex;gap:6px;">
-          <button type="button" class="btn btn-primary btn-sm" id="btnAiAdjust">Sesuaikan Otomatis (AI)</button>
-          <button type="button" class="btn btn-outline btn-sm" id="btnCancelEdit">Batal</button>
-        </div>
+        <button type="button" class="btn btn-outline btn-sm" id="btnCancelEdit">Batal</button>
       </div>
 
       <div class="sec-lbl">Info Toko &amp; Waktu</div>
@@ -379,7 +376,7 @@
       <input type="text" id="eCatatan" value="TERIMA KASIH" />
 
       <label for="eOcrRaw">Teks OCR / Bagikan</label>
-      <textarea id="eOcrRaw" placeholder="Tempel atau lihat hasil baca struk..."></textarea>
+      <textarea id="eOcrRaw" placeholder="Hasil baca otomatis struk..."></textarea>
 
       <button type="button" class="btn btn-primary" id="btnSaveEdit" style="width:100%;">Simpan Perubahan</button>
     </div>
@@ -715,29 +712,16 @@
       return String(rawText || "")
         .replace(/\r/g, "")
         .split("\n")
-        .map((l) => l.replace(/[|]/g, "I").replace(/\s+/g, " ").trim())
+        .map((l) => l.replace(/[|]/g, " ").replace(/\s+/g, " ").trim())
         .filter((l) => l.length >= 2)
-        .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk)$/i.test(l));
-    }
-
-    function parseRupiahStrict(str) {
-      const matches = [...String(str || "").matchAll(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{5,9})(?:[.,]00)?/gi)];
-      let best = 0;
-      for (const m of matches) {
-        const rawNum = m[1].replace(/,00$/, "").replace(/[.,]/g, "");
-        const val = Number(rawNum);
-        const hasRp = /rp/i.test(m[0]);
-        if (!hasRp && rawNum.length >= 10) continue;
-        if (val >= 1000 && val <= 999999999 && val > best) best = val;
-      }
-      return best;
+        .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk|ss)$/i.test(l));
     }
 
     function detectTrfbtCategory(rawText) {
       const t = String(rawText || "").toLowerCase();
       if (/(token|stroom|kwh|prabayar|listrik\s*prabayar)/.test(t)) return "TOKEN PLN";
       if (/(idpel|tagihan\s*listrik|bl\/th|std\s*mtr|pdam|bpjs|pascabayar|adm\s*bank)/.test(t)) return "PPOB / TAGIHAN";
-      if (/(dana|ovo|gopay|shopeepay|linkaja|e-?wallet|saldo)/.test(t) && !/bank\s*bri|bca|bni|mandiri/.test(t)) return "E-WALLET";
+      if (/(dana|ovo|gopay|shopeepay|linkaja|e-?wallet|saldo)/.test(t) && !/bank\s*bri|bca|bni|mandiri|doku|briva/.test(t)) return "E-WALLET";
       return "TRANSFER BANK";
     }
 
@@ -759,78 +743,101 @@
       return "";
     }
 
+    function parseRupiahBrImoStrict(lines, joined) {
+      for (let i = 0; i < lines.length; i++) {
+        if (/total\s*transaksi|nominal|jumlah|tagihan/i.test(lines[i])) {
+          const same = lines[i].match(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/i);
+          if (same) return Number(same[1].replace(/\./g, ""));
+          const next = (lines[i + 1] || "").match(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/i);
+          if (next) return Number(next[1].replace(/\./g, ""));
+        }
+      }
+      const rpAll = [...joined.matchAll(/rp\.?\s*(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/gi)];
+      if (rpAll.length) {
+        const vals = rpAll.map((m) => Number(m[1].replace(/\./g, ""))).filter((n) => n >= 1000 && n <= 500000000);
+        if (vals.length) return Math.max(...vals);
+      }
+      return 0;
+    }
+
     function parseReceiptTrfbtStyle(rawText) {
       const lines = normalizeOcrLines(rawText);
       const joined = lines.join("\n");
       const kategori = detectTrfbtCategory(joined);
 
       const tglMatch = joined.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})/i);
-      const jamMatch = joined.match(/(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)/);
-      const waktu = [tglMatch ? tglMatch[1] : "", jamMatch ? jamMatch[1].replace(/\./g, ":") : ""]
+      const jamMatch = joined.match(/(\d{1,2}[:.]\d{2}(?:\s*WIB)?)/i);
+      const waktu = [tglMatch ? tglMatch[1] : "", jamMatch ? jamMatch[1].replace(/\./g, ":").replace(/\s*WIB/i, "") : ""]
         .filter(Boolean).join(" ");
 
-      let ref = extractAfterAnchor(lines, /^(no\.?\s*ref(?:erensi)?|ref|kode\s*referensi|pln\s*reff)\b/i);
-      const refDigits = (ref.match(/[A-Za-z0-9]{8,26}/) || [])[0] || "";
-      if (!refDigits) {
-        const fallbackRef = joined.match(/\b(\d{11,16})\b/);
-        ref = fallbackRef ? fallbackRef[1] : "";
-      } else {
-        ref = refDigits;
-      }
+      let ref = "";
+      const refAnchor = extractAfterAnchor(lines, /^(no\.?\s*ref(?:erensi)?|ref|kode\s*referensi)\b/i);
+      const refM = (refAnchor || joined).match(/\b(\d{10,20})\b/);
+      if (refM) ref = refM[1];
 
-      const tujuanBlock = extractAfterAnchor(lines, /^(tujuan|penerima|kepada|data\s*penerima)\b/i, /^(ss|bank\s*bri|sumber\s*dana)$/i);
+      const idxTujuan = lines.findIndex((l) => /^tujuan$/i.test(l));
+      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 6) : [];
+      const tujuanJoined = tujuanLines.join(" ");
+
       let bank = "";
+      const vaCodeMatch = (tujuanJoined + " " + joined).match(/\(([A-Z0-9]{3,10})\)/);
+      if (vaCodeMatch) {
+        bank = vaCodeMatch[1].toUpperCase();
+      } else {
+        const bMatch = (tujuanJoined + " " + joined).match(/\b(BRI|BCA|BNI|MANDIRI|BSI|CIMB|PERMATA|DANA|OVO|GOPAY|SHOPEEPAY|PLN)\b/i);
+        if (bMatch) bank = bMatch[1].toUpperCase();
+      }
+
       let norek = "";
-      let penerima = "";
-
-      const vaMatch = joined.match(/\(([A-Z0-9]{3,10})\)\s*(\d{8,22})/);
-      if (vaMatch) {
-        bank = vaMatch[1];
-        norek = vaMatch[2];
+      for (const l of tujuanLines) {
+        if (/\*+/.test(l)) continue;
+        const m = l.match(/\b(\d{9,20})\b/);
+        if (m && m[1] !== ref) {
+          norek = m[1];
+          break;
+        }
+      }
+      if (!norek) {
+        const allNums = [...joined.matchAll(/\b(\d{10,20})\b/g)].map((m) => m[1]);
+        norek = allNums.find((n) => n !== ref && !/^5546/.test(n)) || "";
       }
 
-      const rekMatch = (tujuanBlock || joined).match(/\b(\d{9,20})\b/);
-      if (!norek && rekMatch && rekMatch[1] !== ref) norek = rekMatch[1];
+      let penerima = tujuanLines
+        .filter((l) => !/\*+/.test(l))
+        .filter((l) => !/^\d{9,20}$/.test(l))
+        .filter((l) => !/^pt\.?\s*nusa\s*satu\s*inti\s*artha/i.test(l))
+        .join(" ")
+        .replace(/\(.*?\)/g, "")
+        .replace(/\b\d{9,20}\b/g, "")
+        .replace(/\s+/g, " ")
+        .trim();
 
-      const bankMatch = (tujuanBlock + " " + joined).match(/\b(DOKU|BRIVA|BCA|BRI|BNI|MANDIRI|BSI|CIMB|PERMATA|DANA|OVO|GOPAY|SHOPEEPAY|PLN)\b/i);
-      if (!bank && bankMatch) bank = bankMatch[1].toUpperCase();
-
-      if (tujuanBlock) {
-        penerima = tujuanBlock
-          .replace(/\(.*?\)/g, "")
-          .replace(/\b\d{8,22}\b/g, "")
-          .replace(/^ptbukuus\s+/i, "")
-          .replace(/\b(pt\.?\s*nusa\s*satu\s*inti\s*artha|doku)\b/gi, "")
-          .replace(/\s+/g, " ")
-          .trim();
+      if (!penerima || penerima.length < 2) {
+        penerima = extractAfterAnchor(lines, /^(penerima|nama\s*penerima|nama\s*pelanggan|tujuan)\b/i);
       }
 
-      const idpel = extractAfterAnchor(lines, /^(idpel|id\s*pelanggan)\b/i).replace(/\D+/g, "").slice(0, 15);
-      const noMeter = extractAfterAnchor(lines, /^(no\.?\s*meter|meter)\b/i).replace(/\D+/g, "").slice(0, 15);
+      const idpel = extractAfterAnchor(lines, /^(idpel|id\s*pelanggan|no\.?\s*meter)\b/i).replace(/\D+/g, "").slice(0, 15);
       const periode = extractAfterAnchor(lines, /^(bl\s*\/\s*th|periode)\b/i);
       const daya = extractAfterAnchor(lines, /^(trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\b/i);
 
       let token = "";
       if (kategori === "TOKEN PLN") {
-        const tokenZone = extractAfterAnchor(lines, /^(stroom\s*\/?\s*token|token\s*pln|token)\b/i);
-        const tMatches = (tokenZone || joined).match(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/);
-        if (tMatches) token = tMatches[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
+        const tMatch = joined.match(/\b(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})\b/);
+        if (tMatch) token = tMatch[1].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
       }
 
-      const nominalLine = extractAfterAnchor(lines, /^(total\s*transaksi|nominal|tagihan|jumlah|rp\s*stroom\/token)\b/i);
-      const nominal = parseRupiahStrict(nominalLine) || parseRupiahStrict(joined);
-
+      const nominal = parseRupiahBrImoStrict(lines, joined);
       const adminLine = extractAfterAnchor(lines, /^(biaya\s*admin|admin|adm\s*bank)\b/i);
-      const admin = adminLine ? parseRupiahStrict(adminLine) : 0;
+      const admin = adminLine ? parseRupiahBrImoStrict([adminLine], adminLine) : 0;
 
       return {
         kategori,
         waktu,
         tid: DEVICE_ID,
         ref,
-        bank: bank || (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : ""),
-        norek: idpel || noMeter || norek,
-        penerima: (penerima || extractAfterAnchor(lines, /^nama\b/i)).toUpperCase(),
+        bank: bank || (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : "BANK"),
+        norek: idpel || norek,
+        penerima: String(penerima || "").toUpperCase(),
         periode,
         daya,
         token,
@@ -869,8 +876,8 @@
       });
     }
 
-    async function autoAnalyzeWithAi(text, file) {
-      $("btLabel").textContent = "AI sedang menyesuaikan posisi data struk...";
+    async function autoAnalyzeAndRender(text, file) {
+      $("btLabel").textContent = "Membaca otomatis & menyesuaikan style...";
       if (AI_PROXY_URL) {
         try {
           const body = { action: "parse_receipt", text: text || "" };
@@ -887,28 +894,28 @@
             const j = await res.json();
             if (j && j.ok && j.data) {
               applyParsedData(j.data);
-              $("btLabel").textContent = "AI selesai membaca & menyesuaikan style";
+              $("btLabel").textContent = "Baca otomatis selesai";
               return;
             }
           }
         } catch (_) {}
       }
       applyParsedData(parseReceiptTrfbtStyle(text));
-      $("btLabel").textContent = "Baca otomatis selesai & style disesuaikan";
+      $("btLabel").textContent = "Baca otomatis selesai";
     }
 
     async function preprocessImageForOcr(file, fullFrame = false) {
       const bmp = await createImageBitmap(file);
-      const cropY = fullFrame ? 0 : Math.round(bmp.height * 0.05);
-      const cropH = fullFrame ? bmp.height : Math.max(100, Math.round(bmp.height * 0.90));
-      const scale = Math.min(2, 1600 / Math.max(bmp.width, cropH));
+      const cropY = fullFrame ? 0 : Math.round(bmp.height * 0.16);
+      const cropH = fullFrame ? bmp.height : Math.max(100, Math.round(bmp.height * 0.68));
+      const scale = Math.min(2, 1800 / Math.max(bmp.width, cropH));
       const c = document.createElement("canvas");
       c.width = Math.round(bmp.width * scale);
       c.height = Math.round(cropH * scale);
       const ctx = c.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(155%)";
+      ctx.filter = "grayscale(100%) contrast(180%) brightness(105%)";
       ctx.drawImage(bmp, 0, cropY, bmp.width, cropH, 0, 0, c.width, c.height);
-      return await new Promise(res => c.toBlob(res, "image/png"));
+      return await new Promise((res) => c.toBlob(res, "image/png"));
     }
 
     async function runOcrWithFallback(file) {
@@ -937,14 +944,10 @@
       try {
         const txt = await runOcrWithFallback(file);
         $("eOcrRaw").value = txt;
-        await autoAnalyzeWithAi(txt, file);
+        await autoAnalyzeAndRender(txt, file);
       } catch (err) {
         $("btLabel").textContent = "Gagal OCR: " + err.message;
       }
-    });
-
-    $("btnAiAdjust").addEventListener("click", async () => {
-      await autoAnalyzeWithAi($("eOcrRaw").value, lastUploadedFile);
     });
 
     $("btnClearPhoto").addEventListener("click", () => {
@@ -975,10 +978,10 @@
           lastUploadedFile = file;
           const ocrTxt = await runOcrWithFallback(file);
           $("eOcrRaw").value = [combined, ocrTxt].filter(Boolean).join("\n");
-          await autoAnalyzeWithAi($("eOcrRaw").value, file);
+          await autoAnalyzeAndRender($("eOcrRaw").value, file);
         } else if (combined) {
           $("eOcrRaw").value = combined;
-          await autoAnalyzeWithAi(combined, null);
+          await autoAnalyzeAndRender(combined, null);
         }
       } catch (_) {}
     }
