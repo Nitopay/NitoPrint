@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <title>NitoPrint - Struk Otomatis</title>
+  <title>NitoPrint - Cetak Struk Otomatis</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -39,19 +39,12 @@
       background: #e2e8f0; border-radius: 18px; padding: 16px 12px; display: flex; justify-content: center;
     }
     .paper {
-      width: 100%; max-width: 340px; background: #fff; color: #000; padding: 16px 14px 20px;
+      width: 100%; max-width: 340px; background: #fff; color: #000; padding: 16px 12px 20px;
       border-radius: 6px; border-bottom: 4px dashed #64748b;
-      font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.48;
-      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12); overflow-wrap: anywhere;
+      font-family: "Courier New", Courier, monospace; overflow-x: auto;
+      box-shadow: 0 10px 24px rgba(15, 23, 42, 0.12);
     }
-    .c { text-align: center; }
     .b { font-weight: 800; }
-    .hr { border-top: 1.5px dashed #000; margin: 7px 0; }
-    .dbl { border-top: 2px solid #000; border-bottom: 2px solid #000; height: 5px; margin: 7px 0; }
-    .row { display: flex; justify-content: space-between; gap: 8px; margin: 2px 0; }
-    .k { flex-shrink: 0; }
-    .v { text-align: right; }
-    .total { text-align: center; font-size: 17px; font-weight: 900; margin: 6px 0; }
     .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn {
       border: none; border-radius: 12px; padding: 11px 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer;
@@ -100,7 +93,7 @@
 
     <section class="card">
       <label for="fHeader">Judul / Toko</label>
-      <input id="fHeader" value="NitoPrint" />
+      <input id="fHeader" value="NITOPRINT" />
 
       <label for="fTotal">Total Utama (Rp)</label>
       <input type="number" id="fTotal" value="0" min="0" />
@@ -115,10 +108,33 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const RECEIPT_WIDTH = 32;
     let btChar = null;
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "Rp " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
+
+    function padRow(label, value, width = RECEIPT_WIDTH) {
+      const k = String(label || "").trim().toUpperCase();
+      const v = String(value || "").trim();
+      if (!k) return v.slice(0, width);
+      if (k.length + v.length + 1 <= width) {
+        return k + " ".repeat(width - k.length - v.length) + v;
+      }
+      return `${k}\n` + (v.length <= width ? " ".repeat(width - v.length) + v : v);
+    }
+
+    function centerLine(text, width = RECEIPT_WIDTH) {
+      const s = String(text || "").trim().slice(0, width);
+      const pad = Math.max(0, Math.floor((width - s.length) / 2));
+      return " ".repeat(pad) + s;
+    }
+
+    function wrapToken20(tokenRaw) {
+      const digits = String(tokenRaw || "").replace(/\D+/g, "");
+      if (digits.length !== 20) return String(tokenRaw || "").trim();
+      return digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+    }
 
     function moneyValue(str) {
       const s = String(str || "").trim();
@@ -150,7 +166,6 @@
         const label = kv ? kv[1].trim() : "";
         const val = kv ? kv[2].trim() : line;
 
-        // Deteksi angka uang
         const moneyMatches = [...line.matchAll(/(?:rp\.?\s*)?\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?/gi)];
         for (const m of moneyMatches) {
           const v = moneyValue(m[0]);
@@ -161,7 +176,6 @@
           }
         }
 
-        // Token 20 digit langsung ditonjolkan
         const tok = line.match(/\b(?:\d[\s-]*){20}\b/);
         if (tok) {
           const digits = tok[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim();
@@ -170,7 +184,6 @@
           continue;
         }
 
-        // Simpan pasangan label: nilai atau baris penting yang belum duplikat
         const normKey = (label ? `${label.toLowerCase()}:${val.toLowerCase()}` : val.toLowerCase());
         if (seen.has(normKey)) continue;
         seen.add(normKey);
@@ -190,34 +203,56 @@
     }
 
     function readReceipt() {
-      const header = ($("fHeader").value || "NitoPrint").trim().toUpperCase();
+      const header = ($("fHeader").value || "NITOPRINT").trim().toUpperCase();
       const total = Math.max(0, Number($("fTotal").value) || 0);
       const rows = ($("fItems").value || "").split("\n").map(s => s.trim()).filter(Boolean);
       return { header, total, rows };
     }
 
-    function render() {
+    function buildCleanReceiptLines() {
       const d = readReceipt();
-      const bodyRows = d.rows.map(r => {
-        const idx = r.indexOf(":");
-        if (idx > 0 && idx < 22) {
-          const k = r.slice(0, idx).trim();
-          const v = r.slice(idx + 1).trim();
-          return `<div class="row"><span class="k">${esc(k)}</span><span class="v">${esc(v)}</span></div>`;
-        }
-        return `<div class="c" style="margin:2px 0;">${esc(r)}</div>`;
-      }).join("");
+      const sepDash = "-".repeat(RECEIPT_WIDTH);
+      const sepEq = "=".repeat(RECEIPT_WIDTH);
+      const lines = [
+        centerLine(d.header),
+        sepEq,
+        centerLine("TOTAL BAYAR"),
+        centerLine(fmtRp(d.total)),
+        sepDash
+      ];
 
-      $("paper").innerHTML = `
-        <div class="c b" style="font-size:14px;">${esc(d.header)}</div>
-        <div class="dbl"></div>
-        <div class="c" style="font-size:10.5px;">TOTAL</div>
-        <div class="total">${fmtRp(d.total)}</div>
-        <div class="hr"></div>
-        ${bodyRows || `<div class="c">Belum ada rincian</div>`}
-        <div class="hr"></div>
-        <div class="c b">TERIMA KASIH</div>
-      `;
+      for (const raw of d.rows) {
+        const line = String(raw || "").trim();
+        if (!line) continue;
+        const idx = line.indexOf(":");
+        if (idx > 0 && idx < 22) {
+          const k = line.slice(0, idx).trim();
+          const v = line.slice(idx + 1).trim();
+          if (/^token$/i.test(k)) {
+            lines.push(sepDash);
+            lines.push(centerLine("TOKEN PLN"));
+            lines.push(centerLine(wrapToken20(v)));
+            lines.push(sepDash);
+          } else {
+            padRow(k, v).split("\n").forEach(part => lines.push(part));
+          }
+        } else {
+          lines.push(centerLine(line));
+        }
+      }
+
+      lines.push(sepEq);
+      lines.push(centerLine("TERIMA KASIH"));
+      return lines;
+    }
+
+    function render() {
+      const lines = buildCleanReceiptLines();
+      $("paper").innerHTML = lines.map(l => {
+        const safe = esc(l).replace(/ /g, "&nbsp;");
+        const isBold = l.includes("=") || l.includes("RP ") || l.includes("TOKEN") || l.includes("TERIMA KASIH");
+        return `<div class="${isBold ? "b" : ""}" style="white-space:pre;font-size:11.5px;line-height:1.45;">${safe}</div>`;
+      }).join("");
     }
 
     function applyAuto(raw) {
@@ -257,30 +292,26 @@
     });
 
     $("btnShare").addEventListener("click", async () => {
-      const d = readReceipt();
-      const lines = [d.header, "----------------", `TOTAL: ${fmtRp(d.total)}`, "----------------", ...d.rows, "TERIMA KASIH"];
+      const lines = buildCleanReceiptLines();
       const c = document.createElement("canvas");
-      c.width = 400;
-      c.height = 50 + lines.length * 26;
+      c.width = 420;
+      c.height = 50 + lines.length * 24;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = "#000"; ctx.font = 'bold 16px "Courier New", monospace';
-      lines.forEach((l, i) => {
-        ctx.textAlign = (i === 0 || i === 2 || i === lines.length - 1) ? "center" : "left";
-        ctx.fillText(l, ctx.textAlign === "center" ? c.width / 2 : 18, 34 + i * 26);
-      });
+      ctx.textAlign = "left";
+      lines.forEach((l, i) => ctx.fillText(l, 22, 34 + i * 24));
       const blob = await new Promise(r => c.toBlob(r, "image/png"));
-      const file = new File([blob], "struk.png", { type: "image/png" });
+      const file = new File([blob], "struk-nitoprint.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: d.header }); return; } catch (_) {}
+        try { await navigator.share({ files: [file], title: "Struk NitoPrint" }); return; } catch (_) {}
       }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "struk.png"; a.click();
+      const a = document.createElement("a"); a.href = url; a.download = "struk-nitoprint.png"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
 
     $("btnPrint").addEventListener("click", async () => {
-      const d = readReceipt();
       const BT_SERVICES = [
         "000018f0-0000-1000-8000-00805f9b34fb",
         "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
@@ -298,7 +329,7 @@
           }
           if (!btChar) throw new Error("Printer tidak kompatibel.");
         }
-        const text = [d.header, `TOTAL: ${fmtRp(d.total)}`, "----------------", ...d.rows, "TERIMA KASIH\n\n\n"].join("\n");
+        const text = buildCleanReceiptLines().join("\n") + "\n\n\n";
         const bytes = new Uint8Array([...new Uint8Array([0x1b, 0x40]), ...new TextEncoder().encode(text)]);
         for (let i = 0; i < bytes.length; i += 120) {
           const chunk = bytes.slice(i, i + 120);
