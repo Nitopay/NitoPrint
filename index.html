@@ -384,15 +384,14 @@
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
-    const AI_PROXY_URL = "";
     const CACHE_NAME = "nitoprint-v4";
     const SHARED_PAYLOAD_PATH = "/__shared_payload__";
     const TRIAL_MAX = 1;
     const FREE_NAME = "NitoPrint";
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
-    const SESSION_KEY = "nitoprint_session_v8";
-    const DEV_KEY = "nitoprint_dev_id_v8";
+    const SESSION_KEY = "nitoprint_session_v4";
+    const DEV_KEY = "nitoprint_dev_id_v4";
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -439,7 +438,7 @@
     const REGEX_TOKEN_20 = /\b(?:\d[\s-]*){20}\b/;
     const REGEX_TX_NO_ANCHOR = /(?:no\.?\s*transaksi|nomor\s*transaksi|no\.?\s*ref(?:erensi)?|ref(?:erence)?|stan|trace|pln\s*reff)\s*[:=\-]?\s*([A-Z0-9]{8,26})/i;
     const REGEX_RUPIAH_DOT = /(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/gi;
-    const REGEX_SEABANK_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4})\s*,?\s*(\d{1,2}[:.]\d{2})/i;
+    const REGEX_SEABANK_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4})\s*,?\s*([01]?\d|2[0-3])[:.]([0-5]\d)/i;
     const REGEX_TIME_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i;
     const REGEX_TIME_CLOCK = /\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::([0-5]\d))?(?:\s*(?:WIB|WITA|WIT))?\b/i;
 
@@ -462,9 +461,8 @@
     let btDevice = null;
     let btChar = null;
     let lastPrintPayload = null;
-    let lastUploadedFile = null;
 
-    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 500));
+    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 450));
 
     $("btnBackTop").addEventListener("click", () => {
       if ($("editSheet").classList.contains("open")) {
@@ -629,7 +627,7 @@
     function splitDateTimeSafe(waktu) {
       const s = String(waktu || "").trim();
       const dt = s.match(REGEX_SEABANK_DATE);
-      if (dt) return { tgl: dt[1], jam: dt[2].replace(/\./g, ":") };
+      if (dt) return { tgl: dt[1], jam: `${dt[2].padStart(2, "0")}:${dt[3]}` };
       const tglM = s.match(REGEX_TIME_DATE);
       const jamM = s.match(REGEX_TIME_CLOCK);
       return {
@@ -793,7 +791,7 @@
 
     function detectCategoryByRegex(rawText) {
       const t = String(rawText || "");
-      const hasTxNo = REGEX_TX_NO_ANCHOR.test(t);
+      const hasTxNo = /(?:no\.?\s*transaksi|nomor\s*transaksi|no\.?\s*ref|biaya\s*transfer|bi-?fast)/i.test(t);
       const hasToken20 = REGEX_TOKEN_20.test(t);
 
       if (REGEX_TOKEN_CONTEXT.test(t) || (hasToken20 && !hasTxNo)) return "TOKEN PLN";
@@ -829,7 +827,7 @@
       const dtMatch = joined.match(REGEX_SEABANK_DATE);
       const tgl = dtMatch ? dtMatch[1] : ((joined.match(REGEX_TIME_DATE) || [])[1] || "");
       const jamM = dtMatch ? null : joined.match(REGEX_TIME_CLOCK);
-      const jam = dtMatch ? dtMatch[2].replace(/\./g, ":") : (jamM ? `${jamM[1].padStart(2, "0")}:${jamM[2]}` : "");
+      const jam = dtMatch ? `${dtMatch[2].padStart(2, "0")}:${dtMatch[3]}` : (jamM ? `${jamM[1].padStart(2, "0")}:${jamM[2]}` : "");
       const waktu = [tgl, jam].filter(Boolean).join(" ");
 
       const refAnchor = (joined.match(REGEX_TX_NO_ANCHOR) || [])[1] || "";
@@ -848,7 +846,7 @@
 
       let norek = "";
       for (const l of tujuanLines) {
-        const m = l.match(/\b(\d{4,16})\b/);
+        const m = l.match(/(\*+\d{3,6}|\b\d{4,16}\b)/);
         if (m && m[1] !== ref) { norek = m[1]; break; }
       }
 
@@ -917,66 +915,50 @@
       applyStyleTabUi(autoStyleForCategory($("eKategori").value));
     }
 
-    async function fileToBase64(file) {
-      return await new Promise((resolve, reject) => {
-        const r = new FileReader();
-        r.onload = () => resolve(String(r.result || "").split(",")[1] || "");
-        r.onerror = reject;
-        r.readAsDataURL(file);
-      });
-    }
-
-    async function autoAnalyzeAndRender(text, file) {
-      $("btLabel").textContent = "Membaca otomatis & menyesuaikan style...";
-      applyParsedData(parseReceiptByRegexSuite(text));
-      if (AI_PROXY_URL && file) {
-        try {
-          const body = { action: "parse_receipt", text: text || "", imageBase64: await fileToBase64(file), mimeType: file.type || "image/jpeg" };
-          const res = await fetch(AI_PROXY_URL, {
-            method: "POST",
-            headers: { "Content-Type": "text/plain;charset=utf-8" },
-            body: JSON.stringify(body)
-          });
-          if (res.ok) {
-            const j = await res.json();
-            if (j && j.ok && j.data) applyParsedData(j.data);
-          }
-        } catch (_) {}
-      }
-      $("btLabel").textContent = "Baca otomatis selesai";
-    }
-
-    async function preprocessImageForOcr(file, fullFrame = false) {
+    async function preprocessImageForOcr(file, mode = "clean") {
       const bmp = await createImageBitmap(file);
-      const cropY = fullFrame ? 0 : Math.round(bmp.height * 0.16);
-      const cropH = fullFrame ? bmp.height : Math.max(100, Math.round(bmp.height * 0.68));
-      const scale = Math.min(2, 1800 / Math.max(bmp.width, cropH));
+      const cropY = mode === "full" ? 0 : Math.round(bmp.height * 0.08);
+      const cropH = mode === "full" ? bmp.height : Math.max(120, Math.round(bmp.height * 0.86));
+      const scale = Math.min(2, 1600 / Math.max(bmp.width, cropH));
       const c = document.createElement("canvas");
       c.width = Math.round(bmp.width * scale);
       c.height = Math.round(cropH * scale);
       const ctx = c.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(180%) brightness(105%)";
+      ctx.filter = mode === "soft"
+        ? "grayscale(100%) contrast(120%) brightness(108%)"
+        : "grayscale(100%) contrast(145%) brightness(104%)";
       ctx.drawImage(bmp, 0, cropY, bmp.width, cropH, 0, 0, c.width, c.height);
       return await new Promise((res) => c.toBlob(res, "image/png"));
     }
 
+    function scoreOcrText(txt) {
+      const s = String(txt || "");
+      let score = s.length;
+      if (/(?:rp\s*\d|\d{1,3}(?:\.\d{3})+)/i.test(s)) score += 120;
+      if (/(?:ke|tujuan|penerima|no\.?\s*transaksi|ref|tanggal|waktu)/i.test(s)) score += 100;
+      if (/\b(?:seabank|bri|bca|bni|mandiri|dana|ovo|gopay|shopeepay|pln)\b/i.test(s)) score += 80;
+      return score;
+    }
+
     async function runOcrWithFallback(file) {
-      const cleanBlob = await preprocessImageForOcr(file, false);
-      const res = await Tesseract.recognize(cleanBlob, "ind+eng");
-      let txt = (res.data.text || "").trim();
-      if (txt.length < 30) {
-        const fullBlob = await preprocessImageForOcr(file, true);
-        const resFull = await Tesseract.recognize(fullBlob, "ind+eng");
-        txt = (resFull.data.text || "").trim();
+      const modes = ["clean", "soft", "full"];
+      let best = "";
+      let bestScore = -1;
+      for (const mode of modes) {
+        const blob = await preprocessImageForOcr(file, mode);
+        const res = await Tesseract.recognize(blob, "ind+eng");
+        const txt = (res.data.text || "").trim();
+        const sc = scoreOcrText(txt);
+        if (sc > bestScore) { bestScore = sc; best = txt; }
+        if (mode === "clean" && sc >= 260) break;
       }
-      return txt;
+      return best;
     }
 
     $("uploadTrigger").addEventListener("click", () => $("fileInput").click());
     $("fileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      lastUploadedFile = file;
       resetTransactionFields();
       renderReceipt();
 
@@ -986,7 +968,8 @@
       try {
         const txt = await runOcrWithFallback(file);
         $("eOcrRaw").value = txt;
-        await autoAnalyzeAndRender(txt, file);
+        applyParsedData(parseReceiptByRegexSuite(txt));
+        $("btLabel").textContent = "Baca otomatis selesai";
       } catch (err) {
         $("btLabel").textContent = "Gagal OCR: " + err.message;
       }
@@ -996,7 +979,6 @@
       $("fileInput").value = "";
       $("photoImg").src = "";
       $("photoStrip").style.display = "none";
-      lastUploadedFile = null;
       resetTransactionFields();
       renderReceipt();
     });
@@ -1017,13 +999,12 @@
           $("photoStrip").style.display = "block";
           const blob = await (await fetch(payload.imageDataUrl)).blob();
           const file = new File([blob], "shared-receipt.png", { type: blob.type || "image/png" });
-          lastUploadedFile = file;
           const ocrTxt = await runOcrWithFallback(file);
           $("eOcrRaw").value = [combined, ocrTxt].filter(Boolean).join("\n");
-          await autoAnalyzeAndRender($("eOcrRaw").value, file);
+          applyParsedData(parseReceiptByRegexSuite($("eOcrRaw").value));
         } else if (combined) {
           $("eOcrRaw").value = combined;
-          await autoAnalyzeAndRender(combined, null);
+          applyParsedData(parseReceiptByRegexSuite(combined));
         }
       } catch (_) {}
     }
