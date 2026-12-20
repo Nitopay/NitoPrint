@@ -4,7 +4,8 @@ const ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./logo.png"
+  "./logo.png",
+  "./regex-rules.json"
 ];
 
 self.addEventListener("install", (event) => {
@@ -79,6 +80,21 @@ self.addEventListener("fetch", (event) => {
   }
 
   if (req.method !== "GET" || url.origin !== self.location.origin) return;
+
+  if (url.pathname.endsWith("/regex-rules.json")) {
+    event.respondWith(
+      fetch(req)
+        .then((resp) => {
+          if (resp && resp.ok) {
+            const copy = resp.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(req, copy)).catch(() => {});
+          }
+          return resp;
+        })
+        .catch(() => caches.match(req))
+    );
+    return;
+  }
 
   event.respondWith(
     caches.match(req).then((cached) => {
