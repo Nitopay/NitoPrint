@@ -590,9 +590,16 @@
       return String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     }
 
+    function isNonRecipientLabel(val) {
+      return /(?:jumlah\s*transfer|biaya\s*transfer|jumlah\s*total|metode\s*transaksi|waktu\s*pemrosesan|waktu\s*transaksi|no\.?\s*transaksi|bi-?fast|realtime|gratis|rp\s*\d)/i.test(String(val || ""));
+    }
+
     function compactRecipient(val) {
-      return String(val || "")
+      const s = String(val || "");
+      if (isNonRecipientLabel(s)) return "";
+      return s
         .replace(/\(.*?\)/g, "")
+        .replace(/\brp\.?\s*\d[\d.,]*/gi, "")
         .replace(/\b\d{4,22}\b/g, "")
         .replace(/[*]+/g, "")
         .replace(/\s+/g, " ")
@@ -852,9 +859,10 @@
 
       let penerima = "";
       for (const l of tujuanLines) {
-        if (/^(?:bca|bri|bni|mandiri|seabank|bi-?fast|realtime|rp\b|\*+)/i.test(l)) continue;
+        if (/^(?:bca|bri|bni|mandiri|seabank|bi-?fast|realtime|rp\b|\*+|jumlah|transfer|biaya|total|no\.?\s*transaksi|metode|waktu)/i.test(l)) continue;
+        if (isNonRecipientLabel(l)) continue;
         const c = compactRecipient(l);
-        if (c && !/^(?:RP|IDR|WIB|SUKSES|GRATIS|BANK)$/i.test(c)) {
+        if (c && !/^(?:RP|IDR|WIB|SUKSES|GRATIS|BANK|JUMLAH|TRANSFER|BIAYA|TOTAL)$/i.test(c)) {
           penerima = c;
           break;
         }
