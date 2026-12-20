@@ -139,7 +139,6 @@
     .r-v { text-align: right; word-break: break-word; }
     .r-big-rp { text-align: center; font-size: 18px; font-weight: 900; margin: 6px 0; }
     .r-token { border-top: 1.5px dashed #000; border-bottom: 1.5px dashed #000; padding: 8px 4px; margin: 8px 0; text-align: center; }
-    .r-badge-kind { display: inline-block; border: 1px solid #000; padding: 1px 6px; font-size: 10px; font-weight: 800; margin-bottom: 4px; }
 
     .dock-row { display: grid; grid-template-columns: 52px 1fr 1.35fr; gap: 8px; margin-top: 12px; align-items: center; }
     .dock-edit { height: 48px; border-radius: 14px; border: 1px solid #cbd5e1; background: #fff; font-size: 1.15rem; font-weight: 800; cursor: pointer; }
@@ -388,13 +387,13 @@
 
   <script>
     const ACCESS_API_URL = "https://script.google.com/macros/s/AKfycbynrF4Awkgl2iLK0g-9q0-lfXpiYzBYnNgpRDBNfty1Z_SNa3vOPhfnH2lvWBquITe3/exec";
-    const AI_PROXY_URL = ""; // Isi URL endpoint proxy AI (Gemini/Apps Script) jika ingin ekstraksi cloud
+    const AI_PROXY_URL = "";
     const TRIAL_MAX = 1;
     const FREE_NAME = "NitoPrint";
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
-    const SESSION_KEY = "nitoprint_session_v4";
-    const DEV_KEY = "nitoprint_dev_id_v4";
+    const SESSION_KEY = "nitoprint_session_v5";
+    const DEV_KEY = "nitoprint_dev_id_v5";
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -426,7 +425,7 @@
     let lastPrintPayload = null;
     let lastUploadedFile = null;
 
-    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 650));
+    window.addEventListener("load", () => setTimeout(() => $("splashScreen").classList.add("hidden"), 600));
 
     function getCookie(name) {
       const m = document.cookie.match(new RegExp("(^| )" + name + "=([^;]+)"));
@@ -566,120 +565,112 @@
       };
     }
 
-    function renderReceipt() {
-      const d = getData();
-      const total = d.nominal + d.admin;
-      const tglOnly = d.waktu.split(" ")[0] || d.waktu;
-      const jamOnly = d.waktu.split(" ")[1] || "";
-      const isPpob = d.kategori === "PPOB / TAGIHAN" || d.kategori === "TOKEN PLN";
-
-      const card = $("receiptCard");
-      card.classList.toggle("bold-mode", boldMode);
-      card.classList.toggle("theme-ppob", d.kategori === "PPOB / TAGIHAN");
-      card.classList.toggle("theme-token", d.kategori === "TOKEN PLN");
-      card.classList.toggle("theme-ewallet", d.kategori === "E-WALLET");
+    function buildTrfbtReceiptHtml(d, styleKey) {
+      const total = (Number(d.nominal) || 0) + (Number(d.admin) || 0);
+      const tglOnly = String(d.waktu || "").split(" ")[0] || "-";
+      const jamOnly = String(d.waktu || "").split(" ")[1] || "";
 
       const tokenBlock = d.token
         ? `<div class="r-token"><div class="r-bold">STROOM / TOKEN</div><div class="r-bold" style="font-size:13.5px;">${esc(d.token)}</div></div>`
         : "";
 
-      const ppobRows = isPpob
-        ? `
-          ${d.periode ? `<div class="r-row"><span class="r-k">BL/TH</span><span class="r-v">${esc(d.periode)}</span></div>` : ""}
+      if (d.kategori === "PPOB / TAGIHAN" || styleKey === "compact") {
+        return `
+          <div class="r-center r-bold">${esc(String(d.toko || FREE_NAME).toUpperCase())}</div>
+          <div class="r-dash"></div>
+          <div class="r-row"><span class="r-k">IDPEL</span><span class="r-v">${esc(d.norek)}</span></div>
+          <div class="r-row"><span class="r-k">NAMA</span><span class="r-v">${esc(d.penerima)}</span></div>
           ${d.daya ? `<div class="r-row"><span class="r-k">TRF/DAYA</span><span class="r-v">${esc(d.daya)}</span></div>` : ""}
-        `
-        : "";
+          ${d.periode ? `<div class="r-row"><span class="r-k">BL/TH</span><span class="r-v">${esc(d.periode)}</span></div>` : ""}
+          <div class="r-row"><span class="r-k">TAGIHAN</span><span class="r-v">${formatRp(d.nominal)}</span></div>
+          <div class="r-row"><span class="r-k">ADM BANK</span><span class="r-v">${formatRp(d.admin)}</span></div>
+          <div class="r-eq"></div>
+          <div class="r-row r-bold"><span class="r-k">TOTAL BAYAR</span><span class="r-v">${formatRp(total)}</span></div>
+          <div>REF: ${esc(d.ref)}</div>
+          <div class="r-center" style="margin-top:8px;">TID: ${esc(d.tid)}</div>
+        `;
+      }
 
-      let html = "";
-      if (currentStyle === "standard") {
-        html = `
-          <div class="r-center r-bold">${esc(d.toko.toUpperCase())}</div>
-          <div class="r-center"><span class="r-badge-kind">${esc(d.kategori)}</span></div>
+      if (d.kategori === "TOKEN PLN" || styleKey === "standard") {
+        return `
+          <div class="r-center r-bold">${esc(String(d.toko || FREE_NAME).toUpperCase())}</div>
           <div class="r-eq"></div>
           <div class="r-row"><span class="r-k">TANGGAL</span><span class="r-v">${esc(tglOnly)}</span></div>
           <div class="r-row"><span class="r-k">WAKTU</span><span class="r-v">${esc(jamOnly || d.waktu)}</span></div>
           <div class="r-dash"></div>
-          <div class="r-row"><span class="r-k">LAYANAN</span><span class="r-v">${esc(d.bank)}</span></div>
-          <div class="r-row"><span class="r-k">NO. REK/ID</span><span class="r-v">${esc(d.norek)}</span></div>
+          <div class="r-row"><span class="r-k">NO METER/ID</span><span class="r-v">${esc(d.norek)}</span></div>
           <div class="r-row"><span class="r-k">NAMA</span><span class="r-v">${esc(d.penerima)}</span></div>
-          ${ppobRows}
-          <div class="r-row"><span class="r-k">NO. REF</span><span class="r-v">${esc(d.ref)}</span></div>
+          ${d.daya ? `<div class="r-row"><span class="r-k">TRF/DAYA</span><span class="r-v">${esc(d.daya)}</span></div>` : ""}
           ${tokenBlock}
-          <div class="r-dash"></div>
           <div class="r-row"><span class="r-k">NOMINAL</span><span class="r-v">${formatRp(d.nominal)}</span></div>
           <div class="r-row"><span class="r-k">ADMIN</span><span class="r-v">${formatRp(d.admin)}</span></div>
           <div class="r-eq"></div>
           <div class="r-row r-bold"><span class="r-k">TOTAL</span><span class="r-v">${formatRp(total)}</span></div>
           <div class="r-center" style="margin-top:8px;">TID: ${esc(d.tid)}</div>
-          <div class="r-center">${esc(d.catatan)}</div>
         `;
-      } else if (currentStyle === "minimalis") {
-        html = `
-          <div class="r-center r-bold">${esc(d.toko.toUpperCase())}</div>
+      }
+
+      if (styleKey === "modern" || d.kategori === "E-WALLET") {
+        return `
+          <div class="r-center r-bold">${esc(String(d.toko || FREE_NAME).toUpperCase())}</div>
+          <div class="r-eq"></div>
+          <div class="r-center r-bold">BUKTI ${esc(d.kategori)}</div>
+          <div class="r-eq"></div>
+          <div class="r-row"><span class="r-k">TANGGAL</span><span class="r-v">${esc(tglOnly)}</span></div>
+          <div class="r-row"><span class="r-k">WAKTU</span><span class="r-v">${esc(jamOnly || d.waktu)}</span></div>
+          <div class="r-row"><span class="r-k">REF</span><span class="r-v">${esc(d.ref)}</span></div>
+          <div class="r-bold" style="margin-top:6px;">KEPADA:</div>
+          <div class="r-row"><span class="r-k">PENERIMA</span><span class="r-v">${esc(d.penerima)}</span></div>
+          <div class="r-row"><span class="r-k">LAYANAN</span><span class="r-v">${esc(d.bank)}</span></div>
+          <div class="r-row"><span class="r-k">NO. HP/REK</span><span class="r-v">${esc(d.norek)}</span></div>
+          <div class="r-center" style="margin-top:8px;">TOTAL BAYAR</div>
+          <div class="r-big-rp">${formatRp(total)}</div>
+          <div class="r-dash"></div>
+          <div class="r-center r-bold">** TRANSAKSI ${esc(d.status)} **</div>
+          <div class="r-center">TID: ${esc(d.tid)}</div>
+        `;
+      }
+
+      if (styleKey === "minimalis") {
+        return `
+          <div class="r-center r-bold">${esc(String(d.toko || FREE_NAME).toUpperCase())}</div>
           <div class="r-center" style="margin:4px 0;">${esc(d.waktu)}</div>
           <div class="r-dash"></div>
           <div>${esc(d.bank)} • ${esc(d.norek)}</div>
           <div class="r-bold" style="margin-bottom:4px;">${esc(d.penerima)}</div>
-          ${ppobRows}
-          ${tokenBlock}
           <div class="r-row"><span class="r-k">NOMINAL</span><span class="r-v">${formatRp(d.nominal)}</span></div>
           <div class="r-row"><span class="r-k">ADMIN</span><span class="r-v">${formatRp(d.admin)}</span></div>
           <div class="r-row r-bold"><span class="r-k">TOTAL</span><span class="r-v">${formatRp(total)}</span></div>
           <div class="r-center" style="margin-top:8px;">${esc(d.status)} • TID ${esc(d.tid)}</div>
         `;
-      } else if (currentStyle === "modern") {
-        html = `
-          <div class="r-center r-bold">${esc(d.toko.toUpperCase())}</div>
-          <div class="r-center"><span class="r-badge-kind">${esc(d.kategori)}</span></div>
-          <div class="r-eq"></div>
-          <div class="r-row"><span class="r-k">AKUN/LAYANAN</span><span class="r-v">${esc(d.bank)}</span></div>
-          <div class="r-row"><span class="r-k">NO. HP/REK</span><span class="r-v">${esc(d.norek)}</span></div>
-          <div class="r-row"><span class="r-k">PENERIMA</span><span class="r-v">${esc(d.penerima)}</span></div>
-          <div class="r-row"><span class="r-k">REF</span><span class="r-v">${esc(d.ref)}</span></div>
-          ${tokenBlock}
-          <div class="r-center" style="margin-top:8px;">TOTAL BAYAR</div>
-          <div class="r-big-rp">${formatRp(total)}</div>
-          <div class="r-dash"></div>
-          <div class="r-center">${esc(d.waktu)} • TID ${esc(d.tid)}</div>
-        `;
-      } else if (currentStyle === "compact") {
-        html = `
-          <div class="r-center r-bold">${esc(d.toko.toUpperCase())}</div>
-          <div class="r-center"><span class="r-badge-kind">STRUK ${esc(d.kategori)}</span></div>
-          <div class="r-dash"></div>
-          <div class="r-row"><span class="r-k">IDPEL/MET</span><span class="r-v">${esc(d.norek)}</span></div>
-          <div class="r-row"><span class="r-k">NAMA</span><span class="r-v">${esc(d.penerima)}</span></div>
-          <div class="r-row"><span class="r-k">LAYANAN</span><span class="r-v">${esc(d.bank)}</span></div>
-          ${ppobRows}
-          <div class="r-row"><span class="r-k">TAGIHAN</span><span class="r-v">${formatRp(d.nominal)}</span></div>
-          <div class="r-row"><span class="r-k">ADMIN</span><span class="r-v">${formatRp(d.admin)}</span></div>
-          <div class="r-eq"></div>
-          <div class="r-row r-bold"><span class="r-k">TOTAL</span><span class="r-v">${formatRp(total)}</span></div>
-          <div>REF: ${esc(d.ref)}</div>
-          ${tokenBlock}
-          <div class="r-center">TID: ${esc(d.tid)}</div>
-        `;
-      } else {
-        html = `
-          <div class="r-center r-bold">${esc(d.toko.toUpperCase())}</div>
-          <div class="r-center r-bold" style="margin-top:6px;">BUKTI ${esc(d.kategori)}</div>
-          <div class="r-center">${esc(d.waktu)}</div>
-          <div class="r-row"><span class="r-k">TID</span><span class="r-v">${esc(d.tid)}</span></div>
-          <div class="r-row"><span class="r-k">NO REF</span><span class="r-v">${esc(d.ref)}</span></div>
-          <div class="r-row" style="margin-top:6px;"><span class="r-k">BANK</span><span class="r-v">${esc(d.bank)}</span></div>
-          <div class="r-row"><span class="r-k">NO REKENING</span><span class="r-v">${esc(d.norek)}</span></div>
-          <div class="r-row"><span class="r-k">PENERIMA</span><span class="r-v">${esc(d.penerima)}</span></div>
-          ${ppobRows}
-          ${tokenBlock}
-          <div class="r-row"><span class="r-k">JUMLAH</span><span class="r-v">${formatRp(d.nominal)}</span></div>
-          <div class="r-row"><span class="r-k">ADMIN</span><span class="r-v">${formatRp(d.admin)}</span></div>
-          <div class="r-row r-bold"><span class="r-k">TOTAL</span><span class="r-v">${formatRp(total)}</span></div>
-          <div class="r-row"><span class="r-k">STATUS</span><span class="r-v">${esc(d.status)}</span></div>
-          <div class="r-center r-bold" style="margin-top:8px;">${esc(d.catatan)}</div>
-        `;
       }
 
-      card.innerHTML = html;
+      return `
+        <div class="r-center r-bold">${esc(String(d.toko || FREE_NAME).toUpperCase())}</div>
+        <div class="r-center r-bold" style="margin-top:6px;">BUKTI TRANSAKSI</div>
+        <div class="r-center">${esc(d.waktu)}</div>
+        <div class="r-row"><span class="r-k">TID TERMINAL</span><span class="r-v">${esc(d.tid)}</span></div>
+        <div class="r-row"><span class="r-k">NO REF</span><span class="r-v">${esc(d.ref)}</span></div>
+        <div class="r-row" style="margin-top:6px;"><span class="r-k">TRANSAKSI</span><span class="r-v">${esc(d.kategori)}</span></div>
+        <div class="r-row"><span class="r-k">BANK TUJUAN</span><span class="r-v">${esc(d.bank)}</span></div>
+        <div class="r-row"><span class="r-k">NO REKENING</span><span class="r-v">${esc(d.norek)}</span></div>
+        <div class="r-row"><span class="r-k">PENERIMA</span><span class="r-v">${esc(d.penerima)}</span></div>
+        <div class="r-row"><span class="r-k">JUMLAH</span><span class="r-v">${formatRp(d.nominal)}</span></div>
+        <div class="r-row"><span class="r-k">BIAYA ADMIN</span><span class="r-v">${formatRp(d.admin)}</span></div>
+        <div class="r-row r-bold"><span class="r-k">TOTAL</span><span class="r-v">${formatRp(total)}</span></div>
+        <div class="r-row"><span class="r-k">STATUS</span><span class="r-v">${esc(d.status)}</span></div>
+        <div class="r-center r-bold" style="margin-top:10px;">${esc(d.catatan || "TERIMA KASIH")}</div>
+      `;
+    }
+
+    function renderReceipt() {
+      const d = getData();
+      const card = $("receiptCard");
+      card.classList.toggle("bold-mode", boldMode);
+      card.classList.toggle("theme-ppob", d.kategori === "PPOB / TAGIHAN");
+      card.classList.toggle("theme-token", d.kategori === "TOKEN PLN");
+      card.classList.toggle("theme-ewallet", d.kategori === "E-WALLET");
+      card.innerHTML = buildTrfbtReceiptHtml(d, currentStyle);
     }
 
     $("styleTabs").querySelectorAll(".style-tab").forEach(btn => {
@@ -710,109 +701,133 @@
       $("editSheet").classList.remove("open");
     });
 
-    // Parser berbasis posisi label & baris
-    function parseRpSmart(s) {
-      const m = String(s || "").match(/rp\.?\s*(\d{1,3}(?:[.,]\d{3})+|\d{3,9})(?:[.,]\d{1,2})?/i);
-      if (!m) return 0;
-      return parseInt(m[1].replace(/,\d{1,2}$/, "").replace(/[.,]/g, ""), 10) || 0;
+    // Parser Anchor Ala TRFBT
+    function normalizeOcrLines(rawText) {
+      return String(rawText || "")
+        .replace(/\r/g, "")
+        .split("\n")
+        .map((l) => l.replace(/[|]/g, "I").replace(/\s+/g, " ").trim())
+        .filter((l) => l.length >= 2)
+        .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk)$/i.test(l));
     }
 
-    function pickValueAfterLabel(lines, regex) {
+    function parseRupiahStrict(str) {
+      const matches = [...String(str || "").matchAll(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+|\d{5,9})(?:[.,]00)?/gi)];
+      let best = 0;
+      for (const m of matches) {
+        const rawNum = m[1].replace(/,00$/, "").replace(/[.,]/g, "");
+        const val = Number(rawNum);
+        const hasRp = /rp/i.test(m[0]);
+        if (!hasRp && rawNum.length >= 10) continue;
+        if (val >= 1000 && val <= 999999999 && val > best) best = val;
+      }
+      return best;
+    }
+
+    function detectTrfbtCategory(rawText) {
+      const t = String(rawText || "").toLowerCase();
+      if (/(token|stroom|kwh|prabayar|listrik\s*prabayar)/.test(t)) return "TOKEN PLN";
+      if (/(idpel|tagihan\s*listrik|bl\/th|std\s*mtr|pdam|bpjs|pascabayar|adm\s*bank)/.test(t)) return "PPOB / TAGIHAN";
+      if (/(dana|ovo|gopay|shopeepay|linkaja|e-?wallet|saldo)/.test(t) && !/bank\s*bri|bca|bni|mandiri/.test(t)) return "E-WALLET";
+      return "TRANSFER BANK";
+    }
+
+    function extractAfterAnchor(lines, anchorRegex, skipRegex) {
       for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const m = line.match(regex);
-        if (m) {
-          const inlineVal = (m[1] || "").replace(/^[:=\-\s]+/, "").trim();
-          if (inlineVal) return inlineVal;
-          for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
-            const nxt = lines[j].replace(/^[:=\-\s]+/, "").trim();
-            if (nxt && !/^(nominal|total|admin|status|tanggal|jam|ref)/i.test(nxt)) return nxt;
-          }
+        if (!anchorRegex.test(lines[i])) continue;
+        const sameLine = lines[i].replace(anchorRegex, "").replace(/^[:=\-\s]+/, "").trim();
+        if (sameLine && (!skipRegex || !skipRegex.test(sameLine))) return sameLine;
+
+        const bucket = [];
+        for (let j = i + 1; j < Math.min(lines.length, i + 4); j++) {
+          const cand = lines[j].trim();
+          if (/^(sumber\s*dana|tujuan|no\.?\s*ref|total\s*transaksi|nominal|admin|status|rincian|stroom|token)$/i.test(cand)) break;
+          if (skipRegex && skipRegex.test(cand)) continue;
+          bucket.push(cand);
         }
+        if (bucket.length) return bucket.join(" ").trim();
       }
       return "";
     }
 
-    function parseLocalByPosition(text) {
-      const raw = String(text || "");
-      const lines = raw.split(/\r?\n/).map(x => x.replace(/\s+/g, " ").trim()).filter(Boolean);
-      const low = raw.toLowerCase();
+    function parseReceiptTrfbtStyle(rawText) {
+      const lines = normalizeOcrLines(rawText);
+      const joined = lines.join("\n");
+      const kategori = detectTrfbtCategory(joined);
 
-      let kategori = "TRANSFER BANK";
-      if (/\b(token\s*(pln|listrik)|stroom|kwh)\b/i.test(low)) kategori = "TOKEN PLN";
-      else if (/\b(tagihan|idpel|bl\/th|pdam|bpjs|ppob|pln\s*pascabayar)\b/i.test(low) && !/transfer\s*bank/i.test(low)) kategori = "PPOB / TAGIHAN";
-      else if (/\b(dana|ovo|gopay|shopeepay|linkaja|e-?wallet|top\s*up)\b/i.test(low)) kategori = "E-WALLET";
+      const tglMatch = joined.match(/(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}\/\d{2}\/\d{4})/i);
+      const jamMatch = joined.match(/(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)/);
+      const waktu = [tglMatch ? tglMatch[1] : "", jamMatch ? jamMatch[1].replace(/\./g, ":") : ""]
+        .filter(Boolean).join(" ");
 
-      const dateM = raw.match(/\b(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)\w*\s+\d{4}|\d{1,2}[\/\-]\d{1,2}[\/\-]\d{2,4})\b/i);
-      const timeM = raw.match(/\b(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)\b/);
-      const waktu = `${dateM ? dateM[1] : ""} ${timeM ? timeM[1].replace(/\./g, ":") : ""}`.trim();
-
-      const ref = pickValueAfterLabel(lines, /^(?:no\.?\s*ref(?:erensi)?|reff?|id\s*transaksi|stan)\b(.*)$/i)
-        || (raw.match(/\b[A-Z0-9]{10,24}\b/)?.[0] || "");
-
-      let bank = pickValueAfterLabel(lines, /^(?:bank\s*tujuan|bank|layanan|e-?wallet|produk|operator)\b(.*)$/i);
-      if (!bank) {
-        const bMatch = raw.match(/\b(BCA|BRI|BNI|MANDIRI|BSI|NAGARI|PERMATA|CIMB|DANA|OVO|GOPAY|SHOPEEPAY|DOKU|PLN)\b/i);
-        bank = bMatch ? bMatch[1].toUpperCase() : "";
+      let ref = extractAfterAnchor(lines, /^(no\.?\s*ref(?:erensi)?|ref|kode\s*referensi|pln\s*reff)\b/i);
+      const refDigits = (ref.match(/[A-Za-z0-9]{8,26}/) || [])[0] || "";
+      if (!refDigits) {
+        const fallbackRef = joined.match(/\b(\d{11,16})\b/);
+        ref = fallbackRef ? fallbackRef[1] : "";
+      } else {
+        ref = refDigits;
       }
 
-      let norek = pickValueAfterLabel(lines, /^(?:no\.?\s*rekening|no\.?\s*tujuan|idpel|id\s*pelanggan|no\.?\s*meter|nomor\s*hp|akun)\b(.*)$/i);
-      if (!norek) {
-        const vaM = raw.match(/\(([^)]+)\)\s*(\d{8,22})/);
-        if (vaM) {
-          if (!bank) bank = vaM[1].trim().toUpperCase();
-          norek = vaM[2].trim();
-        } else {
-          const digits = raw.match(/\b(\d{8,20})\b/g) || [];
-          norek = digits.find(d => d !== ref) || "";
-        }
+      const tujuanBlock = extractAfterAnchor(lines, /^(tujuan|penerima|kepada|data\s*penerima)\b/i, /^(ss|bank\s*bri|sumber\s*dana)$/i);
+      let bank = "";
+      let norek = "";
+      let penerima = "";
+
+      const vaMatch = joined.match(/\(([A-Z0-9]{3,10})\)\s*(\d{8,22})/);
+      if (vaMatch) {
+        bank = vaMatch[1];
+        norek = vaMatch[2];
       }
 
-      let penerima = pickValueAfterLabel(lines, /^(?:nama\s*penerima|penerima|nama\s*pelanggan|nama\s*akun|tujuan|atas\s*nama)\b(.*)$/i);
-      if (!penerima) {
-        const idxTuj = lines.findIndex(l => /^tujuan$/i.test(l));
-        if (idxTuj >= 0 && lines[idxTuj + 1]) penerima = lines[idxTuj + 1];
+      const rekMatch = (tujuanBlock || joined).match(/\b(\d{9,20})\b/);
+      if (!norek && rekMatch && rekMatch[1] !== ref) norek = rekMatch[1];
+
+      const bankMatch = (tujuanBlock + " " + joined).match(/\b(DOKU|BRIVA|BCA|BRI|BNI|MANDIRI|BSI|CIMB|PERMATA|DANA|OVO|GOPAY|SHOPEEPAY|PLN)\b/i);
+      if (!bank && bankMatch) bank = bankMatch[1].toUpperCase();
+
+      if (tujuanBlock) {
+        penerima = tujuanBlock
+          .replace(/\(.*?\)/g, "")
+          .replace(/\b\d{8,22}\b/g, "")
+          .replace(/^ptbukuus\s+/i, "")
+          .replace(/\b(pt\.?\s*nusa\s*satu\s*inti\s*artha|doku)\b/gi, "")
+          .replace(/\s+/g, " ")
+          .trim();
       }
 
-      const periode = pickValueAfterLabel(lines, /^(?:bl\s*\/\s*th|periode)\b(.*)$/i);
-      const daya = pickValueAfterLabel(lines, /^(?:tarif\s*\/?\s*daya|trf\s*\/?\s*daya|daya)\b(.*)$/i);
+      const idpel = extractAfterAnchor(lines, /^(idpel|id\s*pelanggan)\b/i).replace(/\D+/g, "").slice(0, 15);
+      const noMeter = extractAfterAnchor(lines, /^(no\.?\s*meter|meter)\b/i).replace(/\D+/g, "").slice(0, 15);
+      const periode = extractAfterAnchor(lines, /^(bl\s*\/\s*th|periode)\b/i);
+      const daya = extractAfterAnchor(lines, /^(trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\b/i);
 
       let token = "";
-      if (kategori === "TOKEN PLN" || /stroom|token/i.test(low)) {
-        const tm = raw.match(/\b(\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4}[\s\-]?\d{4})\b/);
-        if (tm) token = tm[1].replace(/\D+/g, "");
+      if (kategori === "TOKEN PLN") {
+        const tokenZone = extractAfterAnchor(lines, /^(stroom\s*\/?\s*token|token\s*pln|token)\b/i);
+        const tMatches = (tokenZone || joined).match(/\b\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}\b/);
+        if (tMatches) token = tMatches[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ");
       }
 
-      let nominal = 0;
-      for (const l of lines) {
-        if (/total\s*transaksi|tagihan|nominal|jumlah/i.test(l)) {
-          nominal = parseRpSmart(l);
-          if (nominal > 0) break;
-        }
-      }
-      if (!nominal) nominal = parseRpSmart(raw);
+      const nominalLine = extractAfterAnchor(lines, /^(total\s*transaksi|nominal|tagihan|jumlah|rp\s*stroom\/token)\b/i);
+      const nominal = parseRupiahStrict(nominalLine) || parseRupiahStrict(joined);
 
-      let admin = 0;
-      for (const l of lines) {
-        if (/admin/i.test(l)) {
-          admin = parseRpSmart(l);
-          if (admin > 0) break;
-        }
-      }
+      const adminLine = extractAfterAnchor(lines, /^(biaya\s*admin|admin|adm\s*bank)\b/i);
+      const admin = adminLine ? parseRupiahStrict(adminLine) : 0;
 
       return {
         kategori,
         waktu,
-        bank: bank.toUpperCase(),
-        norek,
-        penerima: penerima.toUpperCase(),
+        tid: DEVICE_ID,
         ref,
+        bank: bank || (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : ""),
+        norek: idpel || noMeter || norek,
+        penerima: (penerima || extractAfterAnchor(lines, /^nama\b/i)).toUpperCase(),
         periode,
         daya,
         token,
         nominal,
         admin,
-        status: /gagal|failed|ditolak/i.test(low) ? "GAGAL" : "SUKSES"
+        status: /gagal|failed|batal/i.test(joined) ? "GAGAL" : "SUKSES"
       };
     }
 
@@ -869,19 +884,21 @@
           }
         } catch (_) {}
       }
-      applyParsedData(parseLocalByPosition(text));
+      applyParsedData(parseReceiptTrfbtStyle(text));
       $("btLabel").textContent = "Baca otomatis selesai & style disesuaikan";
     }
 
     async function preprocessImageForOcr(file) {
       const bmp = await createImageBitmap(file);
-      const scale = Math.min(2, 1600 / Math.max(bmp.width, bmp.height));
+      const cropY = Math.round(bmp.height * 0.12);
+      const cropH = Math.max(100, Math.round(bmp.height * 0.70));
+      const scale = Math.min(2, 1600 / Math.max(bmp.width, cropH));
       const c = document.createElement("canvas");
       c.width = Math.round(bmp.width * scale);
-      c.height = Math.round(bmp.height * scale);
+      c.height = Math.round(cropH * scale);
       const ctx = c.getContext("2d");
-      ctx.filter = "grayscale(100%) contrast(150%)";
-      ctx.drawImage(bmp, 0, 0, c.width, c.height);
+      ctx.filter = "grayscale(100%) contrast(155%)";
+      ctx.drawImage(bmp, 0, cropY, bmp.width, cropH, 0, 0, c.width, c.height);
       return await new Promise(res => c.toBlob(res, "image/png"));
     }
 
@@ -920,7 +937,6 @@
       renderReceipt();
     });
 
-    // Tangkap payload Bagikan dari aplikasi lain (Web Share Target)
     async function consumeSharedTargetIfAny() {
       if (!("caches" in window)) return;
       try {
@@ -932,12 +948,11 @@
 
         resetTransactionFields();
         const combined = [payload.title, payload.text, payload.url].filter(Boolean).join("\n");
-        let file = null;
         if (payload.imageDataUrl) {
           $("photoImg").src = payload.imageDataUrl;
           $("photoStrip").style.display = "block";
           const blob = await (await fetch(payload.imageDataUrl)).blob();
-          file = new File([blob], "shared-receipt.png", { type: blob.type || "image/png" });
+          const file = new File([blob], "shared-receipt.png", { type: blob.type || "image/png" });
           lastUploadedFile = file;
           const res = await Tesseract.recognize(await preprocessImageForOcr(file), "ind+eng");
           const ocrTxt = (res.data.text || "").trim();
@@ -950,7 +965,6 @@
       } catch (_) {}
     }
 
-    // Server Gate & Kuota Gratis 1x per ID HP
     async function fetchIp() {
       try {
         const r = await fetch("https://api.ipify.org?format=json");
@@ -1087,7 +1101,6 @@
     };
     $("btnRefreshReq").addEventListener("click", loadRequests);
 
-    // Bagikan struk sebagai gambar PNG
     async function renderReceiptToPngBlob() {
       const d = getData();
       const total = d.nominal + d.admin;
@@ -1156,7 +1169,6 @@
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
 
-    // Bluetooth Printer ESC/POS
     const BT_SERVICES = [
       "000018f0-0000-1000-8000-00805f9b34fb",
       "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
