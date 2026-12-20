@@ -391,8 +391,8 @@
     const FREE_NAME = "NitoPrint";
     const OWNER_KEY = ["NITO", "PAY", "OW"].join("");
     const ADMIN_WA = "6281372281312";
-    const SESSION_KEY = "nitoprint_session_v7";
-    const DEV_KEY = "nitoprint_dev_id_v7";
+    const SESSION_KEY = "nitoprint_session_v8";
+    const DEV_KEY = "nitoprint_dev_id_v8";
 
     const FALLBACK_LOGO_SVG = "data:image/svg+xml;utf8," + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
@@ -404,6 +404,7 @@
     );
 
     const REGEX_BANK_MAP = {
+      SEABANK: /\bsea\s*bank\b/i,
       BRI: /\b(?:bank\s*)?b\s*r\s*i\b|\bbrimo\b|\bbriva\b/i,
       BCA: /\b(?:bank\s*)?b\s*c\s*a\b|\bmybca\b|\bbca\s*va\b/i,
       BNI: /\b(?:bank\s*)?b\s*n\s*i\b|\bwondr\b|\bbni\s*va\b/i,
@@ -418,7 +419,6 @@
       MAYBANK: /\bmaybank\b/i,
       MEGA: /\bbank\s*mega\b/i,
       JENIUS: /\bjenius\b|\bbtpn\b/i,
-      SEABANK: /\bsea\s*bank\b/i,
       JAGO: /\bbank\s*jago\b/i,
       NAGARI: /\bbank\s*nagari\b|\bbpd\s*sumbar\b/i,
       BPD: /\bbpd\b|\bbank\s*(?:jateng|jatim|jabar|bjb|sumut|aceh|riau|kalbar|kalsel|kaltim|sulselbar|bali|ntb|ntt|papua)\b/i
@@ -434,13 +434,14 @@
       FLIP: /\bflip\b/i
     };
 
-    const REGEX_TOKEN_PLN = /(?:token\s*pln|stroom|kwh|listrik\s*prabayar|prabayar)/i;
+    const REGEX_TOKEN_CONTEXT = /(?:token\s*(?:pln|listrik)?|stroom|kwh|prabayar|no\.?\s*meter|daya\s*\d+\s*va)/i;
     const REGEX_PPOB = /(?:idpel|id\s*pelanggan|bl\s*\/\s*th|periode|tarif\s*\/\s*daya|trf\s*\/\s*daya|tagihan\s*listrik|pdam|bpjs|pascabayar|indihome|telkom|pln\s*postpaid)/i;
     const REGEX_TOKEN_20 = /\b(?:\d[\s-]*){20}\b/;
+    const REGEX_TX_NO_ANCHOR = /(?:no\.?\s*transaksi|nomor\s*transaksi|no\.?\s*ref(?:erensi)?|ref(?:erence)?|stan|trace|pln\s*reff)\s*[:=\-]?\s*([A-Z0-9]{8,26})/i;
     const REGEX_RUPIAH_DOT = /(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})+)(?:,\d{1,2})?/gi;
-    const REGEX_REF_ANCHOR = /(?:no\.?\s*ref(?:erensi)?|nomor\s*referensi|ref(?:erence)?|stan|trace|pln\s*reff)\s*[:=\-]?\s*([A-Z0-9]{8,26})/i;
+    const REGEX_SEABANK_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4})\s*,?\s*(\d{1,2}[:.]\d{2})/i;
     const REGEX_TIME_DATE = /(\d{1,2}\s+(?:Jan|Feb|Mar|Apr|Mei|Jun|Jul|Agu|Sep|Okt|Nov|Des)[a-z]*\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})/i;
-    const REGEX_TIME_CLOCK = /(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?)(?:\s*(?:WIB|WITA|WIT))?/i;
+    const REGEX_TIME_CLOCK = /\b([01]?\d|2[0-3])[:.]([0-5]\d)(?::([0-5]\d))?(?:\s*(?:WIB|WITA|WIT))?\b/i;
 
     const $ = (id) => document.getElementById(id);
 
@@ -594,7 +595,8 @@
     function compactRecipient(val) {
       return String(val || "")
         .replace(/\(.*?\)/g, "")
-        .replace(/\b\d{6,22}\b/g, "")
+        .replace(/\b\d{4,22}\b/g, "")
+        .replace(/[*]+/g, "")
         .replace(/\s+/g, " ")
         .trim()
         .split(/\s+/)
@@ -604,11 +606,12 @@
     }
 
     function getData() {
+      const cat = $("eKategori").value;
       return {
         toko: canEditShopName() ? ($("eToko").value.trim() || FREE_NAME) : FREE_NAME,
         waktu: $("eWaktu").value.trim() || "-",
         tid: DEVICE_ID,
-        kategori: $("eKategori").value,
+        kategori: cat,
         bank: $("eBank").value.trim() || "-",
         penerima: compactRecipient($("ePenerima").value) || "-",
         norek: $("eNorek").value.trim() || "-",
@@ -616,19 +619,30 @@
         status: $("eStatus").value.trim() || "SUKSES",
         periode: $("ePeriode").value.trim(),
         daya: $("eDaya").value.trim(),
-        token: $("eToken").value.replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim(),
+        token: cat === "TOKEN PLN" ? $("eToken").value.replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim() : "",
         nominal: Number($("eNominal").value) || 0,
         admin: Number($("eAdmin").value) || 0,
         catatan: $("eCatatan").value.trim() || "TERIMA KASIH"
       };
     }
 
+    function splitDateTimeSafe(waktu) {
+      const s = String(waktu || "").trim();
+      const dt = s.match(REGEX_SEABANK_DATE);
+      if (dt) return { tgl: dt[1], jam: dt[2].replace(/\./g, ":") };
+      const tglM = s.match(REGEX_TIME_DATE);
+      const jamM = s.match(REGEX_TIME_CLOCK);
+      return {
+        tgl: tglM ? tglM[1] : (s || "-"),
+        jam: jamM ? `${jamM[1].padStart(2, "0")}:${jamM[2]}` : ""
+      };
+    }
+
     function buildTrfbtReceiptHtml(d, styleKey) {
       const total = (Number(d.nominal) || 0) + (Number(d.admin) || 0);
-      const tglOnly = String(d.waktu || "").split(" ")[0] || "-";
-      const jamOnly = String(d.waktu || "").split(" ")[1] || "";
+      const { tgl: tglOnly, jam: jamOnly } = splitDateTimeSafe(d.waktu);
 
-      const tokenBlock = d.token
+      const tokenBlock = (d.kategori === "TOKEN PLN" && d.token)
         ? `<div class="r-token"><div class="r-bold">STROOM / TOKEN</div><div class="r-bold" style="font-size:13.5px;">${esc(d.token)}</div></div>`
         : "";
 
@@ -736,6 +750,7 @@
     });
 
     $("eKategori").addEventListener("change", () => {
+      if ($("eKategori").value !== "TOKEN PLN") $("eToken").value = "";
       syncEditFieldsByCategory();
       applyStyleTabUi(autoStyleForCategory($("eKategori").value));
     });
@@ -765,7 +780,7 @@
         .split("\n")
         .map((l) => l.replace(/[|]/g, " ").replace(/\s+/g, " ").trim())
         .filter((l) => l.length >= 2)
-        .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk|ss)$/i.test(l));
+        .filter((l) => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|print struk|ss|resi ini merupakan bukti transaksi yang sah\.?)$/i.test(l));
     }
 
     function matchMapKey(text, mapObj) {
@@ -778,16 +793,20 @@
 
     function detectCategoryByRegex(rawText) {
       const t = String(rawText || "");
-      if (REGEX_TOKEN_PLN.test(t) || REGEX_TOKEN_20.test(t)) return "TOKEN PLN";
+      const hasTxNo = REGEX_TX_NO_ANCHOR.test(t);
+      const hasToken20 = REGEX_TOKEN_20.test(t);
+
+      if (REGEX_TOKEN_CONTEXT.test(t) || (hasToken20 && !hasTxNo)) return "TOKEN PLN";
       if (REGEX_PPOB.test(t)) return "PPOB / TAGIHAN";
-      const hasBankOrVa = Boolean(matchMapKey(t, REGEX_BANK_MAP)) || /\b(?:briva|va|virtual\s*account|doku)\b/i.test(t);
+
+      const hasBankOrVa = Boolean(matchMapKey(t, REGEX_BANK_MAP)) || /\b(?:seabank|briva|va|virtual\s*account|bi-?fast|doku)\b/i.test(t);
       if (matchMapKey(t, REGEX_EWALLET_MAP) && !hasBankOrVa) return "E-WALLET";
       return "TRANSFER BANK";
     }
 
     function extractNominalByRegex(lines, joined) {
       for (let i = 0; i < lines.length; i++) {
-        if (/(?:total\s*transaksi|total\s*bayar|nominal|jumlah\s*transfer|tagihan|rp\s*stroom)/i.test(lines[i])) {
+        if (/(?:jumlah\s*total|total\s*transaksi|total\s*bayar|nominal|jumlah\s*transfer|tagihan|rp\s*stroom)/i.test(lines[i])) {
           const pair = [lines[i], lines[i + 1] || ""].join(" ");
           const m = [...pair.matchAll(REGEX_RUPIAH_DOT)];
           if (m.length) {
@@ -807,53 +826,59 @@
       const joined = lines.join("\n");
       const kategori = detectCategoryByRegex(joined);
 
-      const tgl = (joined.match(REGEX_TIME_DATE) || [])[1] || "";
-      const jam = ((joined.match(REGEX_TIME_CLOCK) || [])[1] || "").replace(/\./g, ":");
+      const dtMatch = joined.match(REGEX_SEABANK_DATE);
+      const tgl = dtMatch ? dtMatch[1] : ((joined.match(REGEX_TIME_DATE) || [])[1] || "");
+      const jamM = dtMatch ? null : joined.match(REGEX_TIME_CLOCK);
+      const jam = dtMatch ? dtMatch[2].replace(/\./g, ":") : (jamM ? `${jamM[1].padStart(2, "0")}:${jamM[2]}` : "");
       const waktu = [tgl, jam].filter(Boolean).join(" ");
 
-      const refAnchor = (joined.match(REGEX_REF_ANCHOR) || [])[1] || "";
-      const refFallback = (joined.match(/\b(\d{11,20})\b/) || [])[1] || "";
+      const refAnchor = (joined.match(REGEX_TX_NO_ANCHOR) || [])[1] || "";
+      const refFallback = (joined.match(/\b(\d{11,22})\b/) || [])[1] || "";
       const ref = refAnchor || refFallback;
 
-      const idxTujuan = lines.findIndex((l) => /^(?:tujuan|penerima|kepada|data\s*penerima)\b/i.test(l));
-      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 6) : lines;
+      const idxTujuan = lines.findIndex((l) => /^(?:ke|tujuan|penerima|kepada|data\s*penerima)\b/i.test(l));
+      const tujuanLines = idxTujuan >= 0 ? lines.slice(idxTujuan + 1, idxTujuan + 5) : lines;
       const tujuanJoined = tujuanLines.join(" ");
 
-      const vaTag = (tujuanJoined.match(/\(([A-Z0-9]{3,10})\)/) || [])[1] || "";
       const bank =
         (kategori === "E-WALLET" && matchMapKey(tujuanJoined + " " + joined, REGEX_EWALLET_MAP)) ||
-        (vaTag ? vaTag.toUpperCase() : "") ||
         matchMapKey(tujuanJoined, REGEX_BANK_MAP) ||
         matchMapKey(joined, REGEX_BANK_MAP) ||
         (kategori === "PPOB / TAGIHAN" || kategori === "TOKEN PLN" ? "PLN" : "BANK");
 
       let norek = "";
       for (const l of tujuanLines) {
-        if (/\*+/.test(l)) continue;
-        const m = l.match(/\b(\d{9,20})\b/);
+        const m = l.match(/\b(\d{4,16})\b/);
         if (m && m[1] !== ref) { norek = m[1]; break; }
-      }
-      if (!norek) {
-        const nums = [...joined.matchAll(/\b(\d{10,20})\b/g)].map((x) => x[1]);
-        norek = nums.find((n) => n !== ref && !/^(?:5546|628)/.test(n)) || "";
       }
 
       let penerima = "";
       for (const l of tujuanLines) {
-        if (/\*+/.test(l) || /^\d{9,20}$/.test(l)) continue;
+        if (/^(?:bca|bri|bni|mandiri|seabank|bi-?fast|realtime|rp\b|\*+)/i.test(l)) continue;
         const c = compactRecipient(l);
-        if (c.length >= 2) { penerima = c; break; }
+        if (c && !/^(?:RP|IDR|WIB|SUKSES|GRATIS|BANK)$/i.test(c)) {
+          penerima = c;
+          break;
+        }
       }
 
       const idpel = (joined.match(/(?:idpel|id\s*pelanggan|no\.?\s*meter)\s*[:=\-]?\s*(\d{8,15})/i) || [])[1] || "";
       const periode = (joined.match(/(?:bl\s*\/\s*th|periode)\s*[:=\-]?\s*([0-9]{4,6}|[A-Za-z]{3,9}\s*\d{4})/i) || [])[1] || "";
       const daya = (joined.match(/(?:trf\s*\/\s*daya|tarif\s*\/\s*daya|daya)\s*[:=\-]?\s*([A-Z0-9\/\-]{3,15})/i) || [])[1] || "";
-      const tokenRaw = (joined.match(REGEX_TOKEN_20) || [])[0] || "";
-      const token = tokenRaw ? tokenRaw.replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim() : "";
+
+      let token = "";
+      if (kategori === "TOKEN PLN") {
+        const tMatch = joined.match(REGEX_TOKEN_20);
+        if (tMatch && tMatch[0].replace(/\D+/g, "") !== ref) {
+          token = tMatch[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+        }
+      }
 
       const nominal = extractNominalByRegex(lines, joined);
-      const adminMatch = joined.match(/(?:biaya\s*admin|admin|adm\s*bank)\s*[:=\-]?\s*(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})*|\d{3,6})/i);
-      const admin = adminMatch ? Number(adminMatch[1].replace(/\./g, "")) : 0;
+      const adminMatch = joined.match(/(?:biaya\s*(?:transfer|admin)|admin|adm\s*bank)\s*[:=\-]?\s*(?:rp\.?\s*)?(\d{1,3}(?:\.\d{3})*|\d{3,6})/i);
+      const admin = /biaya\s*transfer[^\n]*gratis/i.test(joined)
+        ? 0
+        : (adminMatch ? Number(adminMatch[1].replace(/\./g, "")) : 0);
 
       return {
         kategori,
@@ -882,7 +907,7 @@
       if (d.ref) $("eRef").value = d.ref;
       if (d.periode) $("ePeriode").value = d.periode;
       if (d.daya) $("eDaya").value = d.daya;
-      if (d.token) $("eToken").value = d.token;
+      $("eToken").value = d.kategori === "TOKEN PLN" ? (d.token || "") : "";
       if (Number(d.nominal) >= 0) $("eNominal").value = Number(d.nominal) || 0;
       if (Number(d.admin) >= 0) $("eAdmin").value = Number(d.admin) || 0;
       if (d.status) $("eStatus").value = d.status;
@@ -1155,7 +1180,7 @@
         `PENERIMA : ${d.penerima}`,
         ...(d.periode ? [`BL/TH    : ${d.periode}`] : []),
         ...(d.daya ? [`TRF/DAYA : ${d.daya}`] : []),
-        ...(d.token ? [`TOKEN    : ${d.token}`] : []),
+        ...(d.kategori === "TOKEN PLN" && d.token ? [`TOKEN    : ${d.token}`] : []),
         "--------------------------------",
         `NOMINAL  : ${formatRp(d.nominal)}`,
         `ADMIN    : ${formatRp(d.admin)}`,
@@ -1228,7 +1253,7 @@
         `PENERIMA: ${d.penerima}`,
         d.periode ? `BL/TH: ${d.periode}` : "",
         d.daya ? `DAYA: ${d.daya}` : "",
-        d.token ? `TOKEN: ${d.token}` : "",
+        (d.kategori === "TOKEN PLN" && d.token) ? `TOKEN: ${d.token}` : "",
         "--------------------------------",
         `NOMINAL: ${formatRp(d.nominal)}`,
         `ADMIN  : ${formatRp(d.admin)}`,
