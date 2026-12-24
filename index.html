@@ -19,7 +19,7 @@
       --muted: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 48px; }
+    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 56px; }
     .topbar {
       position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line);
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
@@ -46,7 +46,7 @@
     .r-c { text-align: center; }
     .r-b { font-weight: 800; }
     .r-hr { border-top: 1.5px dashed #64748b; margin: 8px 0; }
-    .r-row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 4px; align-items: start; margin: 2px 0; }
+    .r-row { display: grid; grid-template-columns: 122px 12px 1fr; gap: 4px; align-items: start; margin: 2px 0; }
     .r-k { text-transform: uppercase; }
     .r-v { font-weight: 800; word-break: break-word; }
     .r-box {
@@ -165,7 +165,7 @@
       </div>
       <div class="grid-2">
         <div>
-          <label for="fTransaksi">Transaksi / Layanan</label>
+          <label for="fTransaksi">Jenis Layanan / Transaksi</label>
           <input id="fTransaksi" value="TRANSFER BANK" />
         </div>
         <div>
@@ -189,8 +189,18 @@
           <input id="fToken" placeholder="Contoh: 1234 5678 9012 3456 7890" />
         </div>
         <div>
-          <label for="fPeriode">Periode (Khusus Tagihan)</label>
-          <input id="fPeriode" placeholder="Contoh: DES 2026" />
+          <label for="fPeriode">Periode / BL-TH (Tagihan)</label>
+          <input id="fPeriode" placeholder="Contoh: DES26" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="fTarif">Tarif / Daya (Opsional PLN)</label>
+          <input id="fTarif" placeholder="Contoh: R1 / 450 VA" />
+        </div>
+        <div>
+          <label for="fStand">Stand Meter (Opsional PLN)</label>
+          <input id="fStand" placeholder="Contoh: 00005069-00005171" />
         </div>
       </div>
       <div class="grid-2">
@@ -209,7 +219,7 @@
           <input type="number" id="fTotal" value="0" min="0" />
         </div>
         <div>
-          <label for="fRaw">Teks OCR Mentah</label>
+          <label for="fRawHint">Teks OCR Mentah</label>
           <input id="fRawHint" value="Lihat di bawah" readonly />
         </div>
       </div>
@@ -234,7 +244,7 @@
         </button>
         <button type="button" class="sheet-opt" data-cat="TAGIHAN">
           <strong>Tagihan</strong>
-          <span>PPOB, PDAM, BPJS, cicilan &amp; periode tagihan.</span>
+          <span>PPOB, PLN tagihan listrik, PDAM, BPJS &amp; periode (BL/TH).</span>
         </button>
       </div>
       <button type="button" class="btn btn-outline sheet-cancel" id="btnSheetCancel">Batal</button>
@@ -261,17 +271,16 @@
       },
       TAGIHAN: {
         title: "STRUK PEMBAYARAN TAGIHAN",
-        printHeader: "BUKTI TAGIHAN PPOB",
-        accLabel: "ID PELANGGAN",
-        targetLabel: "ATAS NAMA"
+        printHeader: "STRUK PEMBAYARAN TAGIHAN",
+        accLabel: "NOMOR PELANGGAN",
+        targetLabel: "NAMA PELANGGAN"
       }
     };
 
     let btChar = null;
     let lastAutoPenerima = "";
     let totalManual = false;
-    let sheetMode = null; // "upload" | "share"
-    let pendingFile = null;
+    let sheetMode = null;
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
@@ -340,7 +349,7 @@
 
     function detectCategory(text) {
       if (/\b(?:token\s*pln|kwh|daya\s*\d+\s*va|prabayar|stroom)\b/i.test(text)) return "TOKEN";
-      if (/\b(?:tagihan|ppob|pdam|bpjs|pascabayar|indihome|telkom|cicilan|jatuh\s*tempo)\b/i.test(text)) return "TAGIHAN";
+      if (/\b(?:tagihan\s*listrik|rp\s*tag\s*pln|bl\s*\/?\s*th|ppob|pdam|bpjs|pascabayar|indihome|telkom|cicilan|jatuh\s*tempo)\b/i.test(text)) return "TAGIHAN";
       return "TRANSFER";
     }
 
@@ -406,16 +415,23 @@
         joined.match(/\b(\d{8,24})\b/);
       const ref = refMatch ? refMatch[1] : "";
 
+      const kategori = forcedCategory || detectCategory(joined);
+
+      // Nominal, Admin & Total
+      const tagPlnMatch = joined.match(/(?:rp\s*tag\s*pln|tagihan\s*pln|rp\s*tagihan)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
       const nominalLine = joined.match(/(?:nominal(?:\s*transfer)?|jumlah(?:\s*transfer)?|nilai\s*transaksi|tagihan|idr)\s*[:\-]?\s*(?:rp\.?\s*)?([\d.,]+)/i);
-      const adminLine = joined.match(/(?:biaya\s*admin(?:istrasi)?|biaya\s*transfer|admin(?:\s*fee)?)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
-      const totalLine = joined.match(/(?:total(?:\s*transaksi|\s*pembayaran|\s*bayar)?)\s*[:\-]?\s*(?:rp\.?\s*)?([\d.,]+)/i);
+      const adminLine = joined.match(/(?:admin\s*bank|biaya\s*admin(?:istrasi)?|biaya\s*transfer|admin(?:\s*fee)?)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
+      const totalLine = joined.match(/(?:total\s*bayar|total(?:\s*transaksi|\s*pembayaran|\s*tagihan)?)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
 
       let admin = 0;
       if (adminLine) admin = /gratis|free/i.test(adminLine[0]) ? 0 : parseRp(adminLine[1] || "0");
 
       let jumlah = 0;
       let total = 0;
-      if (nominalLine) {
+      if (kategori === "TAGIHAN" && tagPlnMatch) {
+        jumlah = parseRp(tagPlnMatch[1]);
+        total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
+      } else if (nominalLine) {
         jumlah = parseRp(nominalLine[1]);
         total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
       } else if (totalLine) {
@@ -427,10 +443,9 @@
         jumlah = Math.max(0, total - admin);
       }
 
-      const anchorIdx = lines.findIndex(l => /^(tujuan|ke\s*rekening|rekening\s*tujuan|penerima|tujuan\s*transfer|transfer\s*ke|id\s*pelanggan|idpel)$/i.test(l));
+      const anchorIdx = lines.findIndex(l => /^(tujuan|ke\s*rekening|rekening\s*tujuan|penerima|tujuan\s*transfer|transfer\s*ke|id\s*pelanggan|idpel|nomor\s*pelanggan)$/i.test(l));
       const sourceIdx = lines.findIndex(l => /^(sumber\s*dana|dari\s*rekening|rekening\s*sumber|saldo)$/i.test(l));
       const searchLines = anchorIdx >= 0 ? lines.slice(anchorIdx, anchorIdx + 9) : lines.filter((_, i) => i !== sourceIdx);
-
       const searchText = searchLines.join("\n");
       const normalizedSearch = searchText.replace(/(\d)[\s.-]+(?=\d)/g, "$1");
       const normalizedAll = joined.replace(/(\d)[\s.-]+(?=\d)/g, "$1");
@@ -439,7 +454,9 @@
       const totalDigits = String(total || "").replace(/\D+/g, "");
       const jumlahDigits = String(jumlah || "").replace(/\D+/g, "");
 
+      const idpelMatch = joined.match(/(?:idpel|nomor\s*pelanggan|no\.?\s*pelanggan|id\s*pelanggan)\s*[:\-]?\s*(\d{8,16})/i);
       const rekCandidates = [
+        ...(idpelMatch ? [idpelMatch[1]] : []),
         ...(normalizedSearch.match(/(?:no\.?\s*rek(?:ening)?|va|virtual\s*account|tujuan|penerima|idpel|meter|akun)[^\d]{0,30}(\d{8,22})/gi) || [])
           .map(m => (m.match(/(\d{8,22})/) || [])[1]),
         ...(normalizedSearch.match(/\b\d{8,22}\b/g) || []),
@@ -451,43 +468,42 @@
         .filter(d => d.length >= 8 && d.length <= 22)
         .filter(d => d !== refDigits && d !== totalDigits && d !== jumlahDigits)
         .filter(d => !/^08\d{8,13}$/.test(d));
-
       const rek = rekCandidates[0] || "";
 
       let penerima = "";
-      const ptEntity = joined.match(/PT\.?\s*Nusa\s*Satu\s*Inti\s*Artha/i);
-      if (ptEntity) {
-        penerima = "PT. NUSA SATU INTI ARTHA";
+      const namaLabel = joined.match(/(?:nama\s*pelanggan|penerima|nama\s*penerima|ke\s*nama|atas\s*nama|pelanggan|merchant)\s*[:\-]?\s*([A-Za-z .'-]{3,40})/i);
+      if (namaLabel) {
+        penerima = namaLabel[1].trim().toUpperCase();
       } else {
-        const penerimaLabel = joined.match(/(?:penerima|nama\s*penerima|ke\s*nama|atas\s*nama|pelanggan|merchant)\s*[:\-]\s*([A-Za-z0-9 .,&()-]{3,60})/i);
-        if (penerimaLabel) {
-          penerima = penerimaLabel[1].trim().toUpperCase();
-        } else {
-          const candLine = searchLines.slice(1).find(l =>
-            /[A-Za-z]{3,}/.test(l) &&
-            !/^(bank|no\.?\s*rek|nominal|biaya|total|status|seabank|bca|bri|bni|mandiri|bsi|doku|qris)/i.test(l) &&
-            !/\*+/.test(l)
-          );
-          if (candLine) penerima = candLine.replace(/^ptbukuus\s*/i, "").replace(/\s+/g, " ").trim().toUpperCase();
-        }
+        const candLine = searchLines.slice(1).find(l =>
+          /[A-Za-z]{3,}/.test(l) &&
+          !/^(bank|no\.?\s*rek|nominal|biaya|total|status|seabank|bca|bri|bni|mandiri|bsi|tagihan\s*listrik|idpel)/i.test(l) &&
+          !/\*+/.test(l)
+        );
+        if (candLine) penerima = candLine.replace(/\s+/g, " ").trim().toUpperCase();
       }
       const lowerP = penerima.toLowerCase();
       if (fixes[lowerP]) penerima = fixes[lowerP];
 
       const bank = detectBank(searchText) !== "BANK" ? detectBank(searchText) : detectBank(joined);
-      const kategori = forcedCategory || detectCategory(joined);
       const tokenCode = kategori === "TOKEN" ? extractTokenCode(joined) : "";
-      const periodeMatch = joined.match(/(?:periode|bln\/thn|tagihan\s*bulan)\s*[:\-]?\s*([A-Za-z0-9 /-]{4,18})/i);
-      const periode = periodeMatch ? periodeMatch[1].trim().toUpperCase() : "";
+      const periodeMatch = joined.match(/(?:bl\s*\/?\s*th|periode|tagihan\s*bulan)\s*[:\-]?\s*([A-Z]{3}\s*\d{2,4}|\d{4}[-/]\d{2}|[A-Za-z0-9 /-]{4,18})/i);
+      const periode = periodeMatch ? periodeMatch[1].replace(/\s+/g, "").toUpperCase() : "";
+
+      const tarifMatch = joined.match(/(?:tarif\s*\/?\s*daya|daya)\s*[:\-]?\s*([A-Z0-9]+\s*\/?\s*\d+\s*VA)/i);
+      const tarif = tarifMatch ? tarifMatch[1].trim().toUpperCase() : "";
+
+      const standMatch = joined.match(/(?:stand\s*meter)\s*[:\-]?\s*([\d-]{8,25})/i);
+      const stand = standMatch ? standMatch[1].trim() : "";
 
       const transaksi =
         kategori === "TOKEN" ? "TOKEN PLN" :
-        kategori === "TAGIHAN" ? "BAYAR TAGIHAN" :
+        kategori === "TAGIHAN" ? (/pln|listrik/i.test(joined) ? "PLN TAGIHAN LISTRIK" : "BAYAR TAGIHAN") :
         (/qris/i.test(joined) ? "TRANSFER / QRIS" : "TRANSFER BANK");
 
       const status = /gagal|failed|batal|ditolak/i.test(joined) ? "GAGAL" : "SUKSES";
 
-      return { tanggal, ref, kategori, tokenCode, periode, transaksi, bank, rek, penerima, jumlah, admin, total, status };
+      return { tanggal, ref, kategori, tokenCode, periode, tarif, stand, transaksi, bank, rek, penerima, jumlah, admin, total, status };
     }
 
     function recalcTotalFromParts() {
@@ -512,6 +528,8 @@
         penerima: ($("fPenerima").value || "-").trim().toUpperCase(),
         tokenCode: ($("fToken").value || "").trim().toUpperCase(),
         periode: ($("fPeriode").value || "").trim().toUpperCase(),
+        tarif: ($("fTarif").value || "").trim().toUpperCase(),
+        stand: ($("fStand").value || "").trim(),
         jumlah, admin, total,
         status: ($("fStatus").value || "SUKSES").trim().toUpperCase()
       };
@@ -528,8 +546,10 @@
           ${row("LAYANAN", d.transaksi)}
           ${row(meta.accLabel, d.rek)}
           ${row(meta.targetLabel, d.penerima)}
+          ${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}
           ${row("JUMLAH", fmtRp(d.jumlah))}
-          ${row("BIAYA ADMIN", fmtRp(d.admin))}
+          ${row("ADMIN", fmtRp(d.admin))}
+          <div class="r-hr"></div>
           ${row("TOTAL", fmtRp(d.total))}
           ${row("STATUS", d.status)}
           <div class="r-box">
@@ -539,13 +559,16 @@
         `;
       } else if (d.kategori === "TAGIHAN") {
         bodyRows = `
-          ${row("LAYANAN", d.transaksi)}
-          ${row("PENYEDIA", d.bank)}
-          ${row(meta.accLabel, d.rek)}
-          ${row(meta.targetLabel, d.penerima)}
+          ${row("JENIS LAYANAN", d.transaksi || "PLN TAGIHAN LISTRIK")}
+          ${row("NOMOR PELANGGAN", d.rek)}
+          ${row("NAMA PELANGGAN", d.penerima)}
           ${row("PERIODE", d.periode || "-")}
+          ${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}
+          ${d.stand ? row("STAND METER", d.stand) : ""}
+          <div class="r-hr"></div>
           ${row("TAGIHAN", fmtRp(d.jumlah))}
-          ${row("BIAYA ADMIN", fmtRp(d.admin))}
+          ${row("ADMIN", fmtRp(d.admin))}
+          <div class="r-hr"></div>
           ${row("TOTAL", fmtRp(d.total))}
           ${row("STATUS", d.status)}
         `;
@@ -556,7 +579,8 @@
           ${row(meta.accLabel, d.rek)}
           ${row(meta.targetLabel, d.penerima)}
           ${row("JUMLAH", fmtRp(d.jumlah))}
-          ${row("BIAYA ADMIN", fmtRp(d.admin))}
+          ${row("ADMIN", fmtRp(d.admin))}
+          <div class="r-hr"></div>
           ${row("TOTAL", fmtRp(d.total))}
           ${row("STATUS", d.status)}
         `;
@@ -564,15 +588,18 @@
 
       $("receiptView").innerHTML = `
         <div class="r-c r-b" style="font-size:14px;">${esc(d.toko)}</div>
-        <div class="r-c r-b" style="margin-top:6px;">${esc(meta.title)}</div>
+        <div class="r-hr"></div>
+        <div class="r-c r-b">${esc(meta.title)}</div>
+        <div class="r-hr"></div>
         <div class="r-c" style="margin-bottom:8px;">${esc(d.tanggal)}</div>
-        ${row("TID TERMINAL", d.tid)}
         ${row("NO REF", d.ref)}
         <div class="r-hr"></div>
         ${bodyRows}
         <div class="r-hr"></div>
-        <div class="r-c r-b">TERIMA KASIH</div>
+        <div class="r-c r-b">** TRANSAKSI ${esc(d.status)} **</div>
+        <div class="r-c r-b" style="margin-top:4px;">TERIMA KASIH</div>
         <div class="r-c" style="font-size:10.5px;margin-top:4px;">${esc(FOOTER_NOTE)}</div>
+        <div class="r-c" style="font-size:10.5px;margin-top:2px;">TID: ${esc(d.tid)}</div>
       `;
     }
 
@@ -587,6 +614,8 @@
       $("fPenerima").value = p.penerima;
       $("fToken").value = p.tokenCode || "";
       $("fPeriode").value = p.periode || "";
+      $("fTarif").value = p.tarif || "";
+      $("fStand").value = p.stand || "";
       lastAutoPenerima = p.penerima;
       $("fJumlah").value = p.jumlah;
       $("fAdmin").value = p.admin;
@@ -642,20 +671,20 @@
       pushCmd(...ALIGN_L, ...SIZE_NORMAL);
       const rows = d.kategori === "TOKEN"
         ? [
-            ["TID", d.tid], ["REF", d.ref],
-            ["MET", d.rek], ["NAMA", d.penerima],
+            ["REF", d.ref], ["MET", d.rek], ["NAMA", d.penerima],
+            ...(d.tarif ? [["DAYA", d.tarif]] : []),
             ["JML", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
           ]
         : d.kategori === "TAGIHAN"
         ? [
-            ["TID", d.tid], ["REF", d.ref],
-            ["PROD", d.bank], ["ID", d.rek], ["NAMA", d.penerima],
-            ["PER", d.periode || "-"], ["TAG", fmtRp(d.jumlah)],
-            ["ADM", fmtRp(d.admin)], ["STAT", d.status]
+            ["REF", d.ref], ["LAY", d.transaksi], ["ID", d.rek], ["NAMA", d.penerima],
+            ["PER", d.periode || "-"],
+            ...(d.tarif ? [["DAYA", d.tarif]] : []),
+            ...(d.stand ? [["MTR", d.stand]] : []),
+            ["TAG", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
           ]
         : [
-            ["TID", d.tid], ["REF", d.ref],
-            ["TRX", d.transaksi], ["BANK", d.bank],
+            ["REF", d.ref], ["TRX", d.transaksi], ["BANK", d.bank],
             ["REK", d.rek], ["KE", d.penerima],
             ["JML", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
           ];
@@ -681,7 +710,7 @@
       pushTxt("--------------------------------\n");
       pushTxt("TERIMA KASIH\n");
       wrapText(FOOTER_NOTE, 32).forEach(l => pushTxt(l + "\n"));
-      pushTxt("\n\n\n");
+      pushTxt(`TID: ${d.tid}\n\n\n`);
 
       const totalLen = chunks.reduce((acc, u) => acc + u.length, 0);
       const out = new Uint8Array(totalLen);
@@ -721,67 +750,76 @@
       const d = getData();
       const meta = CATEGORY_META[d.kategori] || CATEGORY_META.TRANSFER;
       const lines = [
-        d.toko, meta.title, d.tanggal,
-        `TID TERMINAL : ${d.tid}`, `NO REF       : ${d.ref}`,
+        d.toko, "================================",
+        meta.title, "================================",
+        d.tanggal, `NO REF          : ${d.ref}`,
         "--------------------------------"
       ];
       if (d.kategori === "TOKEN") {
         lines.push(
-          `LAYANAN      : ${d.transaksi}`,
-          `IDPEL/METER  : ${d.rek}`,
-          `PELANGGAN    : ${d.penerima}`,
-          `JUMLAH       : ${fmtRp(d.jumlah)}`,
-          `BIAYA ADMIN  : ${fmtRp(d.admin)}`,
-          `TOTAL        : ${fmtRp(d.total)}`,
-          `STATUS       : ${d.status}`,
+          `LAYANAN         : ${d.transaksi}`,
+          `IDPEL / METER   : ${d.rek}`,
+          `PELANGGAN       : ${d.penerima}`,
+          ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
+          `JUMLAH          : ${fmtRp(d.jumlah)}`,
+          `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------",
+          `TOTAL           : ${fmtRp(d.total)}`,
+          `STATUS          : ${d.status}`,
           "--------------------------------",
           "TOKEN / STROOM",
           d.tokenCode || "-"
         );
       } else if (d.kategori === "TAGIHAN") {
         lines.push(
-          `LAYANAN      : ${d.transaksi}`,
-          `PENYEDIA     : ${d.bank}`,
-          `ID PELANGGAN : ${d.rek}`,
-          `ATAS NAMA    : ${d.penerima}`,
-          `PERIODE      : ${d.periode || "-"}`,
-          `TAGIHAN      : ${fmtRp(d.jumlah)}`,
-          `BIAYA ADMIN  : ${fmtRp(d.admin)}`,
-          `TOTAL        : ${fmtRp(d.total)}`,
-          `STATUS       : ${d.status}`
+          `JENIS LAYANAN   : ${d.transaksi}`,
+          `NOMOR PELANGGAN : ${d.rek}`,
+          `NAMA PELANGGAN  : ${d.penerima}`,
+          `PERIODE         : ${d.periode || "-"}`,
+          ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
+          ...(d.stand ? [`STAND METER     : ${d.stand}`] : []),
+          "--------------------------------",
+          `TAGIHAN         : ${fmtRp(d.jumlah)}`,
+          `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------",
+          `TOTAL           : ${fmtRp(d.total)}`,
+          `STATUS          : ${d.status}`
         );
       } else {
         lines.push(
-          `TRANSAKSI    : ${d.transaksi}`,
-          `BANK TUJUAN  : ${d.bank}`,
-          `NO REKENING  : ${d.rek}`,
-          `PENERIMA     : ${d.penerima}`,
-          `JUMLAH       : ${fmtRp(d.jumlah)}`,
-          `BIAYA ADMIN  : ${fmtRp(d.admin)}`,
-          `TOTAL        : ${fmtRp(d.total)}`,
-          `STATUS       : ${d.status}`
+          `TRANSAKSI       : ${d.transaksi}`,
+          `BANK TUJUAN     : ${d.bank}`,
+          `NO REKENING     : ${d.rek}`,
+          `PENERIMA        : ${d.penerima}`,
+          `JUMLAH          : ${fmtRp(d.jumlah)}`,
+          `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------",
+          `TOTAL           : ${fmtRp(d.total)}`,
+          `STATUS          : ${d.status}`
         );
       }
       lines.push(
-        "--------------------------------",
+        "================================",
+        `** TRANSAKSI ${d.status} **`,
         "TERIMA KASIH",
         "SIMPAN STRUK INI SEBAGAI",
-        "BUKTI PEMBAYARAN YANG SAH"
+        "BUKTI PEMBAYARAN YANG SAH",
+        `TID: ${d.tid}`
       );
 
       const c = document.createElement("canvas");
-      c.width = 480;
-      c.height = 70 + lines.length * 28;
+      c.width = 520;
+      c.height = 76 + lines.length * 28;
       const ctx = c.getContext("2d");
       ctx.fillStyle = "#fff";
       ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = "#000";
-      ctx.font = 'bold 17px "Courier New", monospace';
-      const footerStart = lines.length - 3;
+      ctx.font = 'bold 16px "Courier New", monospace';
+      const footerStart = lines.length - 5;
       lines.forEach((l, i) => {
-        const y = 48 + i * 28;
-        if (i < 3 || i >= footerStart) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, y); }
-        else { ctx.textAlign = "left"; ctx.fillText(l, 22, y); }
+        const y = 46 + i * 28;
+        if (i < 6 || i >= footerStart) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, y); }
+        else { ctx.textAlign = "left"; ctx.fillText(l, 20, y); }
       });
 
       const blob = await new Promise(r => c.toBlob(r, "image/png"));
@@ -821,10 +859,10 @@
     });
 
     $("fileInput").addEventListener("change", async (e) => {
-      pendingFile = e.target.files[0];
-      if (!pendingFile) return;
+      const file = e.target.files[0];
+      if (!file) return;
       const chosenCat = e.target.dataset.chosenCat || $("fKategori").value || "TRANSFER";
-      await runOcrForFile(pendingFile, chosenCat);
+      await runOcrForFile(file, chosenCat);
       e.target.value = "";
     });
 
@@ -850,7 +888,7 @@
       render();
     });
 
-    ["fToko","fTid","fKategori","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fToken","fPeriode","fStatus"]
+    ["fToko","fTid","fKategori","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
 
     $("btnParse").addEventListener("click", () => {
@@ -865,14 +903,15 @@
         `*${d.toko}* - ${CATEGORY_META[d.kategori].title}`,
         `Tanggal: ${d.tanggal}`,
         `No Ref: ${d.ref}`,
-        `Bank/Penyedia: ${d.bank}`,
+        `Layanan: ${d.transaksi}`,
         `${CATEGORY_META[d.kategori].accLabel}: ${d.rek}`,
         `${CATEGORY_META[d.kategori].targetLabel}: ${d.penerima}`,
-        d.kategori === "TOKEN" && d.tokenCode ? `Token: *${d.tokenCode}*` : null,
         d.kategori === "TAGIHAN" && d.periode ? `Periode: ${d.periode}` : null,
+        d.kategori === "TOKEN" && d.tokenCode ? `Token: *${d.tokenCode}*` : null,
         `Total: *${fmtRp(d.total)}*`,
         `Status: ${d.status}`,
-        FOOTER_NOTE
+        FOOTER_NOTE,
+        `TID: ${d.tid}`
       ].filter(Boolean).join("\n");
       try { await navigator.clipboard.writeText(txt); } catch (_) {}
       $("status").textContent = "Teks struk disalin.";
