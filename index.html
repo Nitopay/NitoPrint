@@ -163,6 +163,7 @@
     const LEARN_KEY = "nitoprint_ocr_fixes_v1";
     let btChar = null;
     let lastAutoPenerima = "";
+    let totalManual = false;
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
@@ -265,11 +266,18 @@
       return { tanggal, ref, transaksi, bank, rek, penerima, jumlah, admin, total, status };
     }
 
+    function recalcTotalFromParts() {
+      const jumlah = Math.max(0, Number($("fJumlah").value) || 0);
+      const admin = Math.max(0, Number($("fAdmin").value) || 0);
+      $("fTotal").value = jumlah + admin;
+    }
+
     function getData() {
       const jumlah = Math.max(0, Number($("fJumlah").value) || 0);
       const admin = Math.max(0, Number($("fAdmin").value) || 0);
-      const totalInput = Number($("fTotal").value);
-      const total = totalInput > 0 ? totalInput : jumlah + admin;
+      const total = totalManual
+        ? Math.max(0, Number($("fTotal").value) || 0)
+        : jumlah + admin;
       return {
         toko: ($("fToko").value || "NITOPRINT CELL").trim().toUpperCase(),
         tid: ($("fTid").value || "NP01").trim().toUpperCase(),
@@ -308,6 +316,7 @@
     }
 
     function applyParsed(p) {
+      totalManual = false;
       $("fTanggal").value = p.tanggal;
       $("fRef").value = p.ref;
       $("fTransaksi").value = p.transaksi;
@@ -317,9 +326,92 @@
       lastAutoPenerima = p.penerima;
       $("fJumlah").value = p.jumlah;
       $("fAdmin").value = p.admin;
-      $("fTotal").value = p.total;
+      $("fTotal").value = (Number(p.jumlah) || 0) + (Number(p.admin) || 0);
       $("fStatus").value = p.status;
       render();
+    }
+
+    function wrapText(str, width) {
+      const words = String(str || "").replace(/\s+/g, " ").trim().split(" ");
+      const out = [];
+      let line = "";
+      for (const w of words) {
+        if (!w) continue;
+        if (w.length > width) {
+          if (line) { out.push(line); line = ""; }
+          for (let i = 0; i < w.length; i += width) out.push(w.slice(i, i + width));
+          continue;
+        }
+        const next = line ? `${line} ${w}` : w;
+        if (next.length <= width) line = next;
+        else { out.push(line); line = w; }
+      }
+      if (line) out.push(line);
+      return out;
+    }
+
+    function buildEscPosBytes(d) {
+      const enc = new TextEncoder();
+      const chunks = [];
+      const pushCmd = (...b) => chunks.push(new Uint8Array(b));
+      const pushTxt = (s) => chunks.push(enc.encode(s));
+
+      const INIT = [0x1b, 0x40];
+      const ALIGN_L = [0x1b, 0x61, 0x00];
+      const ALIGN_C = [0x1b, 0x61, 0x01];
+      const BOLD_ON = [0x1b, 0x45, 0x01];
+      const BOLD_OFF = [0x1b, 0x45, 0x00];
+      const SIZE_NORMAL = [0x1d, 0x21, 0x00];
+      const SIZE_TALL = [0x1d, 0x21, 0x01];
+      const SIZE_BIG = [0x1d, 0x21, 0x11];
+
+      pushCmd(...INIT);
+
+      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_BIG);
+      wrapText(d.toko, 16).forEach(l => pushTxt(l + "\n"));
+      pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
+      pushTxt("BUKTI TRANSAKSI\n");
+      pushTxt(d.tanggal + "\n");
+      pushTxt("--------------------------------\n");
+
+      pushCmd(...ALIGN_L, ...SIZE_TALL);
+      pushTxt(`TID : ${d.tid}\n`);
+      pushTxt(`REF : ${d.ref}\n`);
+      pushCmd(...SIZE_NORMAL);
+      pushTxt("--------------------------------\n");
+
+      const rows = [
+        ["TRX", d.transaksi],
+        ["BANK", d.bank],
+        ["REK", d.rek],
+        ["KE", d.penerima],
+        ["JML", fmtRp(d.jumlah)],
+        ["ADM", fmtRp(d.admin)],
+        ["STAT", d.status]
+      ];
+
+      pushCmd(...SIZE_TALL);
+      for (const [k, v] of rows) {
+        const prefix = `${k.padEnd(4, " ")}: `;
+        const wrapped = wrapText(v, 32 - prefix.length);
+        wrapped.forEach((part, idx) => {
+          pushTxt((idx === 0 ? prefix : "      ") + part + "\n");
+        });
+      }
+
+      pushTxt("--------------------------------\n");
+      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_BIG);
+      pushTxt("TOTAL\n");
+      wrapText(fmtRp(d.total), 16).forEach(l => pushTxt(l + "\n"));
+      pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
+      pushTxt("--------------------------------\n");
+      pushTxt("TERIMA KASIH\n\n\n");
+
+      const totalLen = chunks.reduce((acc, u) => acc + u.length, 0);
+      const out = new Uint8Array(totalLen);
+      let offset = 0;
+      for (const u of chunks) { out.set(u, offset); offset += u.length; }
+      return out;
     }
 
     $("fPenerima").addEventListener("change", () => {
@@ -327,7 +419,24 @@
       render();
     });
 
-    ["fToko","fTid","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fJumlah","fAdmin","fTotal","fStatus"]
+    $("fJumlah").addEventListener("input", () => {
+      totalManual = false;
+      recalcTotalFromParts();
+      render();
+    });
+
+    $("fAdmin").addEventListener("input", () => {
+      totalManual = false;
+      recalcTotalFromParts();
+      render();
+    });
+
+    $("fTotal").addEventListener("input", () => {
+      totalManual = true;
+      render();
+    });
+
+    ["fToko","fTid","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
 
     $("btnParse").addEventListener("click", () => {
@@ -373,6 +482,8 @@
         `Bank Tujuan: ${d.bank}`,
         `No Rekening: ${d.rek}`,
         `Penerima: ${d.penerima}`,
+        `Jumlah: ${fmtRp(d.jumlah)}`,
+        `Biaya Admin: ${fmtRp(d.admin)}`,
         `Total: *${fmtRp(d.total)}*`,
         `Status: ${d.status}`
       ].join("\n");
@@ -430,17 +541,7 @@
           }
           if (!btChar) throw new Error("Printer tidak kompatibel.");
         }
-        const text = [
-          d.toko, "BUKTI TRANSAKSI", d.tanggal,
-          `TID : ${d.tid}`, `REF : ${d.ref}`,
-          "--------------------------------",
-          `TRX : ${d.transaksi}`, `BANK: ${d.bank}`,
-          `REK : ${d.rek}`, `KE  : ${d.penerima}`,
-          `JML : ${fmtRp(d.jumlah)}`, `ADM : ${fmtRp(d.admin)}`,
-          `TOT : ${fmtRp(d.total)}`, `STAT: ${d.status}`,
-          "--------------------------------", "TERIMA KASIH\n\n\n"
-        ].join("\n");
-        const bytes = new Uint8Array([...new Uint8Array([0x1b, 0x40]), ...new TextEncoder().encode(text)]);
+        const bytes = buildEscPosBytes(d);
         for (let i = 0; i < bytes.length; i += 120) {
           const chunk = bytes.slice(i, i + 120);
           if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
