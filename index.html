@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
   <title>NitoPrint - Auto Baca Tanpa Crop</title>
-  <link rel="icon" type="image/png" href="./logo.png" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -31,7 +31,7 @@
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .logo-box {
-      width: 42px; height: 42px; border-radius: 12px;
+      width: 44px; height: 44px; border-radius: 12px;
       background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);
       display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
     }
@@ -97,7 +97,6 @@
     textarea { min-height: 76px; }
     .status { font-size: 0.77rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
 
-    /* Bottom Sheet Pop-up dari Bawah */
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
@@ -131,11 +130,16 @@
   <header class="topbar">
     <div class="brand">
       <div class="logo-box" aria-hidden="true">
-        <img id="appLogoImg" src="./logo.png" alt="Logo NitoPrint" onerror="this.style.display='none';document.getElementById('appLogoFallback').style.display='block';" />
-        <svg id="appLogoFallback" viewBox="0 0 48 48" width="34" height="34" style="display:none;">
-          <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="#f97316" />
-          <polygon points="24,8 39,17 39,31 24,40 9,31 9,17" fill="#1e3a8a" />
-          <path d="M15 31V17h4.2l6.6 8.8V17H30v14h-4.1l-6.7-9v9H15z" fill="#ffffff" />
+        <img id="appLogoImg" src="./logo.png" alt="Logo NitoPrint" />
+        <svg id="appLogoFallback" viewBox="0 0 120 120" width="40" height="40" style="display:none;">
+          <rect width="120" height="120" rx="18" fill="#ffffff" />
+          <path d="M26 84V24h14l32 37V24h14v60H72L40 47v37H26z" fill="#0f172a" />
+          <path d="M26 30c18 0 33 15 58 43h2V24H74v34L42 24H26v6z" fill="#0284c7" />
+          <path d="M26 42c16 4 31 19 48 42h12c-16-24-33-41-60-48v6z" fill="#ec4899" />
+          <path d="M62 24c12 3 22 14 24 30V24H62z" fill="#facc15" />
+          <path d="M44 64c4 6 4 11 0 15-4-4-4-9 0-15z" fill="#facc15" />
+          <text x="60" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#0284c7">PRINT</text>
+          <text x="60" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.8" fill="#0f172a">CETAK STRUK APA SAJA</text>
         </svg>
       </div>
       <div>
@@ -266,7 +270,6 @@
     </section>
   </main>
 
-  <!-- Pop-up dari Bawah (3 Pilihan: Transfer Bank, Token, Tagihan) -->
   <div class="sheet-backdrop" id="categorySheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
@@ -305,6 +308,20 @@
     let lastAutoPenerima = "";
     let totalManual = false;
     let sheetMode = null;
+
+    function syncLogoFallbackAndFavicon() {
+      const img = $("appLogoImg");
+      const svg = $("appLogoFallback");
+      const applySvgFavicon = () => {
+        img.style.display = "none";
+        svg.style.display = "block";
+        const xml = new XMLSerializer().serializeToString(svg);
+        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
+        $("appFavicon").href = url;
+      };
+      img.addEventListener("error", applySvgFavicon, { once: true });
+      if (img.complete && img.naturalWidth === 0) applySvgFavicon();
+    }
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
@@ -916,6 +933,7 @@
       }
     });
 
+    syncLogoFallbackAndFavicon();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     render();
   </script>
