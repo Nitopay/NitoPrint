@@ -11,36 +11,60 @@
   <style>
     :root {
       --blue: #1d4ed8;
+      --blue-dark: #1e3a8a;
       --orange: #f97316;
       --green: #059669;
-      --bg: #eef2f6;
+      --bg: #e9eff6;
       --line: #cbd5e1;
       --ink: #0f172a;
       --muted: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 56px; }
+    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 56px; }
+
+    /* Menu / Header Lebih Menarik */
     .topbar {
-      position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line);
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
+      position: sticky; top: 0; z-index: 20;
+      background: linear-gradient(135deg, var(--blue-dark), var(--blue));
+      color: #fff; padding: 11px 14px;
+      display: flex; align-items: center; justify-content: space-between;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 900; }
-    .badge {
-      width: 34px; height: 34px; border-radius: 10px; color: #fff; display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--blue), var(--orange)); font-size: 0.85rem;
+    .brand { display: flex; align-items: center; gap: 11px; }
+    .logo-box {
+      width: 40px; height: 40px; border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
     }
+    .brand-title { font-weight: 900; font-size: 1.02rem; letter-spacing: 0.2px; line-height: 1.1; }
+    .brand-sub { font-size: 0.68rem; color: #fed7aa; font-weight: 700; letter-spacing: 0.3px; }
+    .menu-right { display: flex; align-items: center; gap: 7px; }
+    .pill-btn {
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.14);
+      color: #fff; border-radius: 10px; padding: 7px 10px;
+      font-size: 0.75rem; font-weight: 800; cursor: pointer;
+    }
+    .pill-btn:active { transform: scale(0.98); }
+
     .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
     .upload {
-      width: 100%; border: none; border-radius: 14px; padding: 14px 16px; color: #fff; font-weight: 900;
-      background: linear-gradient(135deg, var(--blue), var(--orange)); cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
+      width: 100%; border: none; border-radius: 16px; padding: 14px 16px; color: #fff; font-weight: 900;
+      font-size: 0.96rem;
+      background: linear-gradient(135deg, var(--blue) 0%, #2563eb 48%, var(--orange) 100%);
+      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
+      margin-bottom: 12px; box-shadow: 0 10px 22px rgba(29, 78, 216, 0.22);
     }
+    .upload:active { transform: scale(0.99); }
+
     .stage {
-      background: #dce3ec; border-radius: 18px; padding: 18px 12px; display: flex; justify-content: center;
+      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
+      border-radius: 20px; padding: 18px 12px; display: flex; justify-content: center;
+      border: 1px solid #cbd5e1;
     }
     .receipt {
       width: 100%; max-width: 340px; background: #fff; color: #000; padding: 18px 16px 22px;
-      border-radius: 8px; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      border-radius: 10px; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
       font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.5;
     }
     .r-c { text-align: center; }
@@ -53,12 +77,17 @@
       border: 1.5px dashed #0f172a; border-radius: 6px; padding: 6px 8px; margin: 6px 0;
       background: #f8fafc;
     }
+
     .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
-    .btn { border: none; border-radius: 12px; padding: 11px 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
-    .btn-green { background: var(--green); color: #fff; }
-    .btn-orange { background: var(--orange); color: #fff; }
+    .btn { border: none; border-radius: 13px; padding: 12px 10px; font-weight: 800; font-size: 0.84rem; cursor: pointer; }
+    .btn-green { background: var(--green); color: #fff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.22); }
+    .btn-orange { background: var(--orange); color: #fff; box-shadow: 0 6px 14px rgba(249, 115, 22, 0.22); }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-    .card { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 13px; margin-top: 14px; }
+
+    .card {
+      background: #fff; border: 1px solid var(--line); border-radius: 16px; padding: 14px; margin-top: 14px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.05);
+    }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     input, select, textarea {
@@ -66,11 +95,11 @@
       font-size: 0.85rem; margin-bottom: 9px; background: #fff;
     }
     textarea { min-height: 76px; }
-    .status { font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
+    .status { font-size: 0.77rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
 
     /* Bottom Sheet Pop-up dari Bawah */
     .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); z-index: 60;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
@@ -84,10 +113,7 @@
       from { transform: translateY(100%); }
       to { transform: translateY(0); }
     }
-    .sheet-handle {
-      width: 42px; height: 4px; border-radius: 999px; background: #cbd5e1;
-      margin: 0 auto 12px;
-    }
+    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 12px; }
     .sheet-title { font-weight: 900; font-size: 1rem; margin-bottom: 2px; }
     .sheet-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
     .sheet-options { display: grid; gap: 9px; margin-bottom: 12px; }
@@ -104,15 +130,27 @@
 <body>
   <header class="topbar">
     <div class="brand">
-      <div class="badge">NP</div>
-      <div>NitoPrint</div>
+      <div class="logo-box" aria-hidden="true">
+        <svg viewBox="0 0 48 48" width="34" height="34">
+          <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="#f97316" />
+          <polygon points="24,8 39,17 39,31 24,40 9,31 9,17" fill="#1e3a8a" />
+          <path d="M15 31V17h4.2l6.6 8.8V17H30v14h-4.1l-6.7-9v9H15z" fill="#ffffff" />
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">NitoPrint</div>
+        <div class="brand-sub">THERMAL POS &amp; OCR</div>
+      </div>
     </div>
-    <button type="button" class="btn btn-outline" id="btnParse" style="padding:7px 10px;font-size:0.76rem;">Olah Teks</button>
+    <div class="menu-right">
+      <button type="button" class="pill-btn" id="btnParse">Olah Teks</button>
+      <button type="button" class="pill-btn" id="btnReset">Reset</button>
+    </div>
   </header>
 
   <main class="wrap">
     <button type="button" class="upload" id="btnUpload">
-      <span>Upload Screenshot Utuh (Tanpa Crop)</span>
+      <span>Upload struk</span>
       <span style="font-size:1.3rem;">+</span>
     </button>
     <input type="file" id="fileInput" accept="image/*" style="display:none;" />
@@ -123,8 +161,8 @@
 
     <div class="actions">
       <button type="button" class="btn btn-outline" id="btnCopy">Salin WA</button>
-      <button type="button" class="btn btn-green" id="btnShare">Bagikan PNG</button>
-      <button type="button" class="btn btn-orange" id="btnPrint">Cetak BT</button>
+      <button type="button" class="btn btn-green" id="btnShare">Bagikan</button>
+      <button type="button" class="btn btn-orange" id="btnPrint">Cetak struk</button>
     </div>
     <div class="status" id="status">Siap membaca screenshot mentah tanpa crop.</div>
 
@@ -209,7 +247,7 @@
           <input type="number" id="fJumlah" value="0" min="0" />
         </div>
         <div>
-          <label for="fAdmin">Biaya Admin (Rp)</label>
+          <label for="fAdmin">Admin Toko (Rp)</label>
           <input type="number" id="fAdmin" value="0" min="0" />
         </div>
       </div>
@@ -257,24 +295,9 @@
     const FOOTER_NOTE = "SIMPAN STRUK INI SEBAGAI BUKTI PEMBAYARAN YANG SAH";
 
     const CATEGORY_META = {
-      TRANSFER: {
-        title: "BUKTI TRANSAKSI",
-        printHeader: "BUKTI TRANSAKSI",
-        accLabel: "NO REKENING",
-        targetLabel: "PENERIMA"
-      },
-      TOKEN: {
-        title: "STRUK TOKEN PLN",
-        printHeader: "TOKEN LISTRIK PRABAYAR",
-        accLabel: "IDPEL / METER",
-        targetLabel: "PELANGGAN"
-      },
-      TAGIHAN: {
-        title: "STRUK PEMBAYARAN TAGIHAN",
-        printHeader: "STRUK PEMBAYARAN TAGIHAN",
-        accLabel: "NOMOR PELANGGAN",
-        targetLabel: "NAMA PELANGGAN"
-      }
+      TRANSFER: { title: "BUKTI TRANSAKSI", printHeader: "BUKTI TRANSAKSI", accLabel: "NO REKENING", targetLabel: "PENERIMA" },
+      TOKEN: { title: "STRUK TOKEN PLN", printHeader: "TOKEN LISTRIK PRABAYAR", accLabel: "IDPEL / METER", targetLabel: "PELANGGAN" },
+      TAGIHAN: { title: "STRUK PEMBAYARAN TAGIHAN", printHeader: "STRUK PEMBAYARAN TAGIHAN", accLabel: "NOMOR PELANGGAN", targetLabel: "NAMA PELANGGAN" }
     };
 
     let btChar = null;
@@ -287,20 +310,10 @@
 
     function openCategorySheet(mode, suggestedCat) {
       sheetMode = mode;
-      const active = ["TRANSFER", "TOKEN", "TAGIHAN"].includes(suggestedCat)
-        ? suggestedCat
-        : ($("fKategori").value || "TRANSFER");
-
-      $("sheetTitle").textContent = mode === "share"
-        ? "Pilih Style Struk untuk Bagikan PNG"
-        : "Pilih Style Struk Sebelum Upload";
-      $("sheetSub").textContent = mode === "share"
-        ? "Pilih format yang sesuai sebelum membuat gambar PNG."
-        : "Pilih kategori struk; e-wallet otomatis masuk ke Transfer Bank.";
-
-      document.querySelectorAll(".sheet-opt").forEach(btn => {
-        btn.classList.toggle("active", btn.dataset.cat === active);
-      });
+      const active = ["TRANSFER", "TOKEN", "TAGIHAN"].includes(suggestedCat) ? suggestedCat : ($("fKategori").value || "TRANSFER");
+      $("sheetTitle").textContent = mode === "share" ? "Pilih Style Struk untuk Bagikan" : "Pilih Style Struk Sebelum Upload";
+      $("sheetSub").textContent = mode === "share" ? "Pilih format yang sesuai sebelum membuat gambar PNG." : "Pilih kategori struk; e-wallet otomatis masuk ke Transfer Bank.";
+      document.querySelectorAll(".sheet-opt").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === active));
       $("categorySheet").classList.add("open");
     }
 
@@ -366,29 +379,15 @@
         .map(l => l.replace(/[|]/g, " ").replace(/\s+/g, " ").trim())
         .filter(Boolean)
         .filter(l => !/^(baru saja|bagikan|selesai|lihat detail transaksi|simpan bukti|unduh bukti)/i.test(l));
-
       const joined = lines.join("\n");
 
       const BANK_LIST = [
-        { key: "seabank", label: "SEABANK" },
-        { key: "blu", label: "BLU BCA" },
-        { key: "jago", label: "BANK JAGO" },
-        { key: "bca", label: "BCA" },
-        { key: "briva|bri", label: "BRI / BRIVA" },
-        { key: "livin|mandiri", label: "MANDIRI" },
-        { key: "wondr|bni", label: "BNI" },
-        { key: "byond|bsi", label: "BSI" },
-        { key: "cimb|octo", label: "CIMB NIAGA" },
-        { key: "permata", label: "PERMATA" },
-        { key: "danamon", label: "DANAMON" },
-        { key: "btn", label: "BTN" },
-        { key: "doku", label: "DOKU" },
-        { key: "shopeepay|spay", label: "SHOPEEPAY" },
-        { key: "gopay", label: "GOPAY" },
-        { key: "ovo", label: "OVO" },
-        { key: "dana", label: "DANA" },
-        { key: "linkaja", label: "LINKAJA" },
-        { key: "qris", label: "QRIS" }
+        { key: "seabank", label: "SEABANK" }, { key: "blu", label: "BLU BCA" }, { key: "jago", label: "BANK JAGO" },
+        { key: "bca", label: "BCA" }, { key: "briva|bri", label: "BRI / BRIVA" }, { key: "livin|mandiri", label: "MANDIRI" },
+        { key: "wondr|bni", label: "BNI" }, { key: "byond|bsi", label: "BSI" }, { key: "cimb|octo", label: "CIMB NIAGA" },
+        { key: "permata", label: "PERMATA" }, { key: "danamon", label: "DANAMON" }, { key: "btn", label: "BTN" },
+        { key: "doku", label: "DOKU" }, { key: "shopeepay|spay", label: "SHOPEEPAY" }, { key: "gopay", label: "GOPAY" },
+        { key: "ovo", label: "OVO" }, { key: "dana", label: "DANA" }, { key: "linkaja", label: "LINKAJA" }, { key: "qris", label: "QRIS" }
       ];
 
       const detectBank = (text) => {
@@ -417,30 +416,41 @@
 
       const kategori = forcedCategory || detectCategory(joined);
 
-      // Nominal, Admin & Total
       const tagPlnMatch = joined.match(/(?:rp\s*tag\s*pln|tagihan\s*pln|rp\s*tagihan)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
+      const adminBankMatch = joined.match(/(?:admin\s*bank|biaya\s*admin\s*bank)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
       const nominalLine = joined.match(/(?:nominal(?:\s*transfer)?|jumlah(?:\s*transfer)?|nilai\s*transaksi|tagihan|idr)\s*[:\-]?\s*(?:rp\.?\s*)?([\d.,]+)/i);
-      const adminLine = joined.match(/(?:admin\s*bank|biaya\s*admin(?:istrasi)?|biaya\s*transfer|admin(?:\s*fee)?)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
+      const adminLine = joined.match(/(?:biaya\s*admin(?:istrasi)?|biaya\s*transfer|admin(?:\s*fee)?)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
       const totalLine = joined.match(/(?:total\s*bayar|total(?:\s*transaksi|\s*pembayaran|\s*tagihan)?)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
 
-      let admin = 0;
-      if (adminLine) admin = /gratis|free/i.test(adminLine[0]) ? 0 : parseRp(adminLine[1] || "0");
-
       let jumlah = 0;
+      let admin = 0;
       let total = 0;
-      if (kategori === "TAGIHAN" && tagPlnMatch) {
-        jumlah = parseRp(tagPlnMatch[1]);
-        total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
-      } else if (nominalLine) {
-        jumlah = parseRp(nominalLine[1]);
-        total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
-      } else if (totalLine) {
-        total = parseRp(totalLine[1]);
-        jumlah = Math.max(0, total - admin);
+
+      if (kategori === "TAGIHAN") {
+        const tagPln = tagPlnMatch ? parseRp(tagPlnMatch[1]) : 0;
+        const adminBank = (adminBankMatch && !/gratis|free/i.test(adminBankMatch[0])) ? parseRp(adminBankMatch[1] || "0") : 0;
+        if (tagPln > 0 || adminBank > 0) {
+          jumlah = tagPln + adminBank;
+        } else if (totalLine) {
+          jumlah = parseRp(totalLine[1]);
+        } else if (nominalLine) {
+          jumlah = parseRp(nominalLine[1]);
+        }
+        admin = 0; // Khusus admin toko (diisi manual)
+        total = jumlah + admin;
       } else {
-        const amtMatch = joined.match(/(?:rp\.?|idr)\s*([\d]{1,3}(?:[.,][\d]{3})+(?:,\d{2})?)/i);
-        total = amtMatch ? parseRp(amtMatch[1]) : 0;
-        jumlah = Math.max(0, total - admin);
+        if (adminLine) admin = /gratis|free/i.test(adminLine[0]) ? 0 : parseRp(adminLine[1] || "0");
+        if (nominalLine) {
+          jumlah = parseRp(nominalLine[1]);
+          total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
+        } else if (totalLine) {
+          total = parseRp(totalLine[1]);
+          jumlah = Math.max(0, total - admin);
+        } else {
+          const amtMatch = joined.match(/(?:rp\.?|idr)\s*([\d]{1,3}(?:[.,][\d]{3})+(?:,\d{2})?)/i);
+          total = amtMatch ? parseRp(amtMatch[1]) : 0;
+          jumlah = Math.max(0, total - admin);
+        }
       }
 
       const anchorIdx = lines.findIndex(l => /^(tujuan|ke\s*rekening|rekening\s*tujuan|penerima|tujuan\s*transfer|transfer\s*ke|id\s*pelanggan|idpel|nomor\s*pelanggan)$/i.test(l));
@@ -489,10 +499,8 @@
       const tokenCode = kategori === "TOKEN" ? extractTokenCode(joined) : "";
       const periodeMatch = joined.match(/(?:bl\s*\/?\s*th|periode|tagihan\s*bulan)\s*[:\-]?\s*([A-Z]{3}\s*\d{2,4}|\d{4}[-/]\d{2}|[A-Za-z0-9 /-]{4,18})/i);
       const periode = periodeMatch ? periodeMatch[1].replace(/\s+/g, "").toUpperCase() : "";
-
       const tarifMatch = joined.match(/(?:tarif\s*\/?\s*daya|daya)\s*[:\-]?\s*([A-Z0-9]+\s*\/?\s*\d+\s*VA)/i);
       const tarif = tarifMatch ? tarifMatch[1].trim().toUpperCase() : "";
-
       const standMatch = joined.match(/(?:stand\s*meter)\s*[:\-]?\s*([\d-]{8,25})/i);
       const stand = standMatch ? standMatch[1].trim() : "";
 
@@ -500,7 +508,6 @@
         kategori === "TOKEN" ? "TOKEN PLN" :
         kategori === "TAGIHAN" ? (/pln|listrik/i.test(joined) ? "PLN TAGIHAN LISTRIK" : "BAYAR TAGIHAN") :
         (/qris/i.test(joined) ? "TRANSFER / QRIS" : "TRANSFER BANK");
-
       const status = /gagal|failed|batal|ditolak/i.test(joined) ? "GAGAL" : "SUKSES";
 
       return { tanggal, ref, kategori, tokenCode, periode, tarif, stand, transaksi, bank, rek, penerima, jumlah, admin, total, status };
@@ -617,9 +624,11 @@
       $("fTarif").value = p.tarif || "";
       $("fStand").value = p.stand || "";
       lastAutoPenerima = p.penerima;
-      $("fJumlah").value = p.jumlah;
-      $("fAdmin").value = p.admin;
-      $("fTotal").value = (Number(p.jumlah) || 0) + (Number(p.admin) || 0);
+      const j = Number(p.jumlah) || 0;
+      const a = Number(p.admin) || 0;
+      $("fJumlah").value = j;
+      $("fAdmin").value = a;
+      $("fTotal").value = j + a;
       $("fStatus").value = p.status;
       render();
     }
@@ -722,7 +731,6 @@
     async function runOcrForFile(file, chosenCategory) {
       $("status").textContent = "Membaca screenshot utuh (pass 1)...";
       const img = await loadImage(file);
-
       const c1 = makeCanvas(img, 0.16, "grayscale(1) contrast(1.35)");
       const r1 = await Tesseract.recognize(c1, "ind+eng");
       let txt = (r1.data.text || "").trim();
@@ -757,55 +765,29 @@
       ];
       if (d.kategori === "TOKEN") {
         lines.push(
-          `LAYANAN         : ${d.transaksi}`,
-          `IDPEL / METER   : ${d.rek}`,
-          `PELANGGAN       : ${d.penerima}`,
+          `LAYANAN         : ${d.transaksi}`, `IDPEL / METER   : ${d.rek}`, `PELANGGAN       : ${d.penerima}`,
           ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
-          `JUMLAH          : ${fmtRp(d.jumlah)}`,
-          `ADMIN           : ${fmtRp(d.admin)}`,
-          "--------------------------------",
-          `TOTAL           : ${fmtRp(d.total)}`,
-          `STATUS          : ${d.status}`,
-          "--------------------------------",
-          "TOKEN / STROOM",
-          d.tokenCode || "-"
+          `JUMLAH          : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`,
+          "--------------------------------", "TOKEN / STROOM", d.tokenCode || "-"
         );
       } else if (d.kategori === "TAGIHAN") {
         lines.push(
-          `JENIS LAYANAN   : ${d.transaksi}`,
-          `NOMOR PELANGGAN : ${d.rek}`,
-          `NAMA PELANGGAN  : ${d.penerima}`,
+          `JENIS LAYANAN   : ${d.transaksi}`, `NOMOR PELANGGAN : ${d.rek}`, `NAMA PELANGGAN  : ${d.penerima}`,
           `PERIODE         : ${d.periode || "-"}`,
           ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
           ...(d.stand ? [`STAND METER     : ${d.stand}`] : []),
-          "--------------------------------",
-          `TAGIHAN         : ${fmtRp(d.jumlah)}`,
-          `ADMIN           : ${fmtRp(d.admin)}`,
-          "--------------------------------",
-          `TOTAL           : ${fmtRp(d.total)}`,
-          `STATUS          : ${d.status}`
+          "--------------------------------", `TAGIHAN         : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`
         );
       } else {
         lines.push(
-          `TRANSAKSI       : ${d.transaksi}`,
-          `BANK TUJUAN     : ${d.bank}`,
-          `NO REKENING     : ${d.rek}`,
-          `PENERIMA        : ${d.penerima}`,
-          `JUMLAH          : ${fmtRp(d.jumlah)}`,
-          `ADMIN           : ${fmtRp(d.admin)}`,
-          "--------------------------------",
-          `TOTAL           : ${fmtRp(d.total)}`,
-          `STATUS          : ${d.status}`
+          `TRANSAKSI       : ${d.transaksi}`, `BANK TUJUAN     : ${d.bank}`, `NO REKENING     : ${d.rek}`,
+          `PENERIMA        : ${d.penerima}`, `JUMLAH          : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
+          "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`
         );
       }
-      lines.push(
-        "================================",
-        `** TRANSAKSI ${d.status} **`,
-        "TERIMA KASIH",
-        "SIMPAN STRUK INI SEBAGAI",
-        "BUKTI PEMBAYARAN YANG SAH",
-        `TID: ${d.tid}`
-      );
+      lines.push("================================", `** TRANSAKSI ${d.status} **`, "TERIMA KASIH", "SIMPAN STRUK INI SEBAGAI", "BUKTI PEMBAYARAN YANG SAH", `TID: ${d.tid}`);
 
       const c = document.createElement("canvas");
       c.width = 520;
@@ -838,9 +820,7 @@
     $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
     $("btnShare").addEventListener("click", () => openCategorySheet("share", $("fKategori").value));
     $("btnSheetCancel").addEventListener("click", closeCategorySheet);
-    $("categorySheet").addEventListener("click", (e) => {
-      if (e.target === $("categorySheet")) closeCategorySheet();
-    });
+    $("categorySheet").addEventListener("click", (e) => { if (e.target === $("categorySheet")) closeCategorySheet(); });
 
     document.querySelectorAll(".sheet-opt").forEach(btn => {
       btn.addEventListener("click", async () => {
@@ -866,27 +846,24 @@
       e.target.value = "";
     });
 
+    $("btnReset").addEventListener("click", () => {
+      totalManual = false;
+      ["fRef","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fRaw"].forEach(id => $(id).value = "");
+      $("fJumlah").value = 0; $("fAdmin").value = 0; $("fTotal").value = 0;
+      $("fStatus").value = "SUKSES";
+      $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      render();
+      $("status").textContent = "Form direset.";
+    });
+
     $("fPenerima").addEventListener("change", () => {
       if (lastAutoPenerima) saveFix(lastAutoPenerima, $("fPenerima").value);
       render();
     });
 
-    $("fJumlah").addEventListener("input", () => {
-      totalManual = false;
-      recalcTotalFromParts();
-      render();
-    });
-
-    $("fAdmin").addEventListener("input", () => {
-      totalManual = false;
-      recalcTotalFromParts();
-      render();
-    });
-
-    $("fTotal").addEventListener("input", () => {
-      totalManual = true;
-      render();
-    });
+    $("fJumlah").addEventListener("input", () => { totalManual = false; recalcTotalFromParts(); render(); });
+    $("fAdmin").addEventListener("input", () => { totalManual = false; recalcTotalFromParts(); render(); });
+    $("fTotal").addEventListener("input", () => { totalManual = true; render(); });
 
     ["fToko","fTid","fKategori","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
@@ -901,17 +878,11 @@
       const d = getData();
       const txt = [
         `*${d.toko}* - ${CATEGORY_META[d.kategori].title}`,
-        `Tanggal: ${d.tanggal}`,
-        `No Ref: ${d.ref}`,
-        `Layanan: ${d.transaksi}`,
-        `${CATEGORY_META[d.kategori].accLabel}: ${d.rek}`,
-        `${CATEGORY_META[d.kategori].targetLabel}: ${d.penerima}`,
+        `Tanggal: ${d.tanggal}`, `No Ref: ${d.ref}`, `Layanan: ${d.transaksi}`,
+        `${CATEGORY_META[d.kategori].accLabel}: ${d.rek}`, `${CATEGORY_META[d.kategori].targetLabel}: ${d.penerima}`,
         d.kategori === "TAGIHAN" && d.periode ? `Periode: ${d.periode}` : null,
         d.kategori === "TOKEN" && d.tokenCode ? `Token: *${d.tokenCode}*` : null,
-        `Total: *${fmtRp(d.total)}*`,
-        `Status: ${d.status}`,
-        FOOTER_NOTE,
-        `TID: ${d.tid}`
+        `Total: *${fmtRp(d.total)}*`, `Status: ${d.status}`, FOOTER_NOTE, `TID: ${d.tid}`
       ].filter(Boolean).join("\n");
       try { await navigator.clipboard.writeText(txt); } catch (_) {}
       $("status").textContent = "Teks struk disalin.";
@@ -920,10 +891,8 @@
     $("btnPrint").addEventListener("click", async () => {
       const d = getData();
       const BT_SERVICES = [
-        "000018f0-0000-1000-8000-00805f9b34fb",
-        "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
-        "49535343-fe7d-4ae5-8fa9-9fafd205e455",
-        "0000ffe0-0000-1000-8000-00805f9b34fb"
+        "000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+        "49535343-fe7d-4ae5-8fa9-9fafd205e455", "0000ffe0-0000-1000-8000-00805f9b34fb"
       ];
       if (!navigator.bluetooth) return alert("Browser tidak mendukung Web Bluetooth.");
       try {
