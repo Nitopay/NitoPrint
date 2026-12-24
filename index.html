@@ -5,7 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
   <title>NitoPrint - Auto Baca Tanpa Crop</title>
-  <link id="appFavicon" rel="icon" type="image/png" href="./logo.png" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=3" />
+  <link rel="apple-touch-icon" href="./Logo.png?v=3" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -130,7 +131,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="logo-box" aria-hidden="true">
-        <img id="appLogoImg" src="./logo.png" alt="Logo NitoPrint" />
+        <img id="appLogoImg" src="./Logo.png?v=3" alt="Logo NitoPrint" />
         <svg id="appLogoFallback" viewBox="0 0 120 120" width="40" height="40" style="display:none;">
           <rect width="120" height="120" rx="18" fill="#ffffff" />
           <path d="M26 84V24h14l32 37V24h14v60H72L40 47v37H26z" fill="#0f172a" />
@@ -932,6 +933,10 @@
         $("status").textContent = "Gagal cetak: " + err.message;
       }
     });
+
+    if ("serviceWorker" in navigator) {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
 
     syncLogoFallbackAndFavicon();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
