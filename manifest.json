@@ -1,6 +1,7 @@
 {
   "name": "NitoPrint",
   "short_name": "NitoPrint",
+  "description": "Cetak struk apa saja otomatis untuk transfer, e-wallet, token, dan tagihan.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -10,27 +11,12 @@
     {
       "src": "./Logo.png",
       "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     },
     {
       "src": "./Logo.png",
       "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
+      "type": "image/png"
     }
-  ],
-  "share_target": {
-    "action": "./index.html?shared=1",
-    "method": "POST",
-    "enctype": "multipart/form-data",
-    "params": {
-      "files": [
-        {
-          "name": "struk",
-          "accept": ["image/*"]
-        }
-      ]
-    }
-  }
+  ]
 }
