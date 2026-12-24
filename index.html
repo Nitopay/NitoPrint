@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
-  <title>NitoPrint - Struk Kasir</title>
+  <title>NitoPrint - Auto Baca Tanpa Crop</title>
   <link rel="icon" type="image/png" href="./logo.png" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
@@ -14,14 +14,12 @@
       --orange: #f97316;
       --green: #059669;
       --bg: #eef2f6;
-      --card: #ffffff;
       --line: #cbd5e1;
       --ink: #0f172a;
       --muted: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: var(--bg); color: var(--ink); padding-bottom: 40px; }
-
     .topbar {
       position: sticky; top: 0; z-index: 20; background: #fff; border-bottom: 1px solid var(--line);
       padding: 12px 14px; display: flex; align-items: center; justify-content: space-between;
@@ -32,72 +30,36 @@
       background: linear-gradient(135deg, var(--blue), var(--orange)); font-size: 0.85rem;
     }
     .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
-
     .upload {
       width: 100%; border: none; border-radius: 14px; padding: 14px 16px; color: #fff; font-weight: 900;
       background: linear-gradient(135deg, var(--blue), var(--orange)); cursor: pointer;
       display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px;
     }
-
     .stage {
-      background: #dbe3ec; border-radius: 18px; padding: 18px 12px; display: flex; justify-content: center;
+      background: #dce3ec; border-radius: 18px; padding: 18px 12px; display: flex; justify-content: center;
     }
-
-    /* Tampilan struk kasir */
-    .pos-receipt {
-      width: 100%; max-width: 340px; background: #fff; color: var(--ink);
-      border-radius: 10px 10px 2px 2px; padding: 18px 16px 22px;
-      box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
-      position: relative;
+    .receipt {
+      width: 100%; max-width: 340px; background: #fff; color: #000; padding: 18px 16px 22px;
+      border-radius: 8px; box-shadow: 0 12px 26px rgba(15, 23, 42, 0.14);
+      font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.5;
     }
-    .pos-receipt::after {
-      content: ""; position: absolute; left: 0; right: 0; bottom: -8px; height: 8px;
-      background: radial-gradient(circle at 6px 0, transparent 5px, #fff 5.5px) 0 0 / 12px 8px repeat-x;
-    }
-    .pos-head { text-align: center; padding-bottom: 10px; border-bottom: 1.5px dashed #94a3b8; }
-    .pos-store { font-size: 15px; font-weight: 900; letter-spacing: 0.4px; }
-    .pos-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
-    .pos-badge {
-      display: inline-block; margin-top: 6px; padding: 2px 10px; border-radius: 999px;
-      font-size: 10px; font-weight: 900; background: #ecfdf5; color: #047857; border: 1px solid #a7f3d0;
-    }
-    .pos-badge.fail { background: #fef2f2; color: #b91c1c; border-color: #fecaca; }
-
-    .pos-total-box {
-      margin: 12px 0; padding: 10px 12px; border-radius: 10px; background: #f8fafc;
-      border: 1px solid #e2e8f0; text-align: center;
-    }
-    .pos-total-label { font-size: 10px; font-weight: 800; color: var(--muted); letter-spacing: 0.6px; }
-    .pos-total-val { font-size: 21px; font-weight: 900; color: var(--ink); margin-top: 2px; font-variant-numeric: tabular-nums; }
-
-    .pos-rows { display: flex; flex-direction: column; gap: 6px; font-size: 12px; }
-    .pos-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
-    .pos-k { color: var(--muted); font-weight: 600; flex-shrink: 0; }
-    .pos-v { font-weight: 700; text-align: right; word-break: break-word; font-variant-numeric: tabular-nums; }
-    .pos-sep { border-top: 1.5px dashed #cbd5e1; margin: 10px 0; }
-
-    .pos-token {
-      margin: 10px 0; padding: 9px 10px; border-radius: 8px; border: 1.5px dashed var(--blue);
-      background: #eff6ff; text-align: center;
-    }
-    .pos-token-lbl { font-size: 10px; font-weight: 800; color: var(--blue); }
-    .pos-token-val { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; font-weight: 900; margin-top: 2px; letter-spacing: 0.5px; }
-
-    .pos-foot { text-align: center; font-size: 11px; color: var(--muted); margin-top: 10px; padding-top: 8px; border-top: 1.5px dashed #94a3b8; }
-
+    .r-c { text-align: center; }
+    .r-b { font-weight: 800; }
+    .r-hr { border-top: 1.5px dashed #64748b; margin: 8px 0; }
+    .r-row { display: grid; grid-template-columns: 112px 12px 1fr; gap: 4px; align-items: start; margin: 2px 0; }
+    .r-k { text-transform: uppercase; }
+    .r-v { font-weight: 800; word-break: break-word; }
     .actions { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn { border: none; border-radius: 12px; padding: 11px 10px; font-weight: 800; font-size: 0.82rem; cursor: pointer; }
     .btn-green { background: var(--green); color: #fff; }
     .btn-orange { background: var(--orange); color: #fff; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
-
-    .card { background: var(--card); border: 1px solid var(--line); border-radius: 15px; padding: 13px; margin-top: 14px; }
-    .card-title { font-size: 0.85rem; font-weight: 900; margin-bottom: 10px; }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 15px; padding: 13px; margin-top: 14px; }
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
-    input, select, textarea {
+    input, textarea {
       width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
-      font-size: 0.85rem; margin-bottom: 9px; background: #fff; color: var(--ink);
+      font-size: 0.85rem; margin-bottom: 9px;
     }
     textarea { min-height: 76px; }
     .status { font-size: 0.76rem; color: var(--muted); margin-top: 8px; }
@@ -114,13 +76,13 @@
 
   <main class="wrap">
     <button type="button" class="upload" id="btnUpload">
-      <span>Upload / Foto Struk (Auto Baca)</span>
+      <span>Upload Screenshot Utuh (Tanpa Crop)</span>
       <span style="font-size:1.3rem;">+</span>
     </button>
     <input type="file" id="fileInput" accept="image/*" style="display:none;" />
 
     <div class="stage">
-      <div class="pos-receipt" id="receiptPaper"></div>
+      <div class="receipt" id="receiptView"></div>
     </div>
 
     <div class="actions">
@@ -128,298 +90,294 @@
       <button type="button" class="btn btn-green" id="btnShare">Bagikan PNG</button>
       <button type="button" class="btn btn-orange" id="btnPrint">Cetak BT</button>
     </div>
-    <div class="status" id="status">Siap membaca gambar struk atau teks transaksi apa pun.</div>
+    <div class="status" id="status">Siap membaca screenshot mentah tanpa crop.</div>
 
     <section class="card">
-      <div class="card-title">Data Wajib Struk Kasir</div>
       <div class="grid-2">
         <div>
-          <label for="fOutlet">Nama Outlet / Kasir *</label>
-          <input id="fOutlet" value="NITOPRINT" />
+          <label for="fToko">Nama Outlet</label>
+          <input id="fToko" value="NITOPRINT CELL" />
         </div>
         <div>
-          <label for="fTanggal">Tanggal &amp; Jam *</label>
-          <input id="fTanggal" placeholder="20 Des 2026 21:37" />
+          <label for="fTid">TID Terminal</label>
+          <input id="fTid" value="NP01" />
         </div>
       </div>
-
       <div class="grid-2">
         <div>
-          <label for="fJenis">Jenis / Layanan *</label>
-          <input id="fJenis" value="TRANSAKSI" />
+          <label for="fTanggal">Tanggal &amp; Jam</label>
+          <input id="fTanggal" />
         </div>
         <div>
-          <label for="fStatus">Status *</label>
-          <select id="fStatus">
-            <option value="BERHASIL">BERHASIL</option>
-            <option value="PENDING">PENDING</option>
-            <option value="GAGAL">GAGAL</option>
-          </select>
+          <label for="fRef">No Ref</label>
+          <input id="fRef" />
         </div>
       </div>
-
       <div class="grid-2">
         <div>
-          <label for="fTujuan">Penerima / Pelanggan *</label>
-          <input id="fTujuan" placeholder="Nama tujuan" />
+          <label for="fTransaksi">Transaksi</label>
+          <input id="fTransaksi" value="TRANSFER BANK" />
         </div>
         <div>
-          <label for="fIdTujuan">No. Rek / HP / IDPEL</label>
-          <input id="fIdTujuan" placeholder="Opsional" />
+          <label for="fBank">Bank Tujuan</label>
+          <input id="fBank" />
         </div>
       </div>
-
-      <label for="fRef">No. Ref / Transaksi</label>
-      <input id="fRef" placeholder="Opsional" />
-
       <div class="grid-2">
         <div>
-          <label for="fNominal">Nominal / Tagihan *</label>
-          <input type="number" id="fNominal" value="0" min="0" />
+          <label for="fRek">No Rekening / VA</label>
+          <input id="fRek" />
         </div>
         <div>
-          <label for="fAdmin">Biaya Admin *</label>
+          <label for="fPenerima">Penerima</label>
+          <input id="fPenerima" />
+        </div>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="fJumlah">Jumlah (Rp)</label>
+          <input type="number" id="fJumlah" value="0" min="0" />
+        </div>
+        <div>
+          <label for="fAdmin">Biaya Admin (Rp)</label>
           <input type="number" id="fAdmin" value="0" min="0" />
         </div>
       </div>
-
-      <label for="fToken">Token 20 Digit / Kode (Jika Ada)</label>
-      <input id="fToken" placeholder="Otomatis terisi jika struk PLN/voucher" />
-
-      <label for="fCatatan">Catatan Tambahan (Opsional)</label>
-      <textarea id="fCatatan" placeholder="Catatan bebas dari hasil baca struk..."></textarea>
-
-      <label for="fRaw">Teks Sumber (OCR / Paste)</label>
-      <textarea id="fRaw" placeholder="Tempel teks transaksi lalu klik Olah Teks..."></textarea>
+      <div class="grid-2">
+        <div>
+          <label for="fTotal">Total (Rp)</label>
+          <input type="number" id="fTotal" value="0" min="0" />
+        </div>
+        <div>
+          <label for="fStatus">Status</label>
+          <input id="fStatus" value="SUKSES" />
+        </div>
+      </div>
+      <label for="fRaw">Teks OCR Mentah</label>
+      <textarea id="fRaw"></textarea>
     </section>
   </main>
 
   <script>
     const $ = (id) => document.getElementById(id);
+    const LEARN_KEY = "nitoprint_ocr_fixes_v1";
     let btChar = null;
+    let lastAutoPenerima = "";
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
-    const fmtRp = (n) => "Rp " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
+    const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
 
-    function moneyValue(str) {
-      const s = String(str || "").trim();
-      if (/^08\d{7,12}$/.test(s.replace(/\D+/g, ""))) return 0;
-      const clean = s.replace(/rp\.?/gi, "").trim();
-      if (/^\d{1,3}(\.\d{3})+(,\d+)?$/.test(clean)) return Number(clean.split(",")[0].replace(/\./g, ""));
-      if (/^\d{1,3}(,\d{3})+(\.\d+)?$/.test(clean)) return Number(clean.split(".")[0].replace(/,/g, ""));
-      const d = clean.replace(/\D+/g, "");
-      return d.length >= 14 ? 0 : (Number(d) || 0);
+    function loadFixes() {
+      try { return JSON.parse(localStorage.getItem(LEARN_KEY) || "{}"); } catch (_) { return {}; }
+    }
+    function saveFix(wrongVal, rightVal) {
+      const w = String(wrongVal || "").trim().toLowerCase();
+      const r = String(rightVal || "").trim().toUpperCase();
+      if (!w || !r || w === r.toLowerCase()) return;
+      const map = loadFixes();
+      map[w] = r;
+      localStorage.setItem(LEARN_KEY, JSON.stringify(map));
     }
 
-    function parseSmart(rawText) {
+    // Preprocessing ringan: buang area status bar & notifikasi atas secara otomatis (tanpa crop manual)
+    async function imageWithoutTopBanner(file) {
+      const img = await new Promise((resolve, reject) => {
+        const i = new Image();
+        i.onload = () => resolve(i);
+        i.onerror = reject;
+        i.src = URL.createObjectURL(file);
+      });
+      const skipTop = Math.round(img.height * 0.16);
+      const canvas = document.createElement("canvas");
+      canvas.width = img.width;
+      canvas.height = Math.max(100, img.height - skipTop);
+      const ctx = canvas.getContext("2d");
+      ctx.filter = "grayscale(1) contrast(1.35)";
+      ctx.drawImage(img, 0, skipTop, img.width, canvas.height, 0, 0, canvas.width, canvas.height);
+      URL.revokeObjectURL(img.src);
+      return canvas;
+    }
+
+    function parseRp(str) {
+      const clean = String(str || "").replace(/rp\.?/gi, "").replace(/,00\b/, "").trim();
+      const d = clean.replace(/\D+/g, "");
+      return Number(d) || 0;
+    }
+
+    function parseSmartNoCrop(rawText) {
+      const fixes = loadFixes();
       const lines = String(rawText || "")
         .replace(/\r/g, "")
         .split("\n")
         .map(l => l.replace(/[|]/g, " ").replace(/\s+/g, " ").trim())
         .filter(Boolean)
-        .filter(l => !/^(bagikan|selesai|kembali|unduh|simpan|cek mutasi|resi ini merupakan bukti)/i.test(l));
+        .filter(l => !/^(baru saja|bagikan|selesai|lihat detail transaksi)/i.test(l));
+
       const joined = lines.join("\n");
 
-      const tokMatch = joined.match(/\b(?:\d[\s-]*){20}\b/);
-      const token = tokMatch ? tokMatch[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ").trim() : "";
+      // Tanggal & jam utama (abaikan jam status bar)
+      const dt = joined.match(/(\d{1,2}\s+[A-Za-z]+\s+\d{4}),?\s*(\d{2}:\d{2})/);
+      const tanggal = dt ? `${dt[1]} ${dt[2]}` : new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
 
-      const refMatch = joined.match(/(?:no\.?\s*transaksi|no\.?\s*ref(?:erensi)?|ref|stan|trace)\s*[:=\-]?\s*([A-Z0-9]{7,26})/i);
-      const ref = refMatch ? refMatch[1] : "";
+      // No Ref
+      const ref = (joined.match(/no\.?\s*ref\s*[:\-]?\s*(\d{8,24})/i) || [])[1] || "";
 
-      const dtMatch = joined.match(/(\d{1,2}\s+[A-Za-z]{3,9}\s+\d{4}|\d{4}-\d{2}-\d{2}|\d{2}[\/\-]\d{2}[\/\-]\d{4})(?:[\s,]+([01]?\d|2[0-3])[:.]([0-5]\d))?/);
-      const tanggal = dtMatch ? [dtMatch[1], dtMatch[2] ? `${dtMatch[2].padStart(2,"0")}:${dtMatch[3]}` : ""].filter(Boolean).join(" ") : new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
+      // Nominal / Total utama
+      const amtMatch = joined.match(/total\s*transaksi\s*rp\s*([\d.,]+)/i) || joined.match(/rp\s*([\d]{1,3}(?:\.[\d]{3})+(?:,\d{2})?)/i);
+      const total = amtMatch ? parseRp(amtMatch[1]) : 0;
+      const admin = 0;
+      const jumlah = Math.max(0, total - admin);
 
-      const svcMatch = joined.match(/\b(seabank|brimo|briva|bri|bca|bni|mandiri|bsi|cimb|permata|dana|ovo|gopay|shopeepay|spay|linkaja|pln|pdam|bpjs|indihome)\b/i);
-      const jenis = token ? "TOKEN PLN" : (svcMatch ? svcMatch[1].toUpperCase() : "TRANSAKSI");
+      // Blok Tujuan (setelah kata "Tujuan", bukan "Sumber Dana")
+      const tujuanIdx = lines.findIndex(l => /^tujuan$/i.test(l));
+      const tujuanSlice = tujuanIdx >= 0 ? lines.slice(tujuanIdx + 1, tujuanIdx + 5) : lines;
 
-      let nominal = null, admin = null, total = null, tujuan = "", idTujuan = "";
-      const extra = [];
+      const rekMatch = tujuanSlice.join(" ").match(/\b(\d{10,20})\b/) || joined.match(/briva\s*(\d{10,20})/i);
+      const rek = rekMatch ? rekMatch[1] : "";
 
-      for (let i = 0; i < lines.length; i++) {
-        const line = lines[i];
-        const kv = line.match(/^([^:]{2,26})\s*[:\-]\s*(.+)$/);
-        const k = kv ? kv[1].trim().toLowerCase() : "";
-        const v = kv ? kv[2].trim() : line;
-
-        if (/gratis/i.test(line) && /(admin|biaya|transfer)/i.test(line)) { admin = 0; continue; }
-        if (/(admin|biaya\s*admin|biaya\s*transfer|adm)/i.test(k || line)) {
-          const n = moneyValue(v) || moneyValue(lines[i + 1] || "");
-          if (admin === null) admin = n;
-          continue;
-        }
-        if (/(total\s*bayar|jumlah\s*total|total\s*transaksi|total)/i.test(k || line)) {
-          const n = moneyValue(v) || moneyValue(lines[i + 1] || "");
-          if (n >= 100) total = n;
-          continue;
-        }
-        if (/(nominal|jumlah\s*transfer|tagihan|rp\s*stroom)/i.test(k || line)) {
-          const n = moneyValue(v) || moneyValue(lines[i + 1] || "");
-          if (n >= 100 && nominal === null) nominal = n;
-          continue;
-        }
-        if (/(penerima|tujuan|kepada|nama\s*pelanggan|ke)/i.test(k)) {
-          if (!tujuan && /[a-zA-Z]{2,}/.test(v)) { tujuan = v.toUpperCase(); continue; }
-        }
-        if (/(rek|rekening|idpel|no\.?\s*meter|no\.?\s*hp)/i.test(k)) {
-          if (!idTujuan && v) { idTujuan = v; continue; }
-        }
-        if (!token && kv && extra.length < 3) extra.push(`${kv[1].toUpperCase()}: ${kv[2]}`);
+      let penerima = "";
+      const ptLine = tujuanSlice.find(l => /\bPT\b/i.test(l)) || tujuanSlice.find(l => /[A-Za-z]{3,}/.test(l) && !/^\d+$/.test(l) && !/doku/i.test(l));
+      if (ptLine) {
+        penerima = ptLine.replace(/^ptbukuus\s*/i, "").replace(/\s+/g, " ").trim().toUpperCase();
       }
+      const lowerP = penerima.toLowerCase();
+      if (fixes[lowerP]) penerima = fixes[lowerP];
 
-      const moneyAll = [...joined.matchAll(/(?:rp\.?\s*)?\d{1,3}(?:[.\s]\d{3})+(?:,\d{1,2})?/gi)]
-        .map(m => moneyValue(m[0])).filter(n => n >= 1000 && n <= 999999999);
+      const bank = /doku/i.test(joined) ? "DOKU" : (/briva|bri/i.test(joined) ? "BRI / BRIVA" : "BANK");
+      const transaksi = /briva|transfer/i.test(joined) ? "TRANSFER BANK" : "TRANSAKSI";
+      const status = /gagal|failed/i.test(joined) ? "GAGAL" : "SUKSES";
 
-      if (admin === null) admin = 0;
-      if (nominal === null && total === null && moneyAll.length) nominal = Math.max(...moneyAll);
-      if (total === null) total = (nominal || 0) + admin;
-      if (nominal === null) nominal = Math.max(0, total - admin);
-      if (nominal === total && admin > 0) nominal = Math.max(0, total - admin);
-
-      const status = /(gagal|failed|batal)/i.test(joined) ? "GAGAL" : (/pending/i.test(joined) ? "PENDING" : "BERHASIL");
-      return { tanggal, jenis, status, tujuan: tujuan || "-", idTujuan, ref, nominal, admin, total, token, catatan: extra.join(" • ") };
+      return { tanggal, ref, transaksi, bank, rek, penerima, jumlah, admin, total, status };
     }
 
     function getData() {
-      const nominal = Math.max(0, Number($("fNominal").value) || 0);
+      const jumlah = Math.max(0, Number($("fJumlah").value) || 0);
       const admin = Math.max(0, Number($("fAdmin").value) || 0);
+      const totalInput = Number($("fTotal").value);
+      const total = totalInput > 0 ? totalInput : jumlah + admin;
       return {
-        outlet: ($("fOutlet").value || "NITOPRINT").trim().toUpperCase(),
+        toko: ($("fToko").value || "NITOPRINT CELL").trim().toUpperCase(),
+        tid: ($("fTid").value || "NP01").trim().toUpperCase(),
         tanggal: ($("fTanggal").value || "-").trim(),
-        jenis: ($("fJenis").value || "TRANSAKSI").trim().toUpperCase(),
-        status: ($("fStatus").value || "BERHASIL").trim().toUpperCase(),
-        tujuan: ($("fTujuan").value || "-").trim().toUpperCase(),
-        idTujuan: ($("fIdTujuan").value || "").trim(),
-        ref: ($("fRef").value || "").trim(),
-        nominal,
-        admin,
-        total: nominal + admin,
-        token: ($("fToken").value || "").trim(),
-        catatan: ($("fCatatan").value || "").trim()
+        ref: ($("fRef").value || "-").trim(),
+        transaksi: ($("fTransaksi").value || "TRANSFER BANK").trim().toUpperCase(),
+        bank: ($("fBank").value || "-").trim().toUpperCase(),
+        rek: ($("fRek").value || "-").trim(),
+        penerima: ($("fPenerima").value || "-").trim().toUpperCase(),
+        jumlah, admin, total,
+        status: ($("fStatus").value || "SUKSES").trim().toUpperCase()
       };
     }
 
-    function renderReceipt() {
+    function render() {
       const d = getData();
-      const badgeClass = d.status === "GAGAL" ? "pos-badge fail" : "pos-badge";
-      $("receiptPaper").innerHTML = `
-        <div class="pos-head">
-          <div class="pos-store">${esc(d.outlet)}</div>
-          <div class="pos-sub">${esc(d.tanggal)}</div>
-          <div class="${badgeClass}">${esc(d.status)}</div>
-        </div>
-        <div class="pos-total-box">
-          <div class="pos-total-label">TOTAL BAYAR</div>
-          <div class="pos-total-val">${fmtRp(d.total)}</div>
-        </div>
-        <div class="pos-rows">
-          <div class="pos-row"><span class="pos-k">Layanan</span><span class="pos-v">${esc(d.jenis)}</span></div>
-          <div class="pos-row"><span class="pos-k">Tujuan</span><span class="pos-v">${esc(d.tujuan)}</span></div>
-          ${d.idTujuan ? `<div class="pos-row"><span class="pos-k">No / ID</span><span class="pos-v">${esc(d.idTujuan)}</span></div>` : ""}
-          ${d.ref ? `<div class="pos-row"><span class="pos-k">No. Ref</span><span class="pos-v">${esc(d.ref)}</span></div>` : ""}
-        </div>
-        ${d.token ? `<div class="pos-token"><div class="pos-token-lbl">TOKEN / KODE</div><div class="pos-token-val">${esc(d.token)}</div></div>` : ""}
-        <div class="pos-sep"></div>
-        <div class="pos-rows">
-          <div class="pos-row"><span class="pos-k">Nominal</span><span class="pos-v">${fmtRp(d.nominal)}</span></div>
-          <div class="pos-row"><span class="pos-k">Admin</span><span class="pos-v">${fmtRp(d.admin)}</span></div>
-        </div>
-        ${d.catatan ? `<div class="pos-sub" style="margin-top:8px;text-align:center;">${esc(d.catatan)}</div>` : ""}
-        <div class="pos-foot">Simpan struk ini sebagai bukti transaksi</div>
+      const row = (k, v) => `<div class="r-row"><span class="r-k">${esc(k)}</span><span>:</span><span class="r-v">${esc(v)}</span></div>`;
+      $("receiptView").innerHTML = `
+        <div class="r-c r-b" style="font-size:14px;">${esc(d.toko)}</div>
+        <div class="r-c r-b" style="margin-top:6px;">BUKTI TRANSAKSI</div>
+        <div class="r-c" style="margin-bottom:8px;">${esc(d.tanggal)}</div>
+        ${row("TID TERMINAL", d.tid)}
+        ${row("NO REF", d.ref)}
+        <div class="r-hr"></div>
+        ${row("TRANSAKSI", d.transaksi)}
+        ${row("BANK TUJUAN", d.bank)}
+        ${row("NO REKENING", d.rek)}
+        ${row("PENERIMA", d.penerima)}
+        ${row("JUMLAH", fmtRp(d.jumlah))}
+        ${row("BIAYA ADMIN", fmtRp(d.admin))}
+        ${row("TOTAL", fmtRp(d.total))}
+        ${row("STATUS", d.status)}
+        <div class="r-hr"></div>
+        <div class="r-c r-b">TERIMA KASIH</div>
       `;
     }
 
-    function applyData(p) {
+    function applyParsed(p) {
       $("fTanggal").value = p.tanggal;
-      $("fJenis").value = p.jenis;
-      $("fStatus").value = p.status;
-      $("fTujuan").value = p.tujuan;
-      $("fIdTujuan").value = p.idTujuan;
       $("fRef").value = p.ref;
-      $("fNominal").value = p.nominal;
+      $("fTransaksi").value = p.transaksi;
+      $("fBank").value = p.bank;
+      $("fRek").value = p.rek;
+      $("fPenerima").value = p.penerima;
+      lastAutoPenerima = p.penerima;
+      $("fJumlah").value = p.jumlah;
       $("fAdmin").value = p.admin;
-      $("fToken").value = p.token;
-      $("fCatatan").value = p.catatan;
-      renderReceipt();
+      $("fTotal").value = p.total;
+      $("fStatus").value = p.status;
+      render();
     }
 
-    ["fOutlet","fTanggal","fJenis","fStatus","fTujuan","fIdTujuan","fRef","fNominal","fAdmin","fToken","fCatatan"]
-      .forEach(id => $(id).addEventListener("input", renderReceipt));
+    $("fPenerima").addEventListener("change", () => {
+      if (lastAutoPenerima) saveFix(lastAutoPenerima, $("fPenerima").value);
+      render();
+    });
+
+    ["fToko","fTid","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fJumlah","fAdmin","fTotal","fStatus"]
+      .forEach(id => $(id).addEventListener("input", render));
 
     $("btnParse").addEventListener("click", () => {
       if (!$("fRaw").value.trim()) return alert("Tempel teks transaksi dulu.");
-      applyData(parseSmart($("fRaw").value));
-      $("status").textContent = "Data struk kasir terisi otomatis.";
+      applyParsed(parseSmartNoCrop($("fRaw").value));
+      $("status").textContent = "Teks diolah otomatis.";
     });
 
     $("btnUpload").addEventListener("click", () => $("fileInput").click());
     $("fileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      $("status").textContent = "Membaca gambar struk...";
-      const res = await Tesseract.recognize(file, "ind+eng");
+      $("status").textContent = "Membaca screenshot utuh (auto-skip notifikasi)...";
+      const canvas = await imageWithoutTopBanner(file);
+      const res = await Tesseract.recognize(canvas, "ind+eng");
       const txt = (res.data.text || "").trim();
       $("fRaw").value = txt;
-      applyData(parseSmart(txt));
-      $("status").textContent = "Selesai dibaca & ditata rapi.";
+      applyParsed(parseSmartNoCrop(txt));
+      $("status").textContent = "Selesai dibaca & ditata ala TRFBT.";
     });
 
     $("btnCopy").addEventListener("click", async () => {
       const d = getData();
-      const lines = [
-        `*${d.outlet}* (${d.status})`,
-        d.tanggal,
-        `Layanan: ${d.jenis}`,
-        `Tujuan: ${d.tujuan}` + (d.idTujuan ? ` (${d.idTujuan})` : ""),
-        d.ref ? `Ref: ${d.ref}` : "",
-        d.token ? `Token: *${d.token}*` : "",
-        `Nominal: ${fmtRp(d.nominal)}`,
-        `Admin: ${fmtRp(d.admin)}`,
-        `Total: *${fmtRp(d.total)}*`
-      ].filter(Boolean).join("\n");
-      try { await navigator.clipboard.writeText(lines); } catch (_) {}
-      $("status").textContent = "Teks struk disalin untuk WA.";
+      const txt = [
+        `*${d.toko}* - BUKTI TRANSAKSI`,
+        `Tanggal: ${d.tanggal}`,
+        `No Ref: ${d.ref}`,
+        `Bank Tujuan: ${d.bank}`,
+        `No Rekening: ${d.rek}`,
+        `Penerima: ${d.penerima}`,
+        `Total: *${fmtRp(d.total)}*`,
+        `Status: ${d.status}`
+      ].join("\n");
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      $("status").textContent = "Teks struk disalin.";
     });
 
     $("btnShare").addEventListener("click", async () => {
       const d = getData();
-      const c = document.createElement("canvas");
-      c.width = 520; c.height = 680;
-      const ctx = c.getContext("2d");
-      ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, c.width, c.height);
-      ctx.fillStyle = "#0f172a"; ctx.textAlign = "center";
-      ctx.font = "bold 28px system-ui, sans-serif"; ctx.fillText(d.outlet, 260, 56);
-      ctx.fillStyle = "#64748b"; ctx.font = "600 18px system-ui, sans-serif"; ctx.fillText(`${d.tanggal} • ${d.status}`, 260, 88);
-
-      ctx.fillStyle = "#f8fafc"; ctx.fillRect(36, 112, 448, 96);
-      ctx.strokeStyle = "#cbd5e1"; ctx.strokeRect(36, 112, 448, 96);
-      ctx.fillStyle = "#64748b"; ctx.font = "bold 15px system-ui, sans-serif"; ctx.fillText("TOTAL BAYAR", 260, 144);
-      ctx.fillStyle = "#0f172a"; ctx.font = "900 36px system-ui, sans-serif"; ctx.fillText(fmtRp(d.total), 260, 190);
-
-      const rows = [
-        ["Layanan", d.jenis],
-        ["Tujuan", d.tujuan],
-        ...(d.idTujuan ? [["No / ID", d.idTujuan]] : []),
-        ...(d.ref ? [["No. Ref", d.ref]] : []),
-        ...(d.token ? [["Token", d.token]] : []),
-        ["Nominal", fmtRp(d.nominal)],
-        ["Admin", fmtRp(d.admin)]
+      const lines = [
+        d.toko, "BUKTI TRANSAKSI", d.tanggal,
+        `TID TERMINAL : ${d.tid}`, `NO REF       : ${d.ref}`,
+        "--------------------------------",
+        `TRANSAKSI    : ${d.transaksi}`, `BANK TUJUAN  : ${d.bank}`,
+        `NO REKENING  : ${d.rek}`, `PENERIMA     : ${d.penerima}`,
+        `JUMLAH       : ${fmtRp(d.jumlah)}`, `BIAYA ADMIN  : ${fmtRp(d.admin)}`,
+        `TOTAL        : ${fmtRp(d.total)}`, `STATUS       : ${d.status}`,
+        "--------------------------------", "TERIMA KASIH"
       ];
-      let y = 252;
-      rows.forEach(([k, v]) => {
-        ctx.textAlign = "left"; ctx.fillStyle = "#64748b"; ctx.font = "600 20px system-ui, sans-serif"; ctx.fillText(k, 40, y);
-        ctx.textAlign = "right"; ctx.fillStyle = "#0f172a"; ctx.font = "bold 20px system-ui, sans-serif"; ctx.fillText(v, 480, y);
-        y += 42;
+      const c = document.createElement("canvas");
+      c.width = 460; c.height = 60 + lines.length * 28;
+      const ctx = c.getContext("2d");
+      ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+      ctx.fillStyle = "#000"; ctx.font = 'bold 17px "Courier New", monospace';
+      lines.forEach((l, i) => {
+        if (i < 3 || i >= lines.length - 1) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, 40 + i * 28); }
+        else { ctx.textAlign = "left"; ctx.fillText(l, 22, 40 + i * 28); }
       });
-      ctx.textAlign = "center"; ctx.fillStyle = "#64748b"; ctx.font = "16px system-ui, sans-serif";
-      ctx.fillText("Simpan struk ini sebagai bukti transaksi", 260, 625);
-
       const blob = await new Promise(r => c.toBlob(r, "image/png"));
-      const file = new File([blob], "struk-kasir.png", { type: "image/png" });
+      const file = new File([blob], "struk-nitoprint.png", { type: "image/png" });
       if (navigator.canShare && navigator.canShare({ files: [file] })) {
-        try { await navigator.share({ files: [file], title: d.outlet }); return; } catch (_) {}
+        try { await navigator.share({ files: [file], title: d.toko }); return; } catch (_) {}
       }
       const url = URL.createObjectURL(blob);
-      const a = document.createElement("a"); a.href = url; a.download = "struk-kasir.png"; a.click();
+      const a = document.createElement("a"); a.href = url; a.download = "struk-nitoprint.png"; a.click();
       setTimeout(() => URL.revokeObjectURL(url), 2000);
     });
 
@@ -443,36 +401,30 @@
           if (!btChar) throw new Error("Printer tidak kompatibel.");
         }
         const text = [
-          d.outlet,
-          `${d.tanggal} | ${d.status}`,
-          "================================",
-          `TOTAL: ${fmtRp(d.total)}`,
+          d.toko, "BUKTI TRANSAKSI", d.tanggal,
+          `TID : ${d.tid}`, `REF : ${d.ref}`,
           "--------------------------------",
-          `Layanan : ${d.jenis}`,
-          `Tujuan  : ${d.tujuan}`,
-          d.idTujuan ? `No/ID   : ${d.idTujuan}` : "",
-          d.ref ? `Ref     : ${d.ref}` : "",
-          d.token ? `Token   : ${d.token}` : "",
-          `Nominal : ${fmtRp(d.nominal)}`,
-          `Admin   : ${fmtRp(d.admin)}`,
-          "================================",
-          "Simpan struk sebagai bukti\n\n\n"
-        ].filter(Boolean).join("\n");
+          `TRX : ${d.transaksi}`, `BANK: ${d.bank}`,
+          `REK : ${d.rek}`, `KE  : ${d.penerima}`,
+          `JML : ${fmtRp(d.jumlah)}`, `ADM : ${fmtRp(d.admin)}`,
+          `TOT : ${fmtRp(d.total)}`, `STAT: ${d.status}`,
+          "--------------------------------", "TERIMA KASIH\n\n\n"
+        ].join("\n");
         const bytes = new Uint8Array([...new Uint8Array([0x1b, 0x40]), ...new TextEncoder().encode(text)]);
         for (let i = 0; i < bytes.length; i += 120) {
           const chunk = bytes.slice(i, i + 120);
           if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
           else await btChar.writeValue(chunk);
         }
-        $("status").textContent = "Struk kasir terkirim ke printer BT.";
+        $("status").textContent = "Terkirim ke printer Bluetooth.";
       } catch (err) {
         btChar = null;
         $("status").textContent = "Gagal cetak: " + err.message;
       }
     });
 
-    $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "medium", timeStyle: "short" });
-    renderReceipt();
+    $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+    render();
   </script>
 </body>
 </html>
