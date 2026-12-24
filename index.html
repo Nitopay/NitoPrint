@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
   <title>NitoPrint - Auto Baca Tanpa Crop</title>
-  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=5" />
-  <link rel="apple-touch-icon" href="./Logo.png?v=5" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=6" />
+  <link rel="apple-touch-icon" href="./Logo.png?v=6" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -49,6 +49,22 @@
     .pill-btn:active { transform: scale(0.98); }
 
     .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+    .apk-banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #fff; border: 1.5px solid #93c5fd; border-radius: 16px;
+      padding: 12px 14px; margin-bottom: 12px;
+      box-shadow: 0 6px 16px rgba(29, 78, 216, 0.08);
+    }
+    .apk-meta strong { display: block; font-size: 0.88rem; color: var(--blue-dark); }
+    .apk-meta span { display: block; font-size: 0.72rem; color: var(--muted); }
+    .apk-dl {
+      text-decoration: none; white-space: nowrap;
+      background: linear-gradient(135deg, var(--green), #047857);
+      color: #fff; font-weight: 800; font-size: 0.8rem;
+      padding: 10px 13px; border-radius: 12px;
+      box-shadow: 0 6px 14px rgba(5, 150, 105, 0.24);
+    }
+
     .upload {
       width: 100%; border: none; border-radius: 16px; padding: 14px 16px; color: #fff; font-weight: 900;
       font-size: 0.96rem;
@@ -156,7 +172,7 @@
   <header class="topbar">
     <div class="brand">
       <div class="logo-box" aria-hidden="true">
-        <img id="appLogoImg" src="./Logo.png?v=5" alt="Logo NitoPrint" />
+        <img id="appLogoImg" src="./Logo.png?v=6" alt="Logo NitoPrint" />
         <svg id="appLogoFallback" viewBox="0 0 120 120" width="40" height="40" style="display:none;">
           <path d="M26 84V24h14l32 37V24h14v60H72L40 47v37H26z" fill="#0f172a" />
           <path d="M26 30c18 0 33 15 58 43h2V24H74v34L42 24H26v6z" fill="#0284c7" />
@@ -179,6 +195,16 @@
   </header>
 
   <main class="wrap">
+    <div class="apk-banner">
+      <div class="apk-meta">
+        <strong>Aplikasi Android (APK)</strong>
+        <span>Install APK agar muncul di menu Bagikan m-banking &amp; e-wallet.</span>
+      </div>
+      <a class="apk-dl" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/latest/download/NitoPrint.apk" download="NitoPrint.apk">
+        Download APK
+      </a>
+    </div>
+
     <button type="button" class="upload" id="btnUpload">
       <span>Upload struk</span>
       <span style="font-size:1.3rem;">+</span>
@@ -329,6 +355,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const LEARN_KEY = "nitoprint_ocr_fixes_v1";
+    const SHARED_CACHE = "nitoprint-shared";
     const FOOTER_NOTE = "SIMPAN STRUK INI SEBAGAI BUKTI PEMBAYARAN YANG SAH";
 
     const CATEGORY_META = {
@@ -350,14 +377,11 @@
     ];
 
     const BANK_LIST = [
-      // BUMN / Himbara
       { key: "mandiri|livin", label: "MANDIRI" },
       { key: "briva|bri", label: "BRI" },
       { key: "bni|wondr", label: "BNI" },
       { key: "btn", label: "BTN" },
       { key: "bsi|byond", label: "BSI" },
-
-      // BPD Seluruh Indonesia
       { key: "aceh", label: "BANK ACEH" },
       { key: "sumut", label: "BANK SUMUT" },
       { key: "nagari", label: "BANK NAGARI" },
@@ -387,8 +411,6 @@
       { key: "sultra", label: "BANK SULTRA" },
       { key: "maluku", label: "BANK MALUKU MALUT" },
       { key: "papua", label: "BANK PAPUA" },
-
-      // Swasta Nasional & Bank Digital
       { key: "\\bbca\\b", label: "BCA" },
       { key: "\\bblu\\b", label: "BLU BCA" },
       { key: "seabank", label: "SEABANK" },
@@ -973,6 +995,23 @@
       }
     }
 
+    async function checkSharedImageOnLaunch() {
+      const params = new URLSearchParams(location.search);
+      if (params.get("has_shared") !== "1" || !("caches" in window)) return;
+      try {
+        const cache = await caches.open(SHARED_CACHE);
+        const res = await cache.match("latest-shared-image");
+        if (!res) return;
+        const blob = await res.blob();
+        await cache.delete("latest-shared-image");
+        history.replaceState({}, "", "./index.html");
+        const file = new File([blob], "shared-struk.png", { type: blob.type || "image/png" });
+        await runOcrForFile(file, "TRANSFER");
+      } catch (err) {
+        $("status").textContent = "Gagal memuat gambar kiriman: " + err.message;
+      }
+    }
+
     $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
     $("btnShare").addEventListener("click", () => openCategorySheet("share", $("fKategori").value));
     $("btnSheetCancel").addEventListener("click", closeCategorySheet);
@@ -1099,6 +1138,7 @@
     syncLogoFallbackAndFavicon();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     render();
+    checkSharedImageOnLaunch();
   </script>
 </body>
 </html>
