@@ -161,6 +161,7 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const LEARN_KEY = "nitoprint_ocr_fixes_v1";
+    const FOOTER_NOTE = "SIMPAN STRUK INI SEBAGAI BUKTI PEMBAYARAN YANG SAH";
     let btChar = null;
     let lastAutoPenerima = "";
     let totalManual = false;
@@ -312,6 +313,7 @@
         ${row("STATUS", d.status)}
         <div class="r-hr"></div>
         <div class="r-c r-b">TERIMA KASIH</div>
+        <div class="r-c" style="font-size:10.5px;margin-top:4px;">${esc(FOOTER_NOTE)}</div>
       `;
     }
 
@@ -374,10 +376,17 @@
       pushTxt(d.tanggal + "\n");
       pushTxt("--------------------------------\n");
 
-      pushCmd(...ALIGN_L, ...SIZE_TALL);
-      pushTxt(`TID : ${d.tid}\n`);
-      pushTxt(`REF : ${d.ref}\n`);
-      pushCmd(...SIZE_NORMAL);
+      pushCmd(...ALIGN_L, ...SIZE_NORMAL);
+      const topRows = [
+        ["TID", d.tid],
+        ["REF", d.ref]
+      ];
+      for (const [k, v] of topRows) {
+        const prefix = `${k.padEnd(4, " ")}: `;
+        wrapText(v, 32 - prefix.length).forEach((part, idx) => {
+          pushTxt((idx === 0 ? prefix : "      ") + part + "\n");
+        });
+      }
       pushTxt("--------------------------------\n");
 
       const rows = [
@@ -390,7 +399,6 @@
         ["STAT", d.status]
       ];
 
-      pushCmd(...SIZE_TALL);
       for (const [k, v] of rows) {
         const prefix = `${k.padEnd(4, " ")}: `;
         const wrapped = wrapText(v, 32 - prefix.length);
@@ -400,12 +408,13 @@
       }
 
       pushTxt("--------------------------------\n");
-      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_BIG);
-      pushTxt("TOTAL\n");
-      wrapText(fmtRp(d.total), 16).forEach(l => pushTxt(l + "\n"));
+      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_TALL);
+      pushTxt(`TOTAL : ${fmtRp(d.total)}\n`);
       pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
       pushTxt("--------------------------------\n");
-      pushTxt("TERIMA KASIH\n\n\n");
+      pushTxt("TERIMA KASIH\n");
+      wrapText(FOOTER_NOTE, 32).forEach(l => pushTxt(l + "\n"));
+      pushTxt("\n\n\n");
 
       const totalLen = chunks.reduce((acc, u) => acc + u.length, 0);
       const out = new Uint8Array(totalLen);
@@ -485,7 +494,8 @@
         `Jumlah: ${fmtRp(d.jumlah)}`,
         `Biaya Admin: ${fmtRp(d.admin)}`,
         `Total: *${fmtRp(d.total)}*`,
-        `Status: ${d.status}`
+        `Status: ${d.status}`,
+        FOOTER_NOTE
       ].join("\n");
       try { await navigator.clipboard.writeText(txt); } catch (_) {}
       $("status").textContent = "Teks struk disalin.";
@@ -501,7 +511,8 @@
         `NO REKENING  : ${d.rek}`, `PENERIMA     : ${d.penerima}`,
         `JUMLAH       : ${fmtRp(d.jumlah)}`, `BIAYA ADMIN  : ${fmtRp(d.admin)}`,
         `TOTAL        : ${fmtRp(d.total)}`, `STATUS       : ${d.status}`,
-        "--------------------------------", "TERIMA KASIH"
+        "--------------------------------", "TERIMA KASIH",
+        "SIMPAN STRUK INI SEBAGAI", "BUKTI PEMBAYARAN YANG SAH"
       ];
       const c = document.createElement("canvas");
       c.width = 460; c.height = 60 + lines.length * 28;
@@ -509,7 +520,7 @@
       ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
       ctx.fillStyle = "#000"; ctx.font = 'bold 17px "Courier New", monospace';
       lines.forEach((l, i) => {
-        if (i < 3 || i >= lines.length - 1) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, 40 + i * 28); }
+        if (i < 3 || i >= lines.length - 3) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, 40 + i * 28); }
         else { ctx.textAlign = "left"; ctx.fillText(l, 22, 40 + i * 28); }
       });
       const blob = await new Promise(r => c.toBlob(r, "image/png"));
