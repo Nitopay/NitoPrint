@@ -22,7 +22,6 @@
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 56px; }
 
-    /* Menu / Header Lebih Menarik */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--blue-dark), var(--blue));
@@ -32,10 +31,11 @@
     }
     .brand { display: flex; align-items: center; gap: 11px; }
     .logo-box {
-      width: 40px; height: 40px; border-radius: 12px;
-      background: rgba(255, 255, 255, 0.14); border: 1px solid rgba(255, 255, 255, 0.25);
+      width: 42px; height: 42px; border-radius: 12px;
+      background: #ffffff; border: 1px solid rgba(255, 255, 255, 0.35);
       display: grid; place-items: center; overflow: hidden; flex-shrink: 0;
     }
+    .logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
     .brand-title { font-weight: 900; font-size: 1.02rem; letter-spacing: 0.2px; line-height: 1.1; }
     .brand-sub { font-size: 0.68rem; color: #fed7aa; font-weight: 700; letter-spacing: 0.3px; }
     .menu-right { display: flex; align-items: center; gap: 7px; }
@@ -131,7 +131,8 @@
   <header class="topbar">
     <div class="brand">
       <div class="logo-box" aria-hidden="true">
-        <svg viewBox="0 0 48 48" width="34" height="34">
+        <img id="appLogoImg" src="./logo.png" alt="Logo NitoPrint" onerror="this.style.display='none';document.getElementById('appLogoFallback').style.display='block';" />
+        <svg id="appLogoFallback" viewBox="0 0 48 48" width="34" height="34" style="display:none;">
           <polygon points="24,3 43,14 43,34 24,45 5,34 5,14" fill="#f97316" />
           <polygon points="24,8 39,17 39,31 24,40 9,31 9,17" fill="#1e3a8a" />
           <path d="M15 31V17h4.2l6.6 8.8V17H30v14h-4.1l-6.7-9v9H15z" fill="#ffffff" />
@@ -139,7 +140,7 @@
       </div>
       <div>
         <div class="brand-title">NitoPrint</div>
-        <div class="brand-sub">THERMAL POS &amp; OCR</div>
+        <div class="brand-sub">CETAK STRUK APA SAJA</div>
       </div>
     </div>
     <div class="menu-right">
@@ -169,8 +170,8 @@
     <section class="card">
       <div class="grid-2">
         <div>
-          <label for="fToko">Nama Outlet</label>
-          <input id="fToko" value="NITOPRINT CELL" />
+          <label for="fToko">Nama Cetak</label>
+          <input id="fToko" value="NitoPrint" />
         </div>
         <div>
           <label for="fTid">TID Terminal</label>
@@ -429,14 +430,10 @@
       if (kategori === "TAGIHAN") {
         const tagPln = tagPlnMatch ? parseRp(tagPlnMatch[1]) : 0;
         const adminBank = (adminBankMatch && !/gratis|free/i.test(adminBankMatch[0])) ? parseRp(adminBankMatch[1] || "0") : 0;
-        if (tagPln > 0 || adminBank > 0) {
-          jumlah = tagPln + adminBank;
-        } else if (totalLine) {
-          jumlah = parseRp(totalLine[1]);
-        } else if (nominalLine) {
-          jumlah = parseRp(nominalLine[1]);
-        }
-        admin = 0; // Khusus admin toko (diisi manual)
+        if (tagPln > 0 || adminBank > 0) jumlah = tagPln + adminBank;
+        else if (totalLine) jumlah = parseRp(totalLine[1]);
+        else if (nominalLine) jumlah = parseRp(nominalLine[1]);
+        admin = 0;
         total = jumlah + admin;
       } else {
         if (adminLine) admin = /gratis|free/i.test(adminLine[0]) ? 0 : parseRp(adminLine[1] || "0");
@@ -524,7 +521,7 @@
       const admin = Math.max(0, Number($("fAdmin").value) || 0);
       const total = totalManual ? Math.max(0, Number($("fTotal").value) || 0) : jumlah + admin;
       return {
-        toko: ($("fToko").value || "NITOPRINT CELL").trim().toUpperCase(),
+        toko: ($("fToko").value || "NitoPrint").trim(),
         tid: ($("fTid").value || "NP01").trim().toUpperCase(),
         kategori: $("fKategori").value || "TRANSFER",
         tanggal: ($("fTanggal").value || "-").trim(),
@@ -848,6 +845,7 @@
 
     $("btnReset").addEventListener("click", () => {
       totalManual = false;
+      $("fToko").value = "NitoPrint";
       ["fRef","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fRaw"].forEach(id => $(id).value = "");
       $("fJumlah").value = 0; $("fAdmin").value = 0; $("fTotal").value = 0;
       $("fStatus").value = "SUKSES";
