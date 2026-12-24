@@ -1,4 +1,4 @@
-const CACHE_NAME = "nitoprint-cache-v3";
+const CACHE_NAME = "nitoprint-cache-v4";
 const ASSETS = [
   "./",
   "./index.html",
