@@ -1051,6 +1051,11 @@
     }
 
     window.onNitoPrintShared = handleNativeSharePayload;
+    window.onNativePrintResult = (ok, message) => {
+      setLoading(false);
+      $("status").textContent = message;
+      if (!ok) alert(message);
+    };
     window.addEventListener("nitoprint-shared-image", (e) => {
       handleNativeSharePayload(e && e.detail ? e.detail : null);
     });
@@ -1122,6 +1127,16 @@
         });
 
         const blob = await new Promise(r => c.toBlob(r, "image/png"));
+        if (window.NitoPrintNative && typeof window.NitoPrintNative.sharePngBase64 === "function") {
+          const reader = new FileReader();
+          const base64 = await new Promise((resolve, reject) => {
+            reader.onload = () => resolve(String(reader.result || ""));
+            reader.onerror = reject;
+            reader.readAsDataURL(blob);
+          });
+          window.NitoPrintNative.sharePngBase64(base64, `struk-${d.kategori.toLowerCase()}.png`);
+          return;
+        }
         const file = new File([blob], `struk-${d.kategori.toLowerCase()}.png`, { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) {
           try { await navigator.share({ files: [file], title: d.toko }); return; } catch (_) {}
@@ -1253,6 +1268,14 @@
 
     $("btnPrint").addEventListener("click", async () => {
       const d = getData();
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.printEscPosBase64 === "function") {
+        setLoading(true, "Mencetak Struk...", "Mengirim data ke printer Bluetooth.");
+        const bytes = buildEscPosBytes(d);
+        let bin = "";
+        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        window.NitoPrintNative.printEscPosBase64(btoa(bin));
+        return;
+      }
       const BT_SERVICES = [
         "000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
         "49535343-fe7d-4ae5-8fa9-9fafd205e455", "0000ffe0-0000-1000-8000-00805f9b34fb"
