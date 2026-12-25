@@ -188,7 +188,7 @@
       </div>
     </div>
     <div class="menu-right">
-      <a class="pill-dl" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/latest" target="_blank" rel="noopener" aria-label="Download APK">
+      <a class="pill-dl" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/download/v1.0.0/NitoPrint.apk" download="NitoPrint.apk" aria-label="Download APK">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
           <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
         </svg>
@@ -1239,7 +1239,7 @@
       });
       window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register("./sw.js?v=10", { updateViaCache: "none" })
+          .register("./sw.js?v=11", { updateViaCache: "none" })
           .then((reg) => reg.update())
           .catch(() => {});
       });
