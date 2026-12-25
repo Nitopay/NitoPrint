@@ -483,6 +483,8 @@
     let totalManual = false;
     let editSnapshot = null;
     let sheetMode = "upload";
+    let lastHandledShareKey = "";
+    let isProcessingShared = false;
 
     function setLoading(show, title = "Memproses...", sub = "Mohon tunggu sebentar.") {
       $("loadingTitle").textContent = title;
@@ -526,6 +528,14 @@
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
+
+    function mapNativeCategoryToApp(cat) {
+      const c = String(cat || "").toLowerCase();
+      if (c === "token") return "TOKEN";
+      if (c === "tagihan") return "TAGIHAN";
+      if (c === "ewallet" || c === "transfer") return "TRANSFER";
+      return null;
+    }
 
     function openCategorySheet(mode, suggestedCat) {
       sheetMode = mode;
@@ -982,20 +992,23 @@
     }
 
     async function runOcrForFile(file, chosenCategory) {
+      const cat = ["TRANSFER", "TOKEN", "TAGIHAN"].includes(chosenCategory) ? chosenCategory : "TRANSFER";
+      $("fKategori").value = cat;
+      render();
       setLoading(true, "Membaca Struk...", "Memproses gambar (pass 1)...");
       try {
         const img = await loadImage(file);
         const c1 = makeCanvas(img, 0.16, "grayscale(1) contrast(1.35)");
         const r1 = await Tesseract.recognize(c1, "ind+eng");
         let txt = (r1.data.text || "").trim();
-        let parsed = parseSmartNoCrop(txt, chosenCategory);
+        let parsed = parseSmartNoCrop(txt, cat);
 
-        if (!parsed.rek && chosenCategory === "TRANSFER") {
+        if (!parsed.rek && cat === "TRANSFER") {
           setLoading(true, "Membaca Ulang Struk...", "Memindai ulang (pass 2)...");
           const c2 = makeCanvas(img, 0.08, "none");
           const r2 = await Tesseract.recognize(c2, "ind+eng");
           const txt2 = (r2.data.text || "").trim();
-          const parsed2 = parseSmartNoCrop(txt2, chosenCategory);
+          const parsed2 = parseSmartNoCrop(txt2, cat);
           txt = `${txt}\n---\n${txt2}`;
           parsed = { ...parsed, ...parsed2, rek: parsed2.rek || parsed.rek };
         }
@@ -1008,6 +1021,50 @@
       } finally {
         setLoading(false);
       }
+    }
+
+    async function dataUrlToFile(dataUrl, filename = "shared-struk.jpg") {
+      const res = await fetch(dataUrl);
+      const blob = await res.blob();
+      return new File([blob], filename, { type: blob.type || "image/jpeg" });
+    }
+
+    async function handleNativeSharePayload(payload) {
+      if (!payload || !payload.image || isProcessingShared) return;
+      const key = `${payload.category || "auto"}:${payload.image.slice(0, 120)}:${payload.image.length}`;
+      if (key === lastHandledShareKey) return;
+
+      isProcessingShared = true;
+      lastHandledShareKey = key;
+      try {
+        const mappedCat = mapNativeCategoryToApp(payload.category);
+        const file = await dataUrlToFile(payload.image, "shared-struk.jpg");
+        await runOcrForFile(file, mappedCat || "TRANSFER");
+        if (window.NitoPrintNative && typeof window.NitoPrintNative.consumeSharedPayload === "function") {
+          window.NitoPrintNative.consumeSharedPayload();
+        }
+      } catch (_) {
+        lastHandledShareKey = "";
+      } finally {
+        isProcessingShared = false;
+      }
+    }
+
+    window.onNitoPrintShared = handleNativeSharePayload;
+    window.addEventListener("nitoprint-shared-image", (e) => {
+      handleNativeSharePayload(e && e.detail ? e.detail : null);
+    });
+
+    function pollNativeSharePayload() {
+      if (!window.NitoPrintNative || typeof window.NitoPrintNative.getSharedPayload !== "function") return;
+      try {
+        const raw = window.NitoPrintNative.getSharedPayload();
+        if (!raw) return;
+        const payload = JSON.parse(raw);
+        if (payload && payload.image) {
+          handleNativeSharePayload(payload);
+        }
+      } catch (_) {}
     }
 
     async function sharePngWithCategory(chosenCategory) {
@@ -1081,6 +1138,7 @@
     }
 
     async function checkSharedImageOnLaunch() {
+      pollNativeSharePayload();
       const params = new URLSearchParams(location.search);
       if (params.get("has_shared") !== "1" || !("caches" in window)) return;
       try {
@@ -1147,6 +1205,7 @@
 
     $("btnReset").addEventListener("click", () => {
       totalManual = false;
+      lastHandledShareKey = "";
       $("fToko").value = "NitoPrint";
       ["fRef","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fRaw"].forEach(id => $(id).value = "");
       $("fJumlah").value = "0"; $("fAdmin").value = "0"; $("fTotal").value = "0";
@@ -1243,6 +1302,7 @@
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     render();
     checkSharedImageOnLaunch();
+    setInterval(pollNativeSharePayload, 1200);
   </script>
 </body>
 </html>
