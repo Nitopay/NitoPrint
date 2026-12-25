@@ -86,7 +86,6 @@
       background: #f8fafc;
     }
 
-    /* 4 tombol aksi: Edit, Admin, Bagikan, Cetak struk */
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn { border: none; border-radius: 13px; padding: 12px 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
     .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
@@ -132,11 +131,8 @@
       display: none; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
-    /* Modal tengah khusus Admin agar tidak tertutup keyboard angka di HP */
     .sheet-backdrop.modal-center { align-items: center; padding: 16px; padding-bottom: 18vh; }
-    .sheet-backdrop.modal-center .sheet-card {
-      border-radius: 20px; max-width: 420px; animation: none;
-    }
+    .sheet-backdrop.modal-center .sheet-card { border-radius: 20px; max-width: 420px; animation: none; }
     .sheet-card {
       width: 100%; max-width: 560px; background: #fff;
       border-radius: 22px 22px 0 0; padding: 14px 16px 24px;
@@ -276,7 +272,6 @@
     </div>
   </div>
 
-  <!-- Modal Tengah Admin (aman dari keyboard HP) -->
   <div class="sheet-backdrop modal-center" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
     <div class="sheet-card">
       <div class="sheet-title" id="adminTitle">Nominal Admin Toko</div>
@@ -1236,7 +1231,18 @@
     });
 
     if ("serviceWorker" in navigator) {
-      navigator.serviceWorker.register("./sw.js").catch(() => {});
+      let refreshing = false;
+      navigator.serviceWorker.addEventListener("controllerchange", () => {
+        if (refreshing) return;
+        refreshing = true;
+        window.location.reload();
+      });
+      window.addEventListener("load", () => {
+        navigator.serviceWorker
+          .register("./sw.js?v=10", { updateViaCache: "none" })
+          .then((reg) => reg.update())
+          .catch(() => {});
+      });
     }
 
     syncLogoFallbackAndFavicon();
