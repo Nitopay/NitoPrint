@@ -1,4 +1,4 @@
-const CACHE_NAME = "nitoprint-v10";
+const CACHE_NAME = "nitoprint-v11";
 const SHARED_CACHE = "nitoprint-shared";
 
 self.addEventListener("install", (event) => {
