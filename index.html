@@ -15,13 +15,14 @@
       --blue-dark: #1e3a8a;
       --orange: #f97316;
       --green: #059669;
+      --slate: #334155;
       --bg: #e9eff6;
       --line: #cbd5e1;
       --ink: #0f172a;
       --muted: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 56px; }
+    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 40px; }
 
     .topbar {
       position: sticky; top: 0; z-index: 20;
@@ -88,10 +89,13 @@
 
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
     .btn { border: none; border-radius: 13px; padding: 12px 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
-    .btn-blue { background: var(--blue); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.22); }
-    .btn-green { background: var(--green); color: #fff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.22); }
-    .btn-orange { background: var(--orange); color: #fff; box-shadow: 0 6px 14px rgba(249, 115, 22, 0.22); }
+    .btn-slate { background: linear-gradient(135deg, #475569, var(--slate)); color: #fff; box-shadow: 0 6px 14px rgba(51, 65, 85, 0.24); }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, var(--blue)); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.24); }
+    .btn-green { background: linear-gradient(135deg, #10b981, var(--green)); color: #fff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.24); }
+    .btn-orange { background: linear-gradient(135deg, #fb923c, var(--orange)); color: #fff; box-shadow: 0 6px 14px rgba(249, 115, 22, 0.24); }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+
+    .status { display: none; }
 
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
@@ -100,7 +104,6 @@
       font-size: 0.85rem; margin-bottom: 9px; background: #fff;
     }
     textarea { min-height: 76px; }
-    .status { font-size: 0.77rem; color: var(--muted); margin-top: 8px; font-weight: 600; }
 
     .loading-backdrop {
       position: fixed; inset: 0; z-index: 90;
@@ -211,12 +214,12 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn btn-outline" id="btnEdit">Edit</button>
+      <button type="button" class="btn btn-slate" id="btnEdit">Edit</button>
       <button type="button" class="btn btn-blue" id="btnAdmin">Admin</button>
       <button type="button" class="btn btn-green" id="btnShare">Bagikan</button>
       <button type="button" class="btn btn-orange" id="btnPrint">Cetak struk</button>
     </div>
-    <div class="status" id="status">Siap membaca screenshot m-banking atau riwayat e-wallet tanpa crop.</div>
+    <div class="status" id="status" aria-hidden="true"></div>
   </main>
 
   <div class="loading-backdrop" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
@@ -979,8 +982,7 @@
     }
 
     async function runOcrForFile(file, chosenCategory) {
-      setLoading(true, "Membaca Struk...", "Menyiapkan gambar m-banking / riwayat e-wallet (pass 1)...");
-      $("status").textContent = "Membaca screenshot utuh (pass 1)...";
+      setLoading(true, "Membaca Struk...", "Memproses gambar (pass 1)...");
       try {
         const img = await loadImage(file);
         const c1 = makeCanvas(img, 0.16, "grayscale(1) contrast(1.35)");
@@ -989,8 +991,7 @@
         let parsed = parseSmartNoCrop(txt, chosenCategory);
 
         if (!parsed.rek && chosenCategory === "TRANSFER") {
-          setLoading(true, "Membaca Ulang Struk...", "No. rekening belum ketemu, memindai ulang (pass 2)...");
-          $("status").textContent = "No. rekening belum ketemu, ulangi baca (pass 2)...";
+          setLoading(true, "Membaca Ulang Struk...", "Memindai ulang (pass 2)...");
           const c2 = makeCanvas(img, 0.08, "none");
           const r2 = await Tesseract.recognize(c2, "ind+eng");
           const txt2 = (r2.data.text || "").trim();
@@ -1002,7 +1003,6 @@
         URL.revokeObjectURL(img.src);
         $("fRaw").value = txt;
         applyParsed(parsed);
-        $("status").textContent = `Selesai dibaca (${parsed.transaksi} • ${parsed.bank}).`;
       } catch (err) {
         $("status").textContent = "Gagal membaca gambar: " + (err && err.message ? err.message : err);
       } finally {
@@ -1092,9 +1092,7 @@
         history.replaceState({}, "", "./index.html");
         const file = new File([blob], "shared-struk.png", { type: blob.type || "image/png" });
         await runOcrForFile(file, "TRANSFER");
-      } catch (err) {
-        $("status").textContent = "Gagal memuat gambar kiriman: " + err.message;
-      }
+      } catch (_) {}
     }
 
     $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
@@ -1145,7 +1143,6 @@
       render();
       editSnapshot = null;
       closeEditSheet(false);
-      $("status").textContent = "Perubahan struk disimpan.";
     });
 
     $("btnReset").addEventListener("click", () => {
@@ -1156,7 +1153,6 @@
       $("fStatus").value = "SUKSES";
       $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
       render();
-      $("status").textContent = "Form direset.";
     });
 
     $("fBank").addEventListener("input", () => {
@@ -1190,7 +1186,6 @@
       setTimeout(() => {
         try {
           applyParsed(parseSmartNoCrop($("fRaw").value, $("fKategori").value));
-          $("status").textContent = "Teks diolah otomatis.";
         } finally {
           setLoading(false);
         }
@@ -1221,10 +1216,9 @@
           if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
           else await btChar.writeValue(chunk);
         }
-        $("status").textContent = "Terkirim ke printer Bluetooth.";
       } catch (err) {
         btChar = null;
-        $("status").textContent = "Gagal cetak: " + err.message;
+        alert("Gagal cetak: " + err.message);
       } finally {
         setLoading(false);
       }
@@ -1239,7 +1233,7 @@
       });
       window.addEventListener("load", () => {
         navigator.serviceWorker
-          .register("./sw.js?v=11", { updateViaCache: "none" })
+          .register("./sw.js?v=12", { updateViaCache: "none" })
           .then((reg) => reg.update())
           .catch(() => {});
       });
