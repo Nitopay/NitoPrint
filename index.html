@@ -103,6 +103,7 @@
       width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
       font-size: 0.85rem; margin-bottom: 9px; background: #fff;
     }
+    input:disabled, input[readonly] { background: #f1f5f9; color: #475569; }
     textarea { min-height: 76px; }
 
     .loading-backdrop {
@@ -187,7 +188,7 @@
       </div>
       <div>
         <div class="brand-title">NitoPrint</div>
-        <div class="brand-sub">CETAK STRUK APA SAJA</div>
+        <div class="brand-sub" id="licenseBadge">CETAK STRUK APA SAJA</div>
       </div>
     </div>
     <div class="menu-right">
@@ -485,6 +486,78 @@
     let sheetMode = "upload";
     let lastHandledShareKey = "";
     let isProcessingShared = false;
+    let licenseState = {
+      device_id: "",
+      is_pro: false,
+      free_used: 0,
+      free_remaining: 5,
+      can_edit_brand: false,
+      brand_name: "NitoPrint",
+      expires_at: ""
+    };
+
+    function applyLicenseUI() {
+      const tokoInput = $("fToko");
+      const badge = $("licenseBadge");
+      if (!tokoInput) return;
+
+      if (!licenseState.can_edit_brand) {
+        tokoInput.value = "NitoPrint";
+        tokoInput.setAttribute("readonly", "readonly");
+        tokoInput.setAttribute("disabled", "disabled");
+      } else {
+        tokoInput.removeAttribute("readonly");
+        tokoInput.removeAttribute("disabled");
+        if (licenseState.brand_name && !tokoInput.dataset.userEdited) {
+          tokoInput.value = licenseState.brand_name;
+        }
+      }
+
+      if (badge) {
+        if (licenseState.is_pro) {
+          badge.textContent = "PRO AKTIF • UNLIMITED";
+        } else {
+          badge.textContent = `TRIAL SISA ${Math.max(0, Number(licenseState.free_remaining || 0))}/5`;
+        }
+      }
+      render();
+    }
+
+    function canProceedPrintOrShare() {
+      const isNative = Boolean(window.NitoPrintNative);
+      if (!isNative) return true;
+      if (licenseState.is_pro) return true;
+      if (Number(licenseState.free_remaining ?? 5) > 0) return true;
+
+      if (typeof window.NitoPrintNative.requestUpgrade === "function") {
+        window.NitoPrintNative.requestUpgrade();
+      } else {
+        alert("Kuota gratis 5x sudah habis. Silakan aktivasi NitoPrint Pro.");
+      }
+      return false;
+    }
+
+    function consumeNativeTrialAfterAction() {
+      const isNative = Boolean(window.NitoPrintNative);
+      if (!isNative || licenseState.is_pro) return;
+      if (typeof window.NitoPrintNative.consumeTrial === "function") {
+        window.NitoPrintNative.consumeTrial();
+      }
+    }
+
+    window.onNitoLicenseReady = function (license) {
+      if (!license || typeof license !== "object") return;
+      licenseState = {
+        device_id: license.device_id || "",
+        is_pro: Boolean(license.is_pro),
+        free_used: Number(license.free_used || 0),
+        free_remaining: Number(license.free_remaining ?? 5),
+        can_edit_brand: Boolean(license.can_edit_brand),
+        brand_name: license.brand_name || "NitoPrint",
+        expires_at: license.expires_at || ""
+      };
+      applyLicenseUI();
+    };
 
     function setLoading(show, title = "Memproses...", sub = "Mohon tunggu sebentar.") {
       $("loadingTitle").textContent = title;
@@ -571,6 +644,7 @@
         tarif: $("fTarif").value, stand: $("fStand").value, jumlah: $("fJumlah").value, admin: $("fAdmin").value,
         total: $("fTotal").value, raw: $("fRaw").value, totalManual
       };
+      applyLicenseUI();
       $("editSheet").classList.add("open");
     }
     function closeEditSheet(revert = false) {
@@ -585,7 +659,7 @@
         $("fJumlah").value = editSnapshot.jumlah; $("fAdmin").value = editSnapshot.admin;
         $("fTotal").value = editSnapshot.total; $("fRaw").value = editSnapshot.raw;
         totalManual = editSnapshot.totalManual;
-        render();
+        applyLicenseUI();
       }
       editSnapshot = null;
       $("editSheet").classList.remove("open");
@@ -784,8 +858,11 @@
       const admin = digitsOnly($("fAdmin").value);
       const total = totalManual ? digitsOnly($("fTotal").value) : jumlah + admin;
       const bank = resolveTujuanType($("fBank").value || "-").bank;
+      const toko = licenseState.can_edit_brand
+        ? (($("fToko").value || licenseState.brand_name || "NitoPrint").trim())
+        : "NitoPrint";
       return {
-        toko: ($("fToko").value || "NitoPrint").trim(),
+        toko,
         tid: ($("fTid").value || "NP01").trim().toUpperCase(),
         kategori: $("fKategori").value || "TRANSFER",
         tanggal: ($("fTanggal").value || "-").trim(),
@@ -891,7 +968,7 @@
       $("fAdmin").value = String(a);
       $("fTotal").value = String(j + a);
       $("fStatus").value = p.status;
-      render();
+      applyLicenseUI();
     }
 
     function wrapText(str, width) {
@@ -1054,7 +1131,11 @@
     window.onNativePrintResult = (ok, message) => {
       setLoading(false);
       $("status").textContent = message;
-      if (!ok) alert(message);
+      if (ok) {
+        consumeNativeTrialAfterAction();
+      } else {
+        alert(message);
+      }
     };
     window.addEventListener("nitoprint-shared-image", (e) => {
       handleNativeSharePayload(e && e.detail ? e.detail : null);
@@ -1073,6 +1154,7 @@
     }
 
     async function sharePngWithCategory(chosenCategory) {
+      if (!canProceedPrintOrShare()) return;
       setLoading(true, "Menyiapkan Struk PNG...", "Merender struk sebelum dibagikan.");
       try {
         $("fKategori").value = chosenCategory;
@@ -1135,6 +1217,7 @@
             reader.readAsDataURL(blob);
           });
           window.NitoPrintNative.sharePngBase64(base64, `struk-${d.kategori.toLowerCase()}.png`);
+          consumeNativeTrialAfterAction();
           return;
         }
         const file = new File([blob], `struk-${d.kategori.toLowerCase()}.png`, { type: "image/png" });
@@ -1169,7 +1252,10 @@
     }
 
     $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
-    $("btnShare").addEventListener("click", () => openCategorySheet("share", $("fKategori").value));
+    $("btnShare").addEventListener("click", () => {
+      if (!canProceedPrintOrShare()) return;
+      openCategorySheet("share", $("fKategori").value);
+    });
     $("btnSheetCancel").addEventListener("click", closeCategorySheet);
     $("categorySheet").addEventListener("click", (e) => { if (e.target === $("categorySheet")) closeCategorySheet(); });
 
@@ -1213,7 +1299,7 @@
       if (($("fKategori").value || "TRANSFER") === "TRANSFER") {
         $("fTransaksi").value = resolveTujuanType($("fBank").value).transaksi;
       }
-      render();
+      applyLicenseUI();
       editSnapshot = null;
       closeEditSheet(false);
     });
@@ -1221,11 +1307,21 @@
     $("btnReset").addEventListener("click", () => {
       totalManual = false;
       lastHandledShareKey = "";
-      $("fToko").value = "NitoPrint";
+      $("fToko").dataset.userEdited = "";
+      $("fToko").value = licenseState.can_edit_brand ? (licenseState.brand_name || "NitoPrint") : "NitoPrint";
       ["fRef","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fRaw"].forEach(id => $(id).value = "");
       $("fJumlah").value = "0"; $("fAdmin").value = "0"; $("fTotal").value = "0";
       $("fStatus").value = "SUKSES";
       $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
+      applyLicenseUI();
+    });
+
+    $("fToko").addEventListener("input", () => {
+      if (!licenseState.can_edit_brand) {
+        $("fToko").value = "NitoPrint";
+        return;
+      }
+      $("fToko").dataset.userEdited = "1";
       render();
     });
 
@@ -1251,7 +1347,7 @@
       render();
     });
 
-    ["fToko","fTid","fKategori","fTanggal","fRef","fTransaksi","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
+    ["fTid","fKategori","fTanggal","fRef","fTransaksi","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
 
     $("btnParse").addEventListener("click", () => {
@@ -1267,6 +1363,7 @@
     });
 
     $("btnPrint").addEventListener("click", async () => {
+      if (!canProceedPrintOrShare()) return;
       const d = getData();
       if (window.NitoPrintNative && typeof window.NitoPrintNative.printEscPosBase64 === "function") {
         setLoading(true, "Mencetak Struk...", "Mengirim data ke printer Bluetooth.");
@@ -1323,7 +1420,7 @@
 
     syncLogoFallbackAndFavicon();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
-    render();
+    applyLicenseUI();
     checkSharedImageOnLaunch();
     setInterval(pollNativeSharePayload, 1200);
   </script>
