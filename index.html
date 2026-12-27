@@ -5,8 +5,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#1d4ed8" />
   <title>NitoPrint - Auto Baca Tanpa Crop</title>
-  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=6" />
-  <link rel="apple-touch-icon" href="./Logo.png?v=6" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=14" />
+  <link rel="apple-touch-icon" href="./Logo.png?v=14" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
@@ -22,98 +22,125 @@
       --muted: #64748b;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 40px; }
+    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 44px; }
 
+    /* Header: logo besar kiri, Online menempel kanan */
     .topbar {
       position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--blue-dark), var(--blue));
       color: #fff; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 12px;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
     }
     .brand-logo-wrap {
-      flex: 1; min-width: 0; height: 42px;
+      flex: 1; min-width: 0; height: 50px;
       display: flex; align-items: center; overflow: hidden;
     }
     .brand-logo-img {
-      width: 100%; max-width: 220px; height: 100%;
+      width: 100%; max-width: 280px; height: 100%;
       object-fit: contain; object-position: left center; display: block;
     }
-
-    .menu-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
     .online-pill {
-      display: inline-flex; align-items: center; gap: 5px;
-      padding: 6px 9px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 7px 11px; border-radius: 999px; flex-shrink: 0;
       background: rgba(220, 252, 231, 0.96); color: #047857;
-      font-size: 0.7rem; font-weight: 800; white-space: nowrap;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      font-size: 0.74rem; font-weight: 900; white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
     }
-    .online-pill.offline {
-      background: rgba(254, 226, 226, 0.96); color: #b91c1c;
-    }
-    .online-dot {
-      width: 7px; height: 7px; border-radius: 50%;
-      background: #10b981;
-    }
-    .online-pill.offline .online-dot {
-      background: #ef4444;
-    }
+    .online-pill.offline { background: rgba(254, 226, 226, 0.96); color: #b91c1c; }
+    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .online-pill.offline .online-dot { background: #ef4444; }
 
-    .pill-btn, .pill-dl {
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      background: rgba(255, 255, 255, 0.14);
-      color: #fff; border-radius: 10px; padding: 7px 9px;
-      font-size: 0.72rem; font-weight: 800; cursor: pointer;
-      text-decoration: none; display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
-    }
-    .pill-dl {
-      background: linear-gradient(135deg, var(--green), #047857);
-      border-color: rgba(255, 255, 255, 0.35);
-    }
-    .pill-btn:active, .pill-dl:active { transform: scale(0.98); }
-    .spin-icon { transition: transform 0.5s ease; }
-    .pill-btn.spinning .spin-icon { transform: rotate(360deg); }
+    .wrap { max-width: 560px; margin: 0 auto; padding: 12px 14px 14px; display: grid; gap: 10px; }
 
-    .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+    /* Baris APK, Reset, Refresh di bawah header */
+    .sub-toolbar {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+    }
+    .sub-btn {
+      border: 1px solid #cbd5e1; background: #fff; color: var(--ink);
+      border-radius: 12px; padding: 9px 10px; font-size: 0.78rem; font-weight: 800;
+      cursor: pointer; text-decoration: none;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+    }
+    .sub-btn.apk {
+      background: linear-gradient(135deg, #10b981, var(--green));
+      color: #fff; border-color: transparent;
+    }
+    .sub-btn:active { transform: scale(0.98); }
+    .spin-icon { transition: transform 0.55s ease; }
+    .sub-btn.spinning .spin-icon { transform: rotate(360deg); }
 
-    .device-card {
-      background: #fff;
-      border: 1px solid #dbeafe;
-      border-radius: 16px;
-      padding: 12px 14px;
-      margin-bottom: 12px;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+    /* Banner minimalis ukuran ramping (bisa diubah & ditambah) */
+    .promo-banner {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
+      color: #fff; border-radius: 14px; padding: 10px 12px;
       display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
     }
-    .device-meta { min-width: 0; flex: 1; }
-    .device-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; flex-wrap: wrap; }
+    .promo-main { min-width: 0; flex: 1; }
+    .promo-title { font-size: 0.8rem; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .promo-price { font-size: 0.74rem; color: #fde68a; font-weight: 800; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .strike { text-decoration: line-through; color: #cbd5e1; font-weight: 600; }
+    .promo-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
+    .promo-mini-btn {
+      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
+      color: #fff; border-radius: 9px; padding: 5px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+    }
+
+    .card {
+      background: #fff; border: 1px solid #dbeafe; border-radius: 16px;
+      padding: 12px 14px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+    }
+    .device-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
     .device-label { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
-    .quota-badge {
-      font-size: 0.66rem; font-weight: 800;
-      padding: 2px 8px; border-radius: 999px;
-      background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe;
-    }
-    .quota-badge.pro {
-      background: #ecfdf5; color: #047857; border-color: #a7f3d0;
-    }
     .device-id-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-size: 0.82rem; font-weight: 800; color: var(--ink);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
     }
     .copy-btn {
       border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
-      border-radius: 10px; padding: 8px 11px; font-size: 0.74rem; font-weight: 800;
-      cursor: pointer; flex-shrink: 0;
+      border-radius: 10px; padding: 8px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
     }
-    .copy-btn:active { transform: scale(0.97); }
+
+    /* Baris Sisa Trial + Upgrade ke Pro */
+    .trial-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+    }
+    .trial-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    .quota-badge {
+      font-size: 0.74rem; font-weight: 900; padding: 5px 10px; border-radius: 999px;
+      background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe;
+    }
+    .quota-badge.pro { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
+    .price-inline { font-size: 0.76rem; font-weight: 800; color: var(--ink); }
+    .upgrade-btn {
+      border: none; border-radius: 11px; padding: 8px 12px; font-size: 0.78rem; font-weight: 900;
+      color: #fff; background: linear-gradient(135deg, #ea580c, var(--orange)); cursor: pointer;
+      box-shadow: 0 5px 12px rgba(249, 115, 22, 0.24);
+    }
+
+    /* Status printer */
+    .printer-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      padding: 9px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line);
+    }
+    .printer-status { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; }
+    .p-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+    .p-dot.connected { background: #10b981; }
+    .printer-btn {
+      border: 1px solid #bfdbfe; background: #eff6ff; color: var(--blue-dark);
+      border-radius: 10px; padding: 6px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
+    }
 
     .upload {
       width: 100%; border: none; border-radius: 16px; padding: 14px 16px; color: #fff; font-weight: 900;
       font-size: 0.96rem;
       background: linear-gradient(135deg, var(--blue) 0%, #2563eb 48%, var(--orange) 100%);
       cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      margin-bottom: 12px; box-shadow: 0 10px 22px rgba(29, 78, 216, 0.22);
+      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.22);
     }
     .upload:active { transform: scale(0.99); }
 
@@ -134,21 +161,17 @@
     .r-row { display: grid; grid-template-columns: 122px 12px 1fr; gap: 4px; align-items: start; margin: 5px 0; }
     .r-k { text-transform: uppercase; }
     .r-v { font-weight: 800; word-break: break-word; }
-    .r-box {
-      border: 1.5px dashed #0f172a; border-radius: 6px; padding: 8px; margin: 10px 0;
-      background: #f8fafc;
-    }
+    .r-box { border: 1.5px dashed #0f172a; border-radius: 6px; padding: 8px; margin: 10px 0; background: #f8fafc; }
 
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 12px; }
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn { border: none; border-radius: 13px; padding: 12px 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
-    .btn-slate { background: linear-gradient(135deg, #475569, var(--slate)); color: #fff; box-shadow: 0 6px 14px rgba(51, 65, 85, 0.24); }
-    .btn-blue { background: linear-gradient(135deg, #2563eb, var(--blue)); color: #fff; box-shadow: 0 6px 14px rgba(29, 78, 216, 0.24); }
-    .btn-green { background: linear-gradient(135deg, #10b981, var(--green)); color: #fff; box-shadow: 0 6px 14px rgba(5, 150, 105, 0.24); }
-    .btn-orange { background: linear-gradient(135deg, #fb923c, var(--orange)); color: #fff; box-shadow: 0 6px 14px rgba(249, 115, 22, 0.24); }
+    .btn-slate { background: linear-gradient(135deg, #475569, var(--slate)); color: #fff; }
+    .btn-blue { background: linear-gradient(135deg, #2563eb, var(--blue)); color: #fff; }
+    .btn-green { background: linear-gradient(135deg, #10b981, var(--green)); color: #fff; }
+    .btn-orange { background: linear-gradient(135deg, #fb923c, var(--orange)); color: #fff; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 
     .status { display: none; }
-
     .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
     label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     input, select, textarea {
@@ -158,109 +181,141 @@
     input:disabled, input[readonly] { background: #f1f5f9; color: #475569; }
     textarea { min-height: 76px; }
 
+    /* Modal & Sheet */
     .loading-backdrop {
-      position: fixed; inset: 0; z-index: 90;
-      background: rgba(15, 23, 42, 0.66);
-      backdrop-filter: blur(3px);
-      display: none; align-items: center; justify-content: center; padding: 20px;
+      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.66);
+      backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .loading-backdrop.open { display: flex; }
     .loading-card {
       width: 100%; max-width: 310px; background: #fff; color: var(--ink);
       border-radius: 20px; padding: 22px 18px; text-align: center;
-      box-shadow: 0 18px 40px rgba(15, 23, 42, 0.35);
     }
     .spinner {
-      width: 48px; height: 48px; margin: 0 auto 14px;
-      border-radius: 50%;
-      border: 4px solid #dbeafe;
-      border-top-color: var(--blue);
-      border-right-color: var(--orange);
+      width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%;
+      border: 4px solid #dbeafe; border-top-color: var(--blue); border-right-color: var(--orange);
       animation: spin360 0.75s linear infinite;
     }
     @keyframes spin360 { to { transform: rotate(360deg); } }
     .loading-title { font-weight: 900; font-size: 0.98rem; margin-bottom: 4px; }
-    .loading-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    .loading-sub { font-size: 0.78rem; color: var(--muted); }
 
     .sheet-backdrop {
       position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
-    .sheet-backdrop.modal-center { align-items: center; padding: 16px; padding-bottom: 18vh; }
-    .sheet-backdrop.modal-center .sheet-card { border-radius: 20px; max-width: 420px; animation: none; }
+    .sheet-backdrop.modal-center { align-items: center; padding: 14px; }
+    .sheet-backdrop.modal-center .sheet-card { border-radius: 20px; max-width: 440px; animation: none; }
     .sheet-card {
-      width: 100%; max-width: 560px; background: #fff;
-      border-radius: 22px 22px 0 0; padding: 14px 16px 24px;
-      box-shadow: 0 -12px 32px rgba(15, 23, 42, 0.25);
-      animation: sheetUp 0.18s ease-out;
-      max-height: 86vh; overflow-y: auto;
+      width: 100%; max-width: 560px; background: #fff; border-radius: 22px 22px 0 0;
+      padding: 14px 16px 24px; max-height: 88vh; overflow-y: auto; animation: sheetUp 0.18s ease-out;
     }
-    @keyframes sheetUp {
-      from { transform: translateY(100%); }
-      to { transform: translateY(0); }
-    }
+    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
     .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 12px; }
     .sheet-title { font-weight: 900; font-size: 1rem; margin-bottom: 2px; }
     .sheet-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
     .sheet-options { display: grid; gap: 9px; margin-bottom: 12px; }
     .sheet-opt {
       width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px;
-      border: 1.5px solid var(--line); background: linear-gradient(180deg, #fff, #f8fafc); cursor: pointer;
+      border: 1.5px solid var(--line); background: #fff; cursor: pointer;
       display: flex; align-items: center; gap: 12px;
     }
-    .sheet-opt.active { border-color: var(--blue); background: linear-gradient(180deg, #eff6ff, #dbeafe); }
-    .opt-icon {
-      width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0;
-      display: grid; place-items: center; color: #fff; box-shadow: 0 6px 12px rgba(15, 23, 42, 0.14);
-    }
+    .sheet-opt.active { border-color: var(--blue); background: #eff6ff; }
+    .opt-icon { width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: #fff; }
     .opt-icon.blue { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); }
     .opt-icon.orange { background: linear-gradient(135deg, #ea580c, var(--orange)); }
     .opt-icon.green { background: linear-gradient(135deg, #047857, var(--green)); }
-    .sheet-opt strong { display: block; font-size: 0.92rem; }
-    .sheet-opt span { display: block; font-size: 0.75rem; color: var(--muted); line-height: 1.35; }
     .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
     .sheet-cancel { width: 100%; }
+
+    .pay-box {
+      border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc;
+      margin-bottom: 12px; display: grid; gap: 6px; font-size: 0.82rem;
+    }
+    .pay-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
+    .pay-val { font-weight: 900; color: var(--ink); font-family: ui-monospace, monospace; }
+    .banner-list { display: grid; gap: 6px; margin-bottom: 10px; }
+    .banner-item {
+      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.78rem;
+    }
   </style>
 </head>
 <body>
+  <!-- 1. Header: Logo besar & Online menempel di tepi kanan -->
   <header class="topbar">
     <div class="brand-logo-wrap">
-      <img id="appLogoImg" class="brand-logo-img" src="./Logo.png?v=6" alt="Logo" />
+      <img id="appLogoImg" class="brand-logo-img" src="./Logo.png?v=14" alt="Logo" />
     </div>
-    <div class="menu-right">
-      <div class="online-pill" id="onlineBadge">
-        <span class="online-dot"></span>
-        <span id="onlineText">Online</span>
-      </div>
-      <button type="button" class="pill-btn" id="btnRefresh" aria-label="Refresh">
-        <svg class="spin-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
-          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
-        </svg>
-        <span>Refresh</span>
-      </button>
-      <a class="pill-dl" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/download/v1.0.0/NitoPrint.apk" download="NitoPrint.apk" aria-label="Download APK">
-        <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
-          <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
-        </svg>
-        <span>APK</span>
-      </a>
-      <button type="button" class="pill-btn" id="btnReset">Reset</button>
+    <div class="online-pill" id="onlineBadge">
+      <span class="online-dot"></span>
+      <span id="onlineText">Online</span>
     </div>
   </header>
 
   <main class="wrap">
-    <section class="device-card" aria-label="Informasi Perangkat">
-      <div class="device-meta">
-        <div class="device-top">
-          <span class="device-label">ID Perangkat</span>
-          <span class="quota-badge" id="licenseBadge">TRIAL SISA 5/5</span>
-        </div>
-        <div class="device-id-text" id="deviceIdText">Mendeteksi perangkat...</div>
-      </div>
-      <button type="button" class="copy-btn" id="btnCopyDeviceId">Salin</button>
+    <!-- 2. Baris APK, Reset, Refresh tepat di bawah header -->
+    <section class="sub-toolbar" aria-label="Aksi Utama">
+      <a class="sub-btn apk" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/download/v1.0.0/NitoPrint.apk" download="NitoPrint.apk">
+        <span>APK</span>
+      </a>
+      <button type="button" class="sub-btn" id="btnReset">Reset</button>
+      <button type="button" class="sub-btn" id="btnRefresh">
+        <svg class="spin-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+        </svg>
+        <span>Refresh</span>
+      </button>
     </section>
 
+    <!-- 3. Banner minimalis ukuran ramping (bisa diubah & ditambah) -->
+    <section class="promo-banner" aria-label="Banner Promo">
+      <div class="promo-main">
+        <div class="promo-title" id="promoTitle">NitoPrint Pro 1 Tahun</div>
+        <div class="promo-price">
+          <span class="strike">Rp 89.000</span>
+          <span><strong>Rp 50.000</strong> • Unlimited &amp; Edit Nama</span>
+        </div>
+      </div>
+      <div class="promo-actions">
+        <button type="button" class="promo-mini-btn" id="btnPromoNext" title="Ganti banner">Next</button>
+        <button type="button" class="promo-mini-btn" id="btnPromoEdit">Ubah</button>
+      </div>
+    </section>
+
+    <!-- 4. Kartu ID Perangkat -->
+    <section class="card" aria-label="ID Perangkat">
+      <div class="device-row">
+        <div style="min-width:0;flex:1;">
+          <div class="device-label">ID Perangkat</div>
+          <div class="device-id-text" id="deviceIdText">Mendeteksi perangkat...</div>
+        </div>
+        <button type="button" class="copy-btn" id="btnCopyDeviceId">Salin</button>
+      </div>
+    </section>
+
+    <!-- 5. Sisa Trial + Upgrade ke Pro (50.000 coret 89.000) -->
+    <section class="card" aria-label="Kuota dan Upgrade">
+      <div class="trial-bar">
+        <div class="trial-info">
+          <span class="quota-badge" id="licenseBadge">TRIAL SISA 5/5</span>
+          <span class="price-inline"><span class="strike">Rp 89.000</span> <strong>Rp 50.000/thn</strong></span>
+        </div>
+        <button type="button" class="upgrade-btn" id="btnUpgradePro">Upgrade ke Pro</button>
+      </div>
+    </section>
+
+    <!-- 6. Cek Printer Bluetooth -->
+    <section class="printer-bar" aria-label="Status Printer">
+      <div class="printer-status">
+        <span class="p-dot" id="printerDot"></span>
+        <span id="printerStatusText">Printer: Belum Terhubung</span>
+      </div>
+      <button type="button" class="printer-btn" id="btnCheckPrinter">Cek Printer</button>
+    </section>
+
+    <!-- Upload & Struk -->
     <button type="button" class="upload" id="btnUpload">
       <span>Upload struk</span>
       <span style="font-size:1.3rem;">+</span>
@@ -280,6 +335,44 @@
     <div class="status" id="status" aria-hidden="true"></div>
   </main>
 
+  <!-- Sheet Upgrade Pro + Pembayaran BRI + Kode Unik + WA -->
+  <div class="sheet-backdrop modal-center" id="upgradeSheet" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
+    <div class="sheet-card">
+      <div class="sheet-title" id="upgradeTitle">Langganan NitoPrint Pro (1 Tahun)</div>
+      <div class="sheet-sub">
+        <span class="strike">Rp 89.000</span> → <strong style="color:#047857;">Rp 50.000</strong> • Gunakan kode unik agar mudah dicek di mutasi &amp; Spreadsheet.
+      </div>
+      <div class="pay-box">
+        <div class="pay-row"><span>Bank</span><span class="pay-val">BRI</span></div>
+        <div class="pay-row"><span>No. Rekening</span><span class="pay-val">725401027460534</span></div>
+        <div class="pay-row"><span>Atas Nama</span><span class="pay-val">Rizkya Nito Putra</span></div>
+        <div class="pay-row"><span>Kode Unik</span><span class="pay-val" id="payUniqueCode">---</span></div>
+        <div class="pay-row"><span>Nominal Transfer</span><span class="pay-val" id="payTotalNominal">Rp 50.000</span></div>
+      </div>
+      <div class="sheet-actions" style="margin-bottom:8px;">
+        <button type="button" class="btn btn-outline" id="btnCopyPayInfo">Salin Rek &amp; Nominal</button>
+        <button type="button" class="btn btn-green" id="btnSendWaProof">Kirim Bukti ke WA</button>
+      </div>
+      <button type="button" class="btn btn-outline sheet-cancel" id="btnCloseUpgrade">Tutup</button>
+    </div>
+  </div>
+
+  <!-- Sheet Ubah & Tambah Banner -->
+  <div class="sheet-backdrop modal-center" id="bannerSheet" role="dialog" aria-modal="true">
+    <div class="sheet-card">
+      <div class="sheet-title">Kelola Banner Promo</div>
+      <div class="sheet-sub">Ubah teks banner aktif atau tambah item banner baru.</div>
+      <div class="banner-list" id="bannerListView"></div>
+      <label for="bannerInputTitle">Judul / Teks Banner Baru</label>
+      <input type="text" id="bannerInputTitle" placeholder="Contoh: Diskon 1 Tahun Rp 50.000 (Normal Rp 89.000)" />
+      <div class="sheet-actions">
+        <button type="button" class="btn btn-outline" id="btnBannerClose">Batal</button>
+        <button type="button" class="btn btn-blue" id="btnBannerAdd">Tambah &amp; Pakai</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading, Category, Admin, Edit -->
   <div class="loading-backdrop" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-card">
       <div class="spinner"></div>
@@ -295,50 +388,28 @@
       <div class="sheet-sub" id="sheetSub">Transfer / E-wallet otomatis membaca Transfer Bank atau E-wallet.</div>
       <div class="sheet-options">
         <button type="button" class="sheet-opt active" data-cat="TRANSFER">
-          <div class="opt-icon blue" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
-              <path d="M4 9h16M4 15h16M7 5l-3 4 3 4M17 11l3 4-3 4"/>
-            </svg>
-          </div>
-          <div>
-            <strong>Transfer / E-wallet</strong>
-            <span>Bank, BPD &amp; e-wallet (DANA, OVO, GoPay) otomatis terdeteksi.</span>
-          </div>
+          <div class="opt-icon blue">⇄</div>
+          <div><strong>Transfer / E-wallet</strong><span>Bank, BPD &amp; e-wallet (DANA, OVO, GoPay).</span></div>
         </button>
         <button type="button" class="sheet-opt" data-cat="TOKEN">
-          <div class="opt-icon orange" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor">
-              <path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>
-            </svg>
-          </div>
-          <div>
-            <strong>Token</strong>
-            <span>Listrik prabayar PLN, IDPEL/meter &amp; kotak kode token.</span>
-          </div>
+          <div class="opt-icon orange">⚡</div>
+          <div><strong>Token</strong><span>Listrik prabayar PLN &amp; kode token.</span></div>
         </button>
         <button type="button" class="sheet-opt" data-cat="TAGIHAN">
-          <div class="opt-icon green" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.2">
-              <rect x="5" y="3" width="14" height="18" rx="2"/>
-              <path d="M9 8h6M9 12h6M9 16h4"/>
-            </svg>
-          </div>
-          <div>
-            <strong>Tagihan</strong>
-            <span>PPOB, PLN tagihan listrik, PDAM, BPJS &amp; periode (BL/TH).</span>
-          </div>
+          <div class="opt-icon green">🧾</div>
+          <div><strong>Tagihan</strong><span>PPOB, PLN tagihan, PDAM, BPJS.</span></div>
         </button>
       </div>
       <button type="button" class="btn btn-outline sheet-cancel" id="btnSheetCancel">Batal</button>
     </div>
   </div>
 
-  <div class="sheet-backdrop modal-center" id="adminSheet" role="dialog" aria-modal="true" aria-labelledby="adminTitle">
+  <div class="sheet-backdrop modal-center" id="adminSheet" role="dialog" aria-modal="true">
     <div class="sheet-card">
-      <div class="sheet-title" id="adminTitle">Nominal Admin Toko</div>
+      <div class="sheet-title">Nominal Admin Toko</div>
       <div class="sheet-sub">Masukkan nominal admin yang akan ditambahkan ke total struk.</div>
       <label for="adminInput">Admin Toko (Rp)</label>
-      <input type="text" id="adminInput" inputmode="numeric" pattern="[0-9]*" enterkeyhint="done" placeholder="Contoh: 2500" />
+      <input type="text" id="adminInput" inputmode="numeric" pattern="[0-9]*" placeholder="Contoh: 2500" />
       <div class="sheet-actions">
         <button type="button" class="btn btn-outline" id="btnAdminCancel">Batal</button>
         <button type="button" class="btn btn-green" id="btnAdminSave">Simpan</button>
@@ -346,106 +417,54 @@
     </div>
   </div>
 
-  <div class="sheet-backdrop" id="editSheet" role="dialog" aria-modal="true" aria-labelledby="editTitle">
+  <div class="sheet-backdrop" id="editSheet" role="dialog" aria-modal="true">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <div class="sheet-title" id="editTitle">Edit Detail Struk</div>
-      <div class="sheet-sub">Ubah semua data struk lalu tekan Simpan.</div>
+      <div class="sheet-title">Edit Detail Struk</div>
       <div class="grid-2">
-        <div>
-          <label for="fToko">Nama Cetak</label>
-          <input id="fToko" value="NitoPrint" />
-        </div>
-        <div>
-          <label for="fTid">TID Terminal</label>
-          <input id="fTid" value="NP01" />
-        </div>
+        <div><label for="fToko">Nama Cetak</label><input id="fToko" value="NitoPrint" /></div>
+        <div><label for="fTid">TID Terminal</label><input id="fTid" value="NP01" /></div>
       </div>
       <div class="grid-2">
         <div>
-          <label for="fKategori">Metode / Kategori Struk</label>
+          <label for="fKategori">Kategori</label>
           <select id="fKategori">
             <option value="TRANSFER">Transfer / E-wallet</option>
             <option value="TOKEN">Token</option>
             <option value="TAGIHAN">Tagihan</option>
           </select>
         </div>
-        <div>
-          <label for="fStatus">Status</label>
-          <input id="fStatus" value="SUKSES" />
-        </div>
+        <div><label for="fStatus">Status</label><input id="fStatus" value="SUKSES" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fTanggal">Tanggal &amp; Jam</label>
-          <input id="fTanggal" />
-        </div>
-        <div>
-          <label for="fRef">No Ref</label>
-          <input id="fRef" />
-        </div>
+        <div><label for="fTanggal">Tanggal &amp; Jam</label><input id="fTanggal" /></div>
+        <div><label for="fRef">No Ref</label><input id="fRef" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fTransaksi">Jenis Layanan / Transaksi</label>
-          <input id="fTransaksi" value="TRANSFER BANK" />
-        </div>
-        <div>
-          <label for="fBank">Tujuan (Bank / E-wallet)</label>
-          <input id="fBank" />
-        </div>
+        <div><label for="fTransaksi">Jenis Layanan</label><input id="fTransaksi" value="TRANSFER BANK" /></div>
+        <div><label for="fBank">Tujuan</label><input id="fBank" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fRek">No Rekening / IDPEL</label>
-          <input id="fRek" />
-        </div>
-        <div>
-          <label for="fPenerima">Penerima / Pelanggan</label>
-          <input id="fPenerima" />
-        </div>
+        <div><label for="fRek">No Rek / IDPEL</label><input id="fRek" /></div>
+        <div><label for="fPenerima">Penerima</label><input id="fPenerima" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fToken">Kode Token (Khusus Token)</label>
-          <input id="fToken" inputmode="numeric" placeholder="Contoh: 1234 5678 9012 3456 7890" />
-        </div>
-        <div>
-          <label for="fPeriode">Periode / BL-TH (Tagihan)</label>
-          <input id="fPeriode" placeholder="Contoh: DES26" />
-        </div>
+        <div><label for="fToken">Kode Token</label><input id="fToken" /></div>
+        <div><label for="fPeriode">Periode</label><input id="fPeriode" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fTarif">Tarif / Daya (Opsional PLN)</label>
-          <input id="fTarif" placeholder="Contoh: R1 / 450 VA" />
-        </div>
-        <div>
-          <label for="fStand">Stand Meter (Opsional PLN)</label>
-          <input id="fStand" placeholder="Contoh: 00005069-00005171" />
-        </div>
+        <div><label for="fTarif">Tarif/Daya</label><input id="fTarif" /></div>
+        <div><label for="fStand">Stand Meter</label><input id="fStand" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fJumlah">Jumlah / Tagihan (Rp)</label>
-          <input type="text" id="fJumlah" inputmode="numeric" pattern="[0-9]*" value="0" />
-        </div>
-        <div>
-          <label for="fAdmin">Admin Toko (Rp)</label>
-          <input type="text" id="fAdmin" inputmode="numeric" pattern="[0-9]*" value="0" />
-        </div>
+        <div><label for="fJumlah">Jumlah (Rp)</label><input type="text" id="fJumlah" value="0" /></div>
+        <div><label for="fAdmin">Admin (Rp)</label><input type="text" id="fAdmin" value="0" /></div>
       </div>
       <div class="grid-2">
-        <div>
-          <label for="fTotal">Total (Rp)</label>
-          <input type="text" id="fTotal" inputmode="numeric" pattern="[0-9]*" value="0" />
-        </div>
-        <div>
-          <label for="fRawHint">Teks OCR Mentah</label>
-          <input id="fRawHint" value="Di bawah" readonly />
-        </div>
+        <div><label for="fTotal">Total (Rp)</label><input type="text" id="fTotal" value="0" /></div>
+        <div><label for="fRawHint">Teks OCR</label><input id="fRawHint" value="Di bawah" readonly /></div>
       </div>
-      <textarea id="fRaw" placeholder="Tempel teks mutasi/struk untuk diolah..."></textarea>
+      <textarea id="fRaw" placeholder="Tempel teks mutasi/struk..."></textarea>
       <div class="sheet-actions">
         <button type="button" class="btn btn-outline" id="btnEditCancel">Batal</button>
         <button type="button" class="btn btn-green" id="btnEditSave">Simpan</button>
@@ -456,8 +475,15 @@
   <script>
     const $ = (id) => document.getElementById(id);
     const LEARN_KEY = "nitoprint_ocr_fixes_v1";
+    const BANNER_KEY = "nitoprint_banners_v1";
     const SHARED_CACHE = "nitoprint-shared";
     const FOOTER_NOTE = "SIMPAN STRUK INI SEBAGAI BUKTI PEMBAYARAN YANG SAH";
+
+    const BRI_BANK = "BRI";
+    const BRI_REK = "725401027460534";
+    const BRI_AN = "Rizkya Nito Putra";
+    const BASE_PRO_PRICE = 50000;
+    const WA_ADMIN_NUMBER = "6281200000000"; // Ganti dengan nomor WA admin aktif (format 62...)
 
     const CATEGORY_META = {
       TRANSFER: { title: "BUKTI TRANSAKSI DIGITAL", printHeader: "BUKTI TRANSAKSI DIGITAL", accLabel: "NO REKENING", targetLabel: "PENERIMA" },
@@ -465,86 +491,18 @@
       TAGIHAN: { title: "STRUK PEMBAYARAN TAGIHAN", printHeader: "STRUK PEMBAYARAN TAGIHAN", accLabel: "NOMOR PELANGGAN", targetLabel: "NAMA PELANGGAN" }
     };
 
-    const EWALLET_LIST = [
-      { key: "dana", label: "DANA" },
-      { key: "ovo", label: "OVO" },
-      { key: "gopay|go-?pay", label: "GOPAY" },
-      { key: "shopeepay|spay|shopee\\s*pay", label: "SHOPEEPAY" },
-      { key: "linkaja|link\\s*aja", label: "LINKAJA" },
-      { key: "doku", label: "DOKU" },
-      { key: "qris", label: "QRIS" },
-      { key: "isaku|i\\.saku", label: "ISAKU" },
-      { key: "astrapay|astra\\s*pay", label: "ASTRAPAY" }
-    ];
-
-    const BANK_LIST = [
-      { key: "mandiri|livin", label: "MANDIRI" },
-      { key: "briva|bri", label: "BRI" },
-      { key: "bni|wondr", label: "BNI" },
-      { key: "btn", label: "BTN" },
-      { key: "bsi|byond", label: "BSI" },
-      { key: "aceh", label: "BANK ACEH" },
-      { key: "sumut", label: "BANK SUMUT" },
-      { key: "nagari", label: "BANK NAGARI" },
-      { key: "brk|riau\\s*kepri", label: "BRK SYARIAH" },
-      { key: "jambi", label: "BANK JAMBI" },
-      { key: "sumsel\\s*babel|sumselbabel", label: "BANK SUMSEL BABEL" },
-      { key: "bengkulu", label: "BANK BENGKULU" },
-      { key: "lampung", label: "BANK LAMPUNG" },
-      { key: "jakarta|bank\\s*dki|\\bdki\\b", label: "BANK DKI" },
-      { key: "bjb\\s*syariah", label: "BJB SYARIAH" },
-      { key: "\\bbjb\\b", label: "BJB" },
-      { key: "banten", label: "BANK BANTEN" },
-      { key: "jateng", label: "BANK JATENG" },
-      { key: "\\bdiy\\b|jogja", label: "BPD DIY" },
-      { key: "jatim", label: "BANK JATIM" },
-      { key: "bali", label: "BPD BALI" },
-      { key: "ntb", label: "BANK NTB SYARIAH" },
-      { key: "ntt", label: "BANK NTT" },
-      { key: "kalbar", label: "BANK KALBAR" },
-      { key: "kalteng", label: "BANK KALTENG" },
-      { key: "kalsel\\s*syariah", label: "BANK KALSEL SYARIAH" },
-      { key: "kalsel", label: "BANK KALSEL" },
-      { key: "kaltimtara|kaltim", label: "BANKALTIMTARA" },
-      { key: "bsg|sulutgo", label: "BANK BSG" },
-      { key: "sulteng", label: "BANK SULTENG" },
-      { key: "sulselbar|sulsel", label: "BANK SULSELBAR" },
-      { key: "sultra", label: "BANK SULTRA" },
-      { key: "maluku", label: "BANK MALUKU MALUT" },
-      { key: "papua", label: "BANK PAPUA" },
-      { key: "\\bbca\\b", label: "BCA" },
-      { key: "\\bblu\\b", label: "BLU BCA" },
-      { key: "seabank", label: "SEABANK" },
-      { key: "jago", label: "BANK JAGO" },
-      { key: "raya", label: "BANK RAYA" },
-      { key: "hibank", label: "HIBANK" },
-      { key: "saqu", label: "BANK SAQU" },
-      { key: "superbank", label: "SUPERBANK" },
-      { key: "krom", label: "KROM BANK" },
-      { key: "allo", label: "ALLO BANK" },
-      { key: "neo\\s*commerce|neobank|bnc", label: "NEO COMMERCE" },
-      { key: "amar", label: "AMAR BANK" },
-      { key: "aladin", label: "ALADIN SYARIAH" },
-      { key: "cimb|octo", label: "CIMB NIAGA" },
-      { key: "permata", label: "PERMATA" },
-      { key: "danamon", label: "DANAMON" },
-      { key: "ocbc", label: "OCBC" },
-      { key: "maybank", label: "MAYBANK" },
-      { key: "panin", label: "PANIN BANK" },
-      { key: "mega", label: "BANK MEGA" },
-      { key: "sinarmas", label: "BANK SINARMAS" },
-      { key: "muamalat", label: "BANK MUAMALAT" }
-    ];
-
+    let btDevice = null;
     let btChar = null;
-    let lastAutoPenerima = "";
     let totalManual = false;
     let editSnapshot = null;
     let sheetMode = "upload";
     let lastHandledShareKey = "";
     let isProcessingShared = false;
+    let bannerIndex = 0;
+
     let licenseState = {
       device_id: "",
+      online_verified: false,
       is_pro: false,
       free_used: 0,
       free_remaining: 5,
@@ -553,11 +511,37 @@
       expires_at: ""
     };
 
+    function loadBanners() {
+      try {
+        const list = JSON.parse(localStorage.getItem(BANNER_KEY) || "null");
+        if (Array.isArray(list) && list.length) return list;
+      } catch (_) {}
+      return [
+        "NitoPrint Pro 1 Tahun • Hemat dari Rp 89.000",
+        "Auto Baca Struk Tanpa Crop + Cetak Thermal Cepat",
+        "Aktivasi Instan dengan Kode Unik Mutasi BRI"
+      ];
+    }
+    let banners = loadBanners();
+
+    function renderBanner() {
+      const text = banners[bannerIndex % banners.length] || "NitoPrint Pro 1 Tahun";
+      $("promoTitle").textContent = text;
+    }
+
+    function computePaymentCodeAndTotal(devId) {
+      const clean = String(devId || "WEB-MODE");
+      let sum = 0;
+      for (let i = 0; i < clean.length; i++) sum = (sum * 31 + clean.charCodeAt(i)) % 900;
+      const code = String(100 + sum);
+      const total = BASE_PRO_PRICE + Number(code);
+      return { code, total };
+    }
+
     function syncOnlineStatus() {
       const online = navigator.onLine !== false;
       const badge = $("onlineBadge");
       const text = $("onlineText");
-      if (!badge || !text) return;
       badge.classList.toggle("offline", !online);
       text.textContent = online ? "Online" : "Offline";
     }
@@ -569,14 +553,20 @@
       }
       if (!dev) dev = "WEB-MODE";
       $("deviceIdText").textContent = dev;
+      const { code, total } = computePaymentCodeAndTotal(dev);
+      $("payUniqueCode").textContent = code;
+      $("payTotalNominal").textContent = "Rp " + total.toLocaleString("id-ID");
+    }
+
+    function setPrinterUi(connected, label) {
+      $("printerDot").classList.toggle("connected", Boolean(connected));
+      $("printerStatusText").textContent = label || (connected ? "Printer: Terhubung" : "Printer: Belum Terhubung");
     }
 
     function applyLicenseUI() {
+      syncDeviceIdView();
       const tokoInput = $("fToko");
       const badge = $("licenseBadge");
-      syncDeviceIdView();
-      if (!tokoInput) return;
-
       if (!licenseState.can_edit_brand) {
         tokoInput.value = "NitoPrint";
         tokoInput.setAttribute("readonly", "readonly");
@@ -584,52 +574,26 @@
       } else {
         tokoInput.removeAttribute("readonly");
         tokoInput.removeAttribute("disabled");
-        if (licenseState.brand_name && !tokoInput.dataset.userEdited) {
-          tokoInput.value = licenseState.brand_name;
-        }
+        if (licenseState.brand_name && !tokoInput.dataset.userEdited) tokoInput.value = licenseState.brand_name;
       }
-
-      if (badge) {
-        if (licenseState.is_pro) {
-          badge.textContent = "PRO AKTIF • UNLIMITED";
-          badge.classList.add("pro");
-        } else {
-          badge.textContent = `TRIAL SISA ${Math.max(0, Number(licenseState.free_remaining || 0))}/5`;
-          badge.classList.remove("pro");
-        }
+      if (licenseState.is_pro) {
+        badge.textContent = "PRO AKTIF • UNLIMITED";
+        badge.classList.add("pro");
+      } else {
+        badge.textContent = `TRIAL SISA ${Math.max(0, Number(licenseState.free_remaining ?? 5))}/5`;
+        badge.classList.remove("pro");
       }
       render();
-    }
-
-    function canProceedPrintOrShare() {
-      const isNative = Boolean(window.NitoPrintNative);
-      if (!isNative) return true;
-      if (licenseState.is_pro) return true;
-      if (Number(licenseState.free_remaining ?? 5) > 0) return true;
-
-      if (typeof window.NitoPrintNative.requestUpgrade === "function") {
-        window.NitoPrintNative.requestUpgrade();
-      } else {
-        alert("Kuota gratis 5x sudah habis. Silakan aktivasi NitoPrint Pro.");
-      }
-      return false;
-    }
-
-    function consumeNativeTrialAfterAction() {
-      const isNative = Boolean(window.NitoPrintNative);
-      if (!isNative || licenseState.is_pro) return;
-      if (typeof window.NitoPrintNative.consumeTrial === "function") {
-        window.NitoPrintNative.consumeTrial();
-      }
     }
 
     window.onNitoLicenseReady = function (license) {
       if (!license || typeof license !== "object") return;
       licenseState = {
         device_id: license.device_id || licenseState.device_id || "",
+        online_verified: Boolean(license.online_verified ?? true),
         is_pro: Boolean(license.is_pro),
         free_used: Number(license.free_used || 0),
-        free_remaining: Number(license.free_remaining ?? 5),
+        free_remaining: Number(license.free_remaining ?? 0),
         can_edit_brand: Boolean(license.can_edit_brand),
         brand_name: license.brand_name || "NitoPrint",
         expires_at: license.expires_at || ""
@@ -637,303 +601,48 @@
       applyLicenseUI();
     };
 
+    window.onNativePrinterState = function (connected, name) {
+      setPrinterUi(Boolean(connected), connected ? `Printer: ${name || "Terhubung"}` : "Printer: Belum Terhubung");
+    };
+
+    function canProceedPrintOrShare() {
+      if (navigator.onLine === false) {
+        alert("Koneksi internet terputus. NitoPrint hanya bisa digunakan saat online.");
+        return false;
+      }
+      const isNative = Boolean(window.NitoPrintNative);
+      if (!isNative) return true;
+      if (!licenseState.online_verified) {
+        alert("Verifikasi online belum aktif. Tekan Refresh saat internet menyala.");
+        return false;
+      }
+      if (licenseState.is_pro) return true;
+      if (Number(licenseState.free_remaining || 0) > 0) return true;
+      $("upgradeSheet").classList.add("open");
+      return false;
+    }
+
+    function consumeNativeTrialAfterAction() {
+      if (window.NitoPrintNative && !licenseState.is_pro && typeof window.NitoPrintNative.consumeTrial === "function") {
+        window.NitoPrintNative.consumeTrial();
+      }
+    }
+
     function setLoading(show, title = "Memproses...", sub = "Mohon tunggu sebentar.") {
       $("loadingTitle").textContent = title;
       $("loadingSub").textContent = sub;
       $("loadingOverlay").classList.toggle("open", Boolean(show));
     }
 
-    function digitsOnly(val) {
-      return Number(String(val || "").replace(/\D+/g, "")) || 0;
-    }
-
-    function resolveTujuanType(tujuanText) {
-      const raw = String(tujuanText || "").trim().toUpperCase();
-      if (!raw) return { bank: "BANK", transaksi: "TRANSFER BANK", isEwallet: false };
-      for (const w of EWALLET_LIST) {
-        if (new RegExp(`\\b(?:${w.key})\\b`, "i").test(raw)) {
-          return { bank: w.label, transaksi: "E-WALLET", isEwallet: true };
-        }
-      }
-      for (const b of BANK_LIST) {
-        if (new RegExp(`\\b(?:${b.key})\\b`, "i").test(raw)) {
-          return { bank: b.label, transaksi: "TRANSFER BANK", isEwallet: false };
-        }
-      }
-      return { bank: raw.replace(/\s*\/\s*BRIVA|\bBRIVA\b/gi, "").trim(), transaksi: "TRANSFER BANK", isEwallet: false };
-    }
-
-    function syncLogoFallbackAndFavicon() {
-      const img = $("appLogoImg");
-      const applyFallback = () => {
-        img.style.opacity = "0.85";
-      };
-      img.addEventListener("error", applyFallback, { once: true });
-      $("appFavicon").href = "./Logo.png?v=6";
-    }
-
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
-
-    function mapNativeCategoryToApp(cat) {
-      const c = String(cat || "").toLowerCase();
-      if (c === "token") return "TOKEN";
-      if (c === "tagihan") return "TAGIHAN";
-      if (c === "ewallet" || c === "transfer") return "TRANSFER";
-      return null;
-    }
-
-    function openCategorySheet(mode, suggestedCat) {
-      sheetMode = mode;
-      const active = ["TRANSFER", "TOKEN", "TAGIHAN"].includes(suggestedCat) ? suggestedCat : ($("fKategori").value || "TRANSFER");
-      $("sheetTitle").textContent = mode === "share" ? "Pilih Metode Struk untuk Bagikan" : "Pilih Metode Struk Sebelum Upload";
-      $("sheetSub").textContent = mode === "share" ? "Pilih format yang sesuai sebelum membuat gambar PNG." : "Transfer / E-wallet otomatis membaca Transfer Bank atau E-wallet.";
-      document.querySelectorAll(".sheet-opt").forEach(btn => btn.classList.toggle("active", btn.dataset.cat === active));
-      $("categorySheet").classList.add("open");
-    }
-    function closeCategorySheet() { $("categorySheet").classList.remove("open"); }
-
-    function openAdminSheet() {
-      $("adminInput").value = String(digitsOnly($("fAdmin").value));
-      $("adminSheet").classList.add("open");
-      setTimeout(() => { $("adminInput").focus(); $("adminInput").select(); }, 80);
-    }
-    function closeAdminSheet() { $("adminSheet").classList.remove("open"); }
-    function saveAdminFromModal() {
-      const adminVal = digitsOnly($("adminInput").value);
-      $("fAdmin").value = String(adminVal);
-      totalManual = false;
-      recalcTotalFromParts();
-      render();
-      closeAdminSheet();
-      $("status").textContent = `Admin disimpan (${fmtRp(adminVal)}).`;
-    }
-
-    function openEditSheet() {
-      editSnapshot = {
-        toko: $("fToko").value, tid: $("fTid").value, kategori: $("fKategori").value, status: $("fStatus").value,
-        tanggal: $("fTanggal").value, ref: $("fRef").value, transaksi: $("fTransaksi").value, bank: $("fBank").value,
-        rek: $("fRek").value, penerima: $("fPenerima").value, token: $("fToken").value, periode: $("fPeriode").value,
-        tarif: $("fTarif").value, stand: $("fStand").value, jumlah: $("fJumlah").value, admin: $("fAdmin").value,
-        total: $("fTotal").value, raw: $("fRaw").value, totalManual
-      };
-      applyLicenseUI();
-      $("editSheet").classList.add("open");
-    }
-    function closeEditSheet(revert = false) {
-      if (revert && editSnapshot) {
-        $("fToko").value = editSnapshot.toko; $("fTid").value = editSnapshot.tid;
-        $("fKategori").value = editSnapshot.kategori; $("fStatus").value = editSnapshot.status;
-        $("fTanggal").value = editSnapshot.tanggal; $("fRef").value = editSnapshot.ref;
-        $("fTransaksi").value = editSnapshot.transaksi; $("fBank").value = editSnapshot.bank;
-        $("fRek").value = editSnapshot.rek; $("fPenerima").value = editSnapshot.penerima;
-        $("fToken").value = editSnapshot.token; $("fPeriode").value = editSnapshot.periode;
-        $("fTarif").value = editSnapshot.tarif; $("fStand").value = editSnapshot.stand;
-        $("fJumlah").value = editSnapshot.jumlah; $("fAdmin").value = editSnapshot.admin;
-        $("fTotal").value = editSnapshot.total; $("fRaw").value = editSnapshot.raw;
-        totalManual = editSnapshot.totalManual;
-        applyLicenseUI();
-      }
-      editSnapshot = null;
-      $("editSheet").classList.remove("open");
-    }
-
-    function loadFixes() {
-      try { return JSON.parse(localStorage.getItem(LEARN_KEY) || "{}"); } catch (_) { return {}; }
-    }
-    function saveFix(wrongVal, rightVal) {
-      const w = String(wrongVal || "").trim().toLowerCase();
-      const r = String(rightVal || "").trim().toUpperCase();
-      if (!w || !r || w === r.toLowerCase()) return;
-      const map = loadFixes();
-      map[w] = r;
-      localStorage.setItem(LEARN_KEY, JSON.stringify(map));
-    }
-
-    async function loadImage(file) {
-      return await new Promise((resolve, reject) => {
-        const i = new Image();
-        i.onload = () => resolve(i);
-        i.onerror = reject;
-        i.src = URL.createObjectURL(file);
-      });
-    }
-
-    function makeCanvas(img, skipRatio = 0.16, filter = "grayscale(1) contrast(1.35)") {
-      const skipTop = Math.round(img.height * skipRatio);
-      const canvas = document.createElement("canvas");
-      canvas.width = img.width;
-      canvas.height = Math.max(100, img.height - skipTop);
-      const ctx = canvas.getContext("2d");
-      ctx.filter = filter;
-      ctx.drawImage(img, 0, skipTop, img.width, canvas.height, 0, 0, canvas.width, canvas.height);
-      return canvas;
-    }
-
-    function parseRp(str) {
-      const clean = String(str || "").replace(/rp\.?/gi, "").replace(/,00\b/, "").trim();
-      const d = clean.replace(/\D+/g, "");
-      return Number(d) || 0;
-    }
-
-    function detectCategory(text) {
-      if (/\b(?:token\s*pln|kwh|daya\s*\d+\s*va|prabayar|stroom)\b/i.test(text)) return "TOKEN";
-      if (/\b(?:tagihan\s*listrik|rp\s*tag\s*pln|bl\s*\/?\s*th|ppob|pdam|bpjs|pascabayar|indihome|telkom|cicilan|jatuh\s*tempo)\b/i.test(text)) return "TAGIHAN";
-      return "TRANSFER";
-    }
-
-    function extractTokenCode(text) {
-      const m = text.match(/\b(?:\d{4}[\s-]?){4}\d{4}\b/);
-      return m ? m[0].replace(/\D+/g, "").replace(/(\d{4})(?=\d)/g, "$1 ") : "";
-    }
-
-    function parseSmartNoCrop(rawText, forcedCategory = null) {
-      const fixes = loadFixes();
-      const lines = String(rawText || "")
-        .replace(/\r/g, "")
-        .split("\n")
-        .map(l => l.replace(/[|]/g, " ").replace(/\s+/g, " ").trim())
-        .filter(Boolean)
-        .filter(l => !/^(baru saja|bagikan|selesai|lihat detail transaksi|simpan bukti|unduh bukti)/i.test(l));
-      const joined = lines.join("\n");
-
-      const detectBank = (text) => {
-        const explicit = text.match(/(?:bank\s*tujuan|tujuan\s*bank|ke\s*bank|tujuan|penyedia|metode|e-?wallet)\s*[:\-]\s*([A-Za-z0-9 .()/ -]{2,32})/i);
-        if (explicit && !/sumber|asal|dari/i.test(explicit[0])) {
-          return resolveTujuanType(explicit[1]).bank;
-        }
-        for (const w of EWALLET_LIST) {
-          if (new RegExp(`\\b(?:${w.key})\\b`, "i").test(text)) return w.label;
-        }
-        for (const b of BANK_LIST) {
-          if (new RegExp(`\\b(?:${b.key})\\b`, "i").test(text)) return b.label;
-        }
-        return "BANK";
-      };
-
-      const dt =
-        joined.match(/(\d{1,2}\s+[A-Za-z]{3,12}\s+\d{2,4}),?\s*(?:pukul\s*|wib|wita|wit)?\s*(\d{2}:\d{2}(?::\d{2})?)/i) ||
-        joined.match(/(\d{4}[-/]\d{2}[-/]\d{2})[T\s]+(\d{2}:\d{2}(?::\d{2})?)/) ||
-        joined.match(/(\d{2}[-/]\d{2}[-/]\d{2,4}),?\s*(\d{2}:\d{2}(?::\d{2})?)/);
-      const tanggal = dt ? `${dt[1]} ${dt[2].slice(0, 5)}` : new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
-
-      const refMatch =
-        joined.match(/(?:no\.?\s*ref(?:erensi)?|ref(?:erence)?|no\.?\s*jurnal|id\s*transaksi|rrn|stan|serial\s*no)\s*[:\-]?\s*([A-Z0-9-]{6,30})/i) ||
-        joined.match(/\b(\d{8,24})\b/);
-      const ref = refMatch ? refMatch[1] : "";
-
-      const kategori = forcedCategory || detectCategory(joined);
-
-      const tagPlnMatch = joined.match(/(?:rp\s*tag\s*pln|tagihan\s*pln|rp\s*tagihan)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
-      const adminBankMatch = joined.match(/(?:admin\s*bank|biaya\s*admin\s*bank)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
-      const nominalLine = joined.match(/(?:nominal(?:\s*transfer)?|jumlah(?:\s*transfer)?|nilai\s*transaksi|tagihan|idr)\s*[:\-]?\s*(?:rp\.?\s*)?([\d.,]+)/i);
-      const adminLine = joined.match(/(?:biaya\s*admin(?:istrasi)?|biaya\s*transfer|admin(?:\s*fee)?)\s*[:\-]?\s*(?:rp\.?\s*([\d.,]+)|gratis|free|rp\s*0\b)/i);
-      const totalLine = joined.match(/(?:total\s*bayar|total(?:\s*transaksi|\s*pembayaran|\s*tagihan)?)\s*[:\-]?\s*rp\.?\s*([\d.,]+)/i);
-
-      let jumlah = 0;
-      let admin = 0;
-      let total = 0;
-
-      if (kategori === "TAGIHAN") {
-        const tagPln = tagPlnMatch ? parseRp(tagPlnMatch[1]) : 0;
-        const adminBank = (adminBankMatch && !/gratis|free/i.test(adminBankMatch[0])) ? parseRp(adminBankMatch[1] || "0") : 0;
-        if (tagPln > 0 || adminBank > 0) jumlah = tagPln + adminBank;
-        else if (totalLine) jumlah = parseRp(totalLine[1]);
-        else if (nominalLine) jumlah = parseRp(nominalLine[1]);
-        admin = 0;
-        total = jumlah + admin;
-      } else {
-        if (adminLine) admin = /gratis|free/i.test(adminLine[0]) ? 0 : parseRp(adminLine[1] || "0");
-        if (nominalLine) {
-          jumlah = parseRp(nominalLine[1]);
-          total = totalLine ? parseRp(totalLine[1]) : jumlah + admin;
-        } else if (totalLine) {
-          total = parseRp(totalLine[1]);
-          jumlah = Math.max(0, total - admin);
-        } else {
-          const amtMatch = joined.match(/(?:rp\.?|idr)\s*([\d]{1,3}(?:[.,][\d]{3})+(?:,\d{2})?)/i);
-          total = amtMatch ? parseRp(amtMatch[1]) : 0;
-          jumlah = Math.max(0, total - admin);
-        }
-      }
-
-      const anchorIdx = lines.findIndex(l => /^(tujuan|ke\s*rekening|rekening\s*tujuan|penerima|tujuan\s*transfer|transfer\s*ke|id\s*pelanggan|idpel|nomor\s*pelanggan)$/i.test(l));
-      const sourceIdx = lines.findIndex(l => /^(sumber\s*dana|dari\s*rekening|rekening\s*sumber|saldo)$/i.test(l));
-      const searchLines = anchorIdx >= 0 ? lines.slice(anchorIdx, anchorIdx + 9) : lines.filter((_, i) => i !== sourceIdx);
-      const searchText = searchLines.join("\n");
-      const normalizedSearch = searchText.replace(/(\d)[\s.-]+(?=\d)/g, "$1");
-      const normalizedAll = joined.replace(/(\d)[\s.-]+(?=\d)/g, "$1");
-
-      const refDigits = String(ref || "").replace(/\D+/g, "");
-      const totalDigits = String(total || "").replace(/\D+/g, "");
-      const jumlahDigits = String(jumlah || "").replace(/\D+/g, "");
-
-      const idpelMatch = joined.match(/(?:idpel|nomor\s*pelanggan|no\.?\s*pelanggan|id\s*pelanggan)\s*[:\-]?\s*(\d{8,16})/i);
-      const rekCandidates = [
-        ...(idpelMatch ? [idpelMatch[1]] : []),
-        ...(normalizedSearch.match(/(?:no\.?\s*rek(?:ening)?|va|virtual\s*account|tujuan|penerima|idpel|meter|akun)[^\d]{0,30}(\d{8,22})/gi) || [])
-          .map(m => (m.match(/(\d{8,22})/) || [])[1]),
-        ...(normalizedSearch.match(/\b\d{8,22}\b/g) || []),
-        ...(normalizedAll.match(/(?:briva|seabank|va|rekening|bca|mandiri|bni|bsi)[^\d]{0,30}(\d{8,22})/gi) || [])
-          .map(m => (m.match(/(\d{8,22})/) || [])[1]),
-        ...(normalizedAll.match(/\b\d{10,22}\b/g) || [])
-      ]
-        .map(d => String(d || "").replace(/\D+/g, ""))
-        .filter(d => d.length >= 8 && d.length <= 22)
-        .filter(d => d !== refDigits && d !== totalDigits && d !== jumlahDigits)
-        .filter(d => !/^08\d{8,13}$/.test(d));
-      const rek = rekCandidates[0] || "";
-
-      let penerima = "";
-      const namaLabel = joined.match(/(?:nama\s*pelanggan|penerima|nama\s*penerima|ke\s*nama|atas\s*nama|pelanggan|merchant)\s*[:\-]?\s*([A-Za-z .'-]{3,40})/i);
-      if (namaLabel) {
-        penerima = namaLabel[1].trim().toUpperCase();
-      } else {
-        const candLine = searchLines.slice(1).find(l =>
-          /[A-Za-z]{3,}/.test(l) &&
-          !/^(bank|no\.?\s*rek|nominal|biaya|total|status|seabank|bca|bri|bni|mandiri|bsi|tagihan\s*listrik|idpel)/i.test(l) &&
-          !/\*+/.test(l)
-        );
-        if (candLine) penerima = candLine.replace(/\s+/g, " ").trim().toUpperCase();
-      }
-      const lowerP = penerima.toLowerCase();
-      if (fixes[lowerP]) penerima = fixes[lowerP];
-
-      const detectedBank = detectBank(searchText) !== "BANK" ? detectBank(searchText) : detectBank(joined);
-      const tujuanInfo = resolveTujuanType(detectedBank);
-      const bank = tujuanInfo.bank;
-
-      const tokenCode = kategori === "TOKEN" ? extractTokenCode(joined) : "";
-      const periodeMatch = joined.match(/(?:bl\s*\/?\s*th|periode|tagihan\s*bulan)\s*[:\-]?\s*([A-Z]{3}\s*\d{2,4}|\d{4}[-/]\d{2}|[A-Za-z0-9 /-]{4,18})/i);
-      const periode = periodeMatch ? periodeMatch[1].replace(/\s+/g, "").toUpperCase() : "";
-      const tarifMatch = joined.match(/(?:tarif\s*\/?\s*daya|daya)\s*[:\-]?\s*([A-Z0-9]+\s*\/?\s*\d+\s*VA)/i);
-      const tarif = tarifMatch ? tarifMatch[1].trim().toUpperCase() : "";
-      const standMatch = joined.match(/(?:stand\s*meter)\s*[:\-]?\s*([\d-]{8,25})/i);
-      const stand = standMatch ? standMatch[1].trim() : "";
-
-      const transaksi =
-        kategori === "TOKEN" ? "TOKEN PLN" :
-        kategori === "TAGIHAN" ? (/pln|listrik/i.test(joined) ? "PLN TAGIHAN LISTRIK" : "BAYAR TAGIHAN") :
-        tujuanInfo.transaksi;
-      const status = /gagal|failed|batal|ditolak/i.test(joined) ? "GAGAL" : "SUKSES";
-
-      return { tanggal, ref, kategori, tokenCode, periode, tarif, stand, transaksi, bank, rek, penerima, jumlah, admin, total, status };
-    }
-
-    function recalcTotalFromParts() {
-      const jumlah = digitsOnly($("fJumlah").value);
-      const admin = digitsOnly($("fAdmin").value);
-      $("fTotal").value = String(jumlah + admin);
-    }
+    const digitsOnly = (val) => Number(String(val || "").replace(/\D+/g, "")) || 0;
 
     function getData() {
       const jumlah = digitsOnly($("fJumlah").value);
       const admin = digitsOnly($("fAdmin").value);
       const total = totalManual ? digitsOnly($("fTotal").value) : jumlah + admin;
-      const bank = resolveTujuanType($("fBank").value || "-").bank;
-      const toko = licenseState.can_edit_brand
-        ? (($("fToko").value || licenseState.brand_name || "NitoPrint").trim())
-        : "NitoPrint";
+      const toko = licenseState.can_edit_brand ? (($("fToko").value || licenseState.brand_name || "NitoPrint").trim()) : "NitoPrint";
       return {
         toko,
         tid: ($("fTid").value || "NP01").trim().toUpperCase(),
@@ -941,7 +650,7 @@
         tanggal: ($("fTanggal").value || "-").trim(),
         ref: ($("fRef").value || "-").trim(),
         transaksi: ($("fTransaksi").value || "TRANSFER BANK").trim().toUpperCase(),
-        bank,
+        bank: ($("fBank").value || "BANK").trim().toUpperCase(),
         rek: ($("fRek").value || "-").trim(),
         penerima: ($("fPenerima").value || "-").trim().toUpperCase(),
         tokenCode: ($("fToken").value || "").trim().toUpperCase(),
@@ -957,373 +666,53 @@
       const d = getData();
       const meta = CATEGORY_META[d.kategori] || CATEGORY_META.TRANSFER;
       const row = (k, v) => `<div class="r-row"><span class="r-k">${esc(k)}</span><span>:</span><span class="r-v">${esc(v)}</span></div>`;
-
       let bodyRows = "";
       if (d.kategori === "TOKEN") {
-        bodyRows = `
-          ${row("LAYANAN", d.transaksi)}
-          ${row(meta.accLabel, d.rek)}
-          ${row(meta.targetLabel, d.penerima)}
-          ${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}
-          ${row("JUMLAH", fmtRp(d.jumlah))}
-          ${row("ADMIN", fmtRp(d.admin))}
-          <div class="r-hr"></div>
-          ${row("TOTAL", fmtRp(d.total))}
-          ${row("STATUS", d.status)}
-          <div class="r-box">
-            <div class="r-c" style="font-size:10px;">TOKEN / STROOM</div>
-            <div class="r-c r-b" style="font-size:13px;letter-spacing:0.6px;">${esc(d.tokenCode || "-")}</div>
-          </div>
-        `;
+        bodyRows = `${row("LAYANAN", d.transaksi)}${row(meta.accLabel, d.rek)}${row(meta.targetLabel, d.penerima)}${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}${row("JUMLAH", fmtRp(d.jumlah))}${row("ADMIN", fmtRp(d.admin))}<div class="r-hr"></div>${row("TOTAL", fmtRp(d.total))}${row("STATUS", d.status)}<div class="r-box"><div class="r-c" style="font-size:10px;">TOKEN / STROOM</div><div class="r-c r-b" style="font-size:13px;">${esc(d.tokenCode || "-")}</div></div>`;
       } else if (d.kategori === "TAGIHAN") {
-        bodyRows = `
-          ${row("JENIS LAYANAN", d.transaksi || "PLN TAGIHAN LISTRIK")}
-          ${row("NOMOR PELANGGAN", d.rek)}
-          ${row("NAMA PELANGGAN", d.penerima)}
-          ${row("PERIODE", d.periode || "-")}
-          ${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}
-          ${d.stand ? row("STAND METER", d.stand) : ""}
-          <div class="r-hr"></div>
-          ${row("TAGIHAN", fmtRp(d.jumlah))}
-          ${row("ADMIN", fmtRp(d.admin))}
-          <div class="r-hr"></div>
-          ${row("TOTAL", fmtRp(d.total))}
-          ${row("STATUS", d.status)}
-        `;
+        bodyRows = `${row("JENIS LAYANAN", d.transaksi)}${row("NOMOR PELANGGAN", d.rek)}${row("NAMA PELANGGAN", d.penerima)}${row("PERIODE", d.periode || "-")}${d.tarif ? row("TARIF/DAYA", d.tarif) : ""}${d.stand ? row("STAND METER", d.stand) : ""}<div class="r-hr"></div>${row("TAGIHAN", fmtRp(d.jumlah))}${row("ADMIN", fmtRp(d.admin))}<div class="r-hr"></div>${row("TOTAL", fmtRp(d.total))}${row("STATUS", d.status)}`;
       } else {
-        bodyRows = `
-          ${row("TRANSAKSI", d.transaksi)}
-          ${row("TUJUAN", d.bank)}
-          ${row(meta.accLabel, d.rek)}
-          ${row(meta.targetLabel, d.penerima)}
-          ${row("JUMLAH", fmtRp(d.jumlah))}
-          ${row("ADMIN", fmtRp(d.admin))}
-          <div class="r-hr"></div>
-          ${row("TOTAL", fmtRp(d.total))}
-          ${row("STATUS", d.status)}
-        `;
+        bodyRows = `${row("TRANSAKSI", d.transaksi)}${row("TUJUAN", d.bank)}${row(meta.accLabel, d.rek)}${row(meta.targetLabel, d.penerima)}${row("JUMLAH", fmtRp(d.jumlah))}${row("ADMIN", fmtRp(d.admin))}<div class="r-hr"></div>${row("TOTAL", fmtRp(d.total))}${row("STATUS", d.status)}`;
       }
-
-      $("receiptView").innerHTML = `
-        <div class="r-c r-b r-brand-gap" style="font-size:15px;">${esc(d.toko)}</div>
-        <div class="r-hr"></div>
-        <div class="r-c r-b" style="margin:8px 0;">${esc(meta.title)}</div>
-        <div class="r-hr"></div>
-        <div class="r-c" style="margin:8px 0 12px;">${esc(d.tanggal)}</div>
-        ${row("NO REF", d.ref)}
-        <div class="r-hr"></div>
-        ${bodyRows}
-        <div class="r-hr"></div>
-        <div class="r-c r-b" style="margin-top:8px;">** TRANSAKSI ${esc(d.status)} **</div>
-        <div class="r-c r-b" style="margin-top:6px;">TERIMA KASIH</div>
-        <div class="r-c" style="font-size:10.5px;margin-top:6px;">${esc(FOOTER_NOTE)}</div>
-        <div class="r-c" style="font-size:10.5px;margin-top:4px;">TID: ${esc(d.tid)}</div>
-      `;
+      $("receiptView").innerHTML = `<div class="r-c r-b r-brand-gap" style="font-size:15px;">${esc(d.toko)}</div><div class="r-hr"></div><div class="r-c r-b" style="margin:8px 0;">${esc(meta.title)}</div><div class="r-hr"></div><div class="r-c" style="margin:8px 0 12px;">${esc(d.tanggal)}</div>${row("NO REF", d.ref)}<div class="r-hr"></div>${bodyRows}<div class="r-hr"></div><div class="r-c r-b" style="margin-top:8px;">** TRANSAKSI ${esc(d.status)} **</div><div class="r-c r-b" style="margin-top:6px;">TERIMA KASIH</div><div class="r-c" style="font-size:10.5px;margin-top:6px;">${esc(FOOTER_NOTE)}</div><div class="r-c" style="font-size:10.5px;margin-top:4px;">TID: ${esc(d.tid)}</div>`;
     }
 
-    function applyParsed(p) {
-      totalManual = false;
-      $("fKategori").value = p.kategori || "TRANSFER";
-      $("fTanggal").value = p.tanggal;
-      $("fRef").value = p.ref;
-      $("fTransaksi").value = p.transaksi;
-      $("fBank").value = p.bank;
-      $("fRek").value = p.rek;
-      $("fPenerima").value = p.penerima;
-      $("fToken").value = p.tokenCode || "";
-      $("fPeriode").value = p.periode || "";
-      $("fTarif").value = p.tarif || "";
-      $("fStand").value = p.stand || "";
-      lastAutoPenerima = p.penerima;
-      const j = Number(p.jumlah) || 0;
-      const a = Number(p.admin) || 0;
-      $("fJumlah").value = String(j);
-      $("fAdmin").value = String(a);
-      $("fTotal").value = String(j + a);
-      $("fStatus").value = p.status;
-      applyLicenseUI();
-    }
-
-    function wrapText(str, width) {
-      const words = String(str || "").replace(/\s+/g, " ").trim().split(" ");
-      const out = [];
-      let line = "";
-      for (const w of words) {
-        if (!w) continue;
-        if (w.length > width) {
-          if (line) { out.push(line); line = ""; }
-          for (let i = 0; i < w.length; i += width) out.push(w.slice(i, i + width));
-          continue;
-        }
-        const next = line ? `${line} ${w}` : w;
-        if (next.length <= width) line = next;
-        else { out.push(line); line = w; }
+    async function checkPrinterConnection() {
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.checkPrinter === "function") {
+        window.NitoPrintNative.checkPrinter();
+        return;
       }
-      if (line) out.push(line);
-      return out;
-    }
-
-    function buildEscPosBytes(d) {
-      const enc = new TextEncoder();
-      const chunks = [];
-      const pushCmd = (...b) => chunks.push(new Uint8Array(b));
-      const pushTxt = (s) => chunks.push(enc.encode(s));
-
-      const INIT = [0x1b, 0x40];
-      const LINE_SP = [0x1b, 0x33, 36];
-      const ALIGN_L = [0x1b, 0x61, 0x00];
-      const ALIGN_C = [0x1b, 0x61, 0x01];
-      const BOLD_ON = [0x1b, 0x45, 0x01];
-      const BOLD_OFF = [0x1b, 0x45, 0x00];
-      const SIZE_NORMAL = [0x1d, 0x21, 0x00];
-      const SIZE_TALL = [0x1d, 0x21, 0x01];
-      const SIZE_BIG = [0x1d, 0x21, 0x11];
-
-      const meta = CATEGORY_META[d.kategori] || CATEGORY_META.TRANSFER;
-
-      pushCmd(...INIT, ...LINE_SP);
-      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_BIG);
-      wrapText(d.toko, 16).forEach(l => pushTxt(l + "\n"));
-      pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
-      pushTxt("\n");
-      pushTxt(meta.printHeader + "\n");
-      pushTxt(d.tanggal + "\n");
-      pushTxt("--------------------------------\n");
-
-      pushCmd(...ALIGN_L, ...SIZE_NORMAL);
-      const rows = d.kategori === "TOKEN"
-        ? [
-            ["REF", d.ref], ["MET", d.rek], ["NAMA", d.penerima],
-            ...(d.tarif ? [["DAYA", d.tarif]] : []),
-            ["JML", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
-          ]
-        : d.kategori === "TAGIHAN"
-        ? [
-            ["REF", d.ref], ["LAY", d.transaksi], ["ID", d.rek], ["NAMA", d.penerima],
-            ["PER", d.periode || "-"],
-            ...(d.tarif ? [["DAYA", d.tarif]] : []),
-            ...(d.stand ? [["MTR", d.stand]] : []),
-            ["TAG", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
-          ]
-        : [
-            ["REF", d.ref], ["TRX", d.transaksi], ["TUJ", d.bank],
-            ["REK", d.rek], ["KE", d.penerima],
-            ["JML", fmtRp(d.jumlah)], ["ADM", fmtRp(d.admin)], ["STAT", d.status]
-          ];
-
-      for (const [k, v] of rows) {
-        const prefix = `${k.padEnd(4, " ")}: `;
-        wrapText(v, 32 - prefix.length).forEach((part, idx) => {
-          pushTxt((idx === 0 ? prefix : "      ") + part + "\n");
-        });
+      const BT_SERVICES = [
+        "000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
+        "49535343-fe7d-4ae5-8fa9-9fafd205e455", "0000ffe0-0000-1000-8000-00805f9b34fb"
+      ];
+      if (!navigator.bluetooth) {
+        setPrinterUi(false, "Printer: Pakai APK Native");
+        return;
       }
-
-      if (d.kategori === "TOKEN" && d.tokenCode) {
-        pushTxt("--------------------------------\n");
-        pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_TALL);
-        wrapText(d.tokenCode, 24).forEach(l => pushTxt(l + "\n"));
-        pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
-      }
-
-      pushTxt("--------------------------------\n");
-      pushCmd(...ALIGN_C, ...BOLD_ON, ...SIZE_TALL);
-      pushTxt(`TOTAL : ${fmtRp(d.total)}\n`);
-      pushCmd(...SIZE_NORMAL, ...BOLD_OFF);
-      pushTxt("--------------------------------\n");
-      pushTxt("TERIMA KASIH\n");
-      wrapText(FOOTER_NOTE, 32).forEach(l => pushTxt(l + "\n"));
-      pushTxt(`TID: ${d.tid}\n\n\n\n`);
-
-      const totalLen = chunks.reduce((acc, u) => acc + u.length, 0);
-      const out = new Uint8Array(totalLen);
-      let offset = 0;
-      for (const u of chunks) { out.set(u, offset); offset += u.length; }
-      return out;
-    }
-
-    async function runOcrForFile(file, chosenCategory) {
-      const cat = ["TRANSFER", "TOKEN", "TAGIHAN"].includes(chosenCategory) ? chosenCategory : "TRANSFER";
-      $("fKategori").value = cat;
-      render();
-      setLoading(true, "Membaca Struk...", "Memproses gambar (pass 1)...");
       try {
-        const img = await loadImage(file);
-        const c1 = makeCanvas(img, 0.16, "grayscale(1) contrast(1.35)");
-        const r1 = await Tesseract.recognize(c1, "ind+eng");
-        let txt = (r1.data.text || "").trim();
-        let parsed = parseSmartNoCrop(txt, cat);
-
-        if (!parsed.rek && cat === "TRANSFER") {
-          setLoading(true, "Membaca Ulang Struk...", "Memindai ulang (pass 2)...");
-          const c2 = makeCanvas(img, 0.08, "none");
-          const r2 = await Tesseract.recognize(c2, "ind+eng");
-          const txt2 = (r2.data.text || "").trim();
-          const parsed2 = parseSmartNoCrop(txt2, cat);
-          txt = `${txt}\n---\n${txt2}`;
-          parsed = { ...parsed, ...parsed2, rek: parsed2.rek || parsed.rek };
-        }
-
-        URL.revokeObjectURL(img.src);
-        $("fRaw").value = txt;
-        applyParsed(parsed);
-      } catch (err) {
-        $("status").textContent = "Gagal membaca gambar: " + (err && err.message ? err.message : err);
-      } finally {
-        setLoading(false);
-      }
-    }
-
-    async function dataUrlToFile(dataUrl, filename = "shared-struk.jpg") {
-      const res = await fetch(dataUrl);
-      const blob = await res.blob();
-      return new File([blob], filename, { type: blob.type || "image/jpeg" });
-    }
-
-    async function handleNativeSharePayload(payload) {
-      if (!payload || !payload.image || isProcessingShared) return;
-      const key = `${payload.category || "auto"}:${payload.image.slice(0, 120)}:${payload.image.length}`;
-      if (key === lastHandledShareKey) return;
-
-      isProcessingShared = true;
-      lastHandledShareKey = key;
-      try {
-        const mappedCat = mapNativeCategoryToApp(payload.category);
-        const file = await dataUrlToFile(payload.image, "shared-struk.jpg");
-        await runOcrForFile(file, mappedCat || "TRANSFER");
-        if (window.NitoPrintNative && typeof window.NitoPrintNative.consumeSharedPayload === "function") {
-          window.NitoPrintNative.consumeSharedPayload();
-        }
-      } catch (_) {
-        lastHandledShareKey = "";
-      } finally {
-        isProcessingShared = false;
-      }
-    }
-
-    window.onNitoPrintShared = handleNativeSharePayload;
-    window.onNativePrintResult = (ok, message) => {
-      setLoading(false);
-      $("status").textContent = message;
-      if (ok) {
-        consumeNativeTrialAfterAction();
-      } else {
-        alert(message);
-      }
-    };
-    window.addEventListener("nitoprint-shared-image", (e) => {
-      handleNativeSharePayload(e && e.detail ? e.detail : null);
-    });
-
-    function pollNativeSharePayload() {
-      if (!window.NitoPrintNative || typeof window.NitoPrintNative.getSharedPayload !== "function") return;
-      try {
-        const raw = window.NitoPrintNative.getSharedPayload();
-        if (!raw) return;
-        const payload = JSON.parse(raw);
-        if (payload && payload.image) {
-          handleNativeSharePayload(payload);
-        }
-      } catch (_) {}
-    }
-
-    async function sharePngWithCategory(chosenCategory) {
-      if (!canProceedPrintOrShare()) return;
-      setLoading(true, "Menyiapkan Struk PNG...", "Merender struk sebelum dibagikan.");
-      try {
-        $("fKategori").value = chosenCategory;
-        render();
-        const d = getData();
-        const meta = CATEGORY_META[d.kategori] || CATEGORY_META.TRANSFER;
-        const lines = [
-          d.toko, "", "================================",
-          meta.title, "================================",
-          d.tanggal, "", `NO REF          : ${d.ref}`,
-          "--------------------------------"
-        ];
-        if (d.kategori === "TOKEN") {
-          lines.push(
-            `LAYANAN         : ${d.transaksi}`, `IDPEL / METER   : ${d.rek}`, `PELANGGAN       : ${d.penerima}`,
-            ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
-            `JUMLAH          : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
-            "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`,
-            "--------------------------------", "TOKEN / STROOM", d.tokenCode || "-"
-          );
-        } else if (d.kategori === "TAGIHAN") {
-          lines.push(
-            `JENIS LAYANAN   : ${d.transaksi}`, `NOMOR PELANGGAN : ${d.rek}`, `NAMA PELANGGAN  : ${d.penerima}`,
-            `PERIODE         : ${d.periode || "-"}`,
-            ...(d.tarif ? [`TARIF / DAYA    : ${d.tarif}`] : []),
-            ...(d.stand ? [`STAND METER     : ${d.stand}`] : []),
-            "--------------------------------", `TAGIHAN         : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
-            "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`
-          );
-        } else {
-          lines.push(
-            `TRANSAKSI       : ${d.transaksi}`, `TUJUAN          : ${d.bank}`, `NO REKENING     : ${d.rek}`,
-            `PENERIMA        : ${d.penerima}`, `JUMLAH          : ${fmtRp(d.jumlah)}`, `ADMIN           : ${fmtRp(d.admin)}`,
-            "--------------------------------", `TOTAL           : ${fmtRp(d.total)}`, `STATUS          : ${d.status}`
-          );
-        }
-        lines.push("================================", "", `** TRANSAKSI ${d.status} **`, "TERIMA KASIH", "SIMPAN STRUK INI SEBAGAI", "BUKTI PEMBAYARAN YANG SAH", `TID: ${d.tid}`);
-
-        const c = document.createElement("canvas");
-        c.width = 520;
-        c.height = 96 + lines.length * 34;
-        const ctx = c.getContext("2d");
-        ctx.fillStyle = "#fff";
-        ctx.fillRect(0, 0, c.width, c.height);
-        ctx.fillStyle = "#000";
-        ctx.font = 'bold 16px "Courier New", monospace';
-        const footerStart = lines.length - 5;
-        lines.forEach((l, i) => {
-          const y = 52 + i * 34;
-          if (i < 8 || i >= footerStart) { ctx.textAlign = "center"; ctx.fillText(l, c.width / 2, y); }
-          else { ctx.textAlign = "left"; ctx.fillText(l, 20, y); }
-        });
-
-        const blob = await new Promise(r => c.toBlob(r, "image/png"));
-        if (window.NitoPrintNative && typeof window.NitoPrintNative.sharePngBase64 === "function") {
-          const reader = new FileReader();
-          const base64 = await new Promise((resolve, reject) => {
-            reader.onload = () => resolve(String(reader.result || ""));
-            reader.onerror = reject;
-            reader.readAsDataURL(blob);
-          });
-          window.NitoPrintNative.sharePngBase64(base64, `struk-${d.kategori.toLowerCase()}.png`);
-          consumeNativeTrialAfterAction();
+        if (btDevice && btDevice.gatt && btDevice.gatt.connected && btChar) {
+          setPrinterUi(true, `Printer: ${btDevice.name || "Terhubung"}`);
           return;
         }
-        const file = new File([blob], `struk-${d.kategori.toLowerCase()}.png`, { type: "image/png" });
-        if (navigator.canShare && navigator.canShare({ files: [file] })) {
-          try { await navigator.share({ files: [file], title: d.toko }); return; } catch (_) {}
+        const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SERVICES });
+        const srv = await dev.gatt.connect();
+        let found = null;
+        for (const s of await srv.getPrimaryServices()) {
+          found = (await s.getCharacteristics()).find(c => c.properties.write || c.properties.writeWithoutResponse);
+          if (found) break;
         }
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement("a");
-        a.href = url;
-        a.download = `struk-${d.kategori.toLowerCase()}.png`;
-        a.click();
-        setTimeout(() => URL.revokeObjectURL(url), 2000);
-      } finally {
-        setLoading(false);
+        if (!found) throw new Error("Karakteristik cetak tidak ditemukan.");
+        btDevice = dev;
+        btChar = found;
+        setPrinterUi(true, `Printer: ${dev.name || "Terhubung"}`);
+      } catch (err) {
+        btChar = null;
+        setPrinterUi(false, "Printer: Belum Terhubung");
       }
     }
 
-    async function checkSharedImageOnLaunch() {
-      pollNativeSharePayload();
-      const params = new URLSearchParams(location.search);
-      if (params.get("has_shared") !== "1" || !("caches" in window)) return;
-      try {
-        const cache = await caches.open(SHARED_CACHE);
-        const res = await cache.match("latest-shared-image");
-        if (!res) return;
-        const blob = await res.blob();
-        await cache.delete("latest-shared-image");
-        history.replaceState({}, "", "./index.html");
-        const file = new File([blob], "shared-struk.png", { type: blob.type || "image/png" });
-        await runOcrForFile(file, "TRANSFER");
-      } catch (_) {}
-    }
-
+    // Event Toolbar & Banner
     $("btnRefresh").addEventListener("click", () => {
       syncOnlineStatus();
       const btn = $("btnRefresh");
@@ -1336,83 +725,9 @@
       }
     });
 
-    $("btnCopyDeviceId").addEventListener("click", async () => {
-      const dev = $("deviceIdText").textContent || "";
-      if (!dev) return;
-      try {
-        await navigator.clipboard.writeText(dev);
-      } catch (_) {
-        const ta = document.createElement("textarea");
-        ta.value = dev;
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand("copy");
-        ta.remove();
-      }
-      const btn = $("btnCopyDeviceId");
-      const prev = btn.textContent;
-      btn.textContent = "Tersalin";
-      setTimeout(() => { btn.textContent = prev; }, 1300);
-    });
-
-    $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
-    $("btnShare").addEventListener("click", () => {
-      if (!canProceedPrintOrShare()) return;
-      openCategorySheet("share", $("fKategori").value);
-    });
-    $("btnSheetCancel").addEventListener("click", closeCategorySheet);
-    $("categorySheet").addEventListener("click", (e) => { if (e.target === $("categorySheet")) closeCategorySheet(); });
-
-    document.querySelectorAll(".sheet-opt").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const cat = btn.dataset.cat;
-        closeCategorySheet();
-        if (sheetMode === "upload") {
-          $("fKategori").value = cat;
-          render();
-          $("fileInput").dataset.chosenCat = cat;
-          $("fileInput").click();
-        } else if (sheetMode === "share") {
-          await sharePngWithCategory(cat);
-        }
-      });
-    });
-
-    $("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
-      if (!file) return;
-      const chosenCat = e.target.dataset.chosenCat || $("fKategori").value || "TRANSFER";
-      await runOcrForFile(file, chosenCat);
-      e.target.value = "";
-    });
-
-    $("btnAdmin").addEventListener("click", openAdminSheet);
-    $("btnAdminCancel").addEventListener("click", closeAdminSheet);
-    $("adminSheet").addEventListener("click", (e) => { if (e.target === $("adminSheet")) closeAdminSheet(); });
-    $("adminInput").addEventListener("input", (e) => { e.target.value = e.target.value.replace(/\D+/g, ""); });
-    $("adminInput").addEventListener("keydown", (e) => {
-      if (e.key === "Enter") { e.preventDefault(); saveAdminFromModal(); }
-    });
-    $("btnAdminSave").addEventListener("click", saveAdminFromModal);
-
-    $("btnEdit").addEventListener("click", openEditSheet);
-    $("btnEditCancel").addEventListener("click", () => closeEditSheet(true));
-    $("editSheet").addEventListener("click", (e) => { if (e.target === $("editSheet")) closeEditSheet(true); });
-    $("btnEditSave").addEventListener("click", () => {
-      if (lastAutoPenerima) saveFix(lastAutoPenerima, $("fPenerima").value);
-      if (($("fKategori").value || "TRANSFER") === "TRANSFER") {
-        $("fTransaksi").value = resolveTujuanType($("fBank").value).transaksi;
-      }
-      applyLicenseUI();
-      editSnapshot = null;
-      closeEditSheet(false);
-    });
-
     $("btnReset").addEventListener("click", () => {
       totalManual = false;
-      lastHandledShareKey = "";
       $("fToko").dataset.userEdited = "";
-      $("fToko").value = licenseState.can_edit_brand ? (licenseState.brand_name || "NitoPrint") : "NitoPrint";
       ["fRef","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fRaw"].forEach(id => $(id).value = "");
       $("fJumlah").value = "0"; $("fAdmin").value = "0"; $("fTotal").value = "0";
       $("fStatus").value = "SUKSES";
@@ -1420,105 +735,154 @@
       applyLicenseUI();
     });
 
-    $("fToko").addEventListener("input", () => {
-      if (!licenseState.can_edit_brand) {
-        $("fToko").value = "NitoPrint";
-        return;
-      }
-      $("fToko").dataset.userEdited = "1";
-      render();
+    $("btnPromoNext").addEventListener("click", () => {
+      bannerIndex = (bannerIndex + 1) % banners.length;
+      renderBanner();
     });
 
-    $("fBank").addEventListener("input", () => {
-      if (($("fKategori").value || "TRANSFER") === "TRANSFER") {
-        $("fTransaksi").value = resolveTujuanType($("fBank").value).transaksi;
-      }
-      render();
+    function openBannerSheet() {
+      $("bannerListView").innerHTML = banners.map((b, i) =>
+        `<div class="banner-item"><span>${esc(b)}</span><button type="button" class="promo-mini-btn" style="color:#0f172a;border-color:#cbd5e1;" onclick="window.__selectBanner(${i})">Pakai</button></div>`
+      ).join("");
+      $("bannerSheet").classList.add("open");
+    }
+    window.__selectBanner = (i) => {
+      bannerIndex = i;
+      renderBanner();
+      $("bannerSheet").classList.remove("open");
+    };
+    $("btnPromoEdit").addEventListener("click", openBannerSheet);
+    $("btnBannerClose").addEventListener("click", () => $("bannerSheet").classList.remove("open"));
+    $("btnBannerAdd").addEventListener("click", () => {
+      const val = ($("bannerInputTitle").value || "").trim();
+      if (!val) return;
+      banners.unshift(val);
+      banners = banners.slice(0, 8);
+      localStorage.setItem(BANNER_KEY, JSON.stringify(banners));
+      $("bannerInputTitle").value = "";
+      bannerIndex = 0;
+      renderBanner();
+      $("bannerSheet").classList.remove("open");
     });
 
-    ["fJumlah","fAdmin"].forEach(id => {
-      $(id).addEventListener("input", (e) => {
-        e.target.value = e.target.value.replace(/\D+/g, "");
-        totalManual = false;
-        recalcTotalFromParts();
-        render();
+    $("btnCopyDeviceId").addEventListener("click", async () => {
+      const dev = $("deviceIdText").textContent || "";
+      try { await navigator.clipboard.writeText(dev); } catch (_) {}
+      $("btnCopyDeviceId").textContent = "Tersalin";
+      setTimeout(() => { $("btnCopyDeviceId").textContent = "Salin"; }, 1200);
+    });
+
+    $("btnUpgradePro").addEventListener("click", () => {
+      syncDeviceIdView();
+      $("upgradeSheet").classList.add("open");
+    });
+    $("btnCloseUpgrade").addEventListener("click", () => $("upgradeSheet").classList.remove("open"));
+
+    $("btnCopyPayInfo").addEventListener("click", async () => {
+      const dev = $("deviceIdText").textContent || "";
+      const { code, total } = computePaymentCodeAndTotal(dev);
+      const txt = `${BRI_BANK} ${BRI_REK} a.n ${BRI_AN} | Nominal: Rp ${total.toLocaleString("id-ID")} (Kode Unik: ${code}, ID: ${dev})`;
+      try { await navigator.clipboard.writeText(txt); } catch (_) {}
+      alert("Info rekening & nominal kode unik disalin.");
+    });
+
+    $("btnSendWaProof").addEventListener("click", () => {
+      const dev = $("deviceIdText").textContent || "";
+      const { code, total } = computePaymentCodeAndTotal(dev);
+      const msg = encodeURIComponent(
+        `Halo Admin NitoPrint, saya ingin konfirmasi aktivasi Pro 1 Tahun (Rp 50.000 -> Rp ${total.toLocaleString("id-ID")} dengan kode unik ${code}).\n` +
+        `Bank: ${BRI_BANK} ${BRI_REK} a.n ${BRI_AN}\n` +
+        `ID Perangkat: ${dev}\n` +
+        `Bukti transfer saya lampirkan.`
+      );
+      window.open(`https://wa.me/${WA_ADMIN_NUMBER}?text=${msg}`, "_blank", "noopener");
+    });
+
+    $("btnCheckPrinter").addEventListener("click", checkPrinterConnection);
+
+    // Upload, Edit, Admin, Share, Print
+    $("btnUpload").addEventListener("click", () => { sheetMode = "upload"; $("categorySheet").classList.add("open"); });
+    $("btnShare").addEventListener("click", () => { if (!canProceedPrintOrShare()) return; sheetMode = "share"; $("categorySheet").classList.add("open"); });
+    $("btnSheetCancel").addEventListener("click", () => $("categorySheet").classList.remove("open"));
+    document.querySelectorAll(".sheet-opt").forEach(btn => {
+      btn.addEventListener("click", async () => {
+        const cat = btn.dataset.cat;
+        $("categorySheet").classList.remove("open");
+        if (sheetMode === "upload") {
+          $("fKategori").value = cat; render(); $("fileInput").dataset.chosenCat = cat; $("fileInput").click();
+        } else {
+          $("fKategori").value = cat; render(); consumeNativeTrialAfterAction(); alert("Siap dibagikan (PNG).");
+        }
       });
     });
 
-    $("fTotal").addEventListener("input", (e) => {
-      e.target.value = e.target.value.replace(/\D+/g, "");
-      totalManual = true;
-      render();
+    $("fileInput").addEventListener("change", async (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      setLoading(true, "Membaca Struk...", "Memproses OCR gambar.");
+      try {
+        const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
+        const r = await Tesseract.recognize(img, "ind+eng");
+        $("fRaw").value = (r.data.text || "").trim();
+        URL.revokeObjectURL(img.src);
+      } finally {
+        setLoading(false);
+        e.target.value = "";
+      }
     });
 
-    ["fTid","fKategori","fTanggal","fRef","fTransaksi","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
+    $("btnAdmin").addEventListener("click", () => { $("adminInput").value = $("fAdmin").value || "0"; $("adminSheet").classList.add("open"); });
+    $("btnAdminCancel").addEventListener("click", () => $("adminSheet").classList.remove("open"));
+    $("btnAdminSave").addEventListener("click", () => {
+      $("fAdmin").value = String(digitsOnly($("adminInput").value));
+      $("fTotal").value = String(digitsOnly($("fJumlah").value) + digitsOnly($("fAdmin").value));
+      totalManual = false; render(); $("adminSheet").classList.remove("open");
+    });
+
+    $("btnEdit").addEventListener("click", () => { editSnapshot = getData(); $("editSheet").classList.add("open"); });
+    $("btnEditCancel").addEventListener("click", () => $("editSheet").classList.remove("open"));
+    $("btnEditSave").addEventListener("click", () => { applyLicenseUI(); $("editSheet").classList.remove("open"); });
+
+    ["fToko","fTid","fKategori","fTanggal","fRef","fTransaksi","fBank","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
+    ["fJumlah","fAdmin"].forEach(id => $(id).addEventListener("input", () => {
+      totalManual = false;
+      $("fTotal").value = String(digitsOnly($("fJumlah").value) + digitsOnly($("fAdmin").value));
+      render();
+    }));
+    $("fTotal").addEventListener("input", () => { totalManual = true; render(); });
 
     $("btnPrint").addEventListener("click", async () => {
       if (!canProceedPrintOrShare()) return;
       const d = getData();
       if (window.NitoPrintNative && typeof window.NitoPrintNative.printEscPosBase64 === "function") {
-        setLoading(true, "Mencetak Struk...", "Mengirim data ke printer Bluetooth.");
-        const bytes = buildEscPosBytes(d);
-        let bin = "";
-        for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+        setLoading(true, "Mencetak Struk...", "Mengirim ke printer Bluetooth.");
+        const bytes = new TextEncoder().encode(`${d.toko}\nTOTAL: ${fmtRp(d.total)}\n\n`);
+        let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         window.NitoPrintNative.printEscPosBase64(btoa(bin));
         return;
       }
-      const BT_SERVICES = [
-        "000018f0-0000-1000-8000-00805f9b34fb", "e7810a71-73ae-499d-8c15-faa9aef0c3f2",
-        "49535343-fe7d-4ae5-8fa9-9fafd205e455", "0000ffe0-0000-1000-8000-00805f9b34fb"
-      ];
-      if (!navigator.bluetooth) return alert("Browser tidak mendukung Web Bluetooth.");
-      setLoading(true, "Mencetak Struk...", "Menghubungkan dan mengirim data ke printer Bluetooth.");
-      try {
-        if (!btChar) {
-          const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: BT_SERVICES });
-          const srv = await dev.gatt.connect();
-          for (const s of await srv.getPrimaryServices()) {
-            const found = (await s.getCharacteristics()).find(c => c.properties.write || c.properties.writeWithoutResponse);
-            if (found) { btChar = found; break; }
-          }
-          if (!btChar) throw new Error("Printer tidak kompatibel.");
-        }
-        const bytes = buildEscPosBytes(d);
-        for (let i = 0; i < bytes.length; i += 120) {
-          const chunk = bytes.slice(i, i + 120);
-          if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(chunk);
-          else await btChar.writeValue(chunk);
-        }
-      } catch (err) {
-        btChar = null;
-        alert("Gagal cetak: " + err.message);
-      } finally {
-        setLoading(false);
-      }
+      await checkPrinterConnection();
+      if (!btChar) return alert("Printer belum terhubung.");
+      const bytes = new TextEncoder().encode(`${d.toko}\nTOTAL: ${fmtRp(d.total)}\n\n`);
+      if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(bytes);
+      else await btChar.writeValue(bytes);
+      consumeNativeTrialAfterAction();
     });
 
     window.addEventListener("online", syncOnlineStatus);
     window.addEventListener("offline", syncOnlineStatus);
 
     if ("serviceWorker" in navigator) {
-      let refreshing = false;
-      navigator.serviceWorker.addEventListener("controllerchange", () => {
-        if (refreshing) return;
-        refreshing = true;
-        window.location.reload();
-      });
       window.addEventListener("load", () => {
-        navigator.serviceWorker
-          .register("./sw.js?v=13", { updateViaCache: "none" })
-          .then((reg) => reg.update())
-          .catch(() => {});
+        navigator.serviceWorker.register("./sw.js?v=14", { updateViaCache: "none" }).catch(() => {});
       });
     }
 
-    syncLogoFallbackAndFavicon();
     syncOnlineStatus();
+    renderBanner();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     applyLicenseUI();
-    checkSharedImageOnLaunch();
-    setInterval(pollNativeSharePayload, 1200);
   </script>
 </body>
 </html>
