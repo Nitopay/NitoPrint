@@ -34,22 +34,24 @@
       overflow-x: hidden; background: var(--bg); color: var(--ink);
     }
     body { padding-bottom: 84px; }
+    body.is-offline #appShell { pointer-events: none; user-select: none; }
+    body.is-offline .bottom-nav { pointer-events: none; opacity: 0.75; }
 
     /* Header */
     .topbar {
       position: sticky; top: 0; z-index: 30;
-      background: rgba(255, 255, 255, 0.94);
+      background: rgba(255, 255, 255, 0.96);
       backdrop-filter: blur(10px);
       border-bottom: 1px solid var(--line);
       padding: 10px 14px;
       display: flex; align-items: center; justify-content: space-between; gap: 12px;
     }
     .logo-slot {
-      flex: 1; min-width: 0; height: 50px;
+      flex: 1; min-width: 0; height: 52px;
       display: flex; align-items: center;
     }
     .logo-slot img {
-      height: 100%; width: 100%; max-width: 290px;
+      height: 48px; width: auto; max-width: 210px;
       object-fit: contain; object-position: left center; display: block;
     }
     .status-pill {
@@ -62,11 +64,7 @@
     .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
     .status-pill.offline .status-dot { background: #dc2626; }
 
-    /* Sub-header untuk laman sekunder */
-    .subhead {
-      display: flex; align-items: center; gap: 10px;
-      margin-bottom: 12px;
-    }
+    .subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
     .back-btn {
       border: 1px solid var(--line); background: var(--surface); color: var(--ink);
       border-radius: 12px; padding: 9px 13px; font-size: 0.82rem; font-weight: 800;
@@ -74,11 +72,9 @@
     }
     .subhead-title { font-size: 1.05rem; font-weight: 900; }
 
-    /* Pages */
     .page { display: none; width: 100%; max-width: 480px; margin: 0 auto; padding: 14px; }
     .page.active { display: flex; flex-direction: column; gap: 12px; }
 
-    /* Banner gambar owner */
     .banner-box {
       display: none; width: 100%; border-radius: var(--radius); overflow: hidden;
       border: 1px solid var(--line); background: #e2e8f0; aspect-ratio: 16 / 5;
@@ -86,7 +82,6 @@
     .banner-box.show { display: block; }
     .banner-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
 
-    /* Cards ala TRFBT */
     .card {
       background: var(--surface); border: 1px solid var(--line);
       border-radius: var(--radius); padding: 14px;
@@ -144,21 +139,10 @@
       background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0;
     }
 
+    /* Disembunyikan dari beranda sesuai preferensi; tetap tersedia lewat modal kategori saat upload */
+    .two-col.home-hidden-cats { display: none; }
     .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .cat-card {
-      background: var(--surface); border: 1px solid var(--line); border-radius: 18px;
-      padding: 14px; text-align: left; cursor: pointer;
-    }
-    .cat-ico {
-      width: 38px; height: 38px; border-radius: 12px; display: grid; place-items: center;
-      font-size: 1.05rem; margin-bottom: 10px;
-    }
-    .cat-ico.amber { background: #fef3c7; color: #d97706; }
-    .cat-ico.blue { background: #dbeafe; color: #2563eb; }
-    .cat-card strong { display: block; font-size: 0.9rem; font-weight: 900; }
-    .cat-card span { display: block; font-size: 0.74rem; color: var(--muted); margin-top: 2px; }
 
-    /* Preview struk */
     .stage {
       background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: var(--radius);
       padding: 14px 10px; display: flex; justify-content: center;
@@ -172,7 +156,6 @@
     .r-b { font-weight: 800; }
     .r-hr { border-top: 1.5px dashed #64748b; margin: 9px 0; }
     .r-row { display: grid; grid-template-columns: 112px 10px 1fr; gap: 4px; margin: 4px 0; }
-    .r-box { border: 1.5px dashed #0f172a; border-radius: 6px; padding: 7px; margin: 8px 0; background: #f8fafc; }
 
     .actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
     .act-btn {
@@ -184,8 +167,6 @@
     .act-green { background: var(--green); }
     .act-orange { background: var(--orange-2); }
 
-    /* Riwayat */
-    .sec-row { display: flex; justify-content: space-between; align-items: center; font-size: 0.85rem; font-weight: 900; }
     .history-list { display: grid; gap: 8px; }
     .history-item {
       background: var(--surface); border: 1px solid var(--line); border-radius: 14px;
@@ -193,7 +174,6 @@
       font-size: 0.8rem;
     }
 
-    /* Printer & Setelan */
     .field-lbl { display: block; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
     input, select {
       width: 100%; border: 1px solid var(--line); border-radius: 12px;
@@ -208,7 +188,6 @@
     .set-item strong { display: block; font-size: 0.88rem; }
     .set-item span { display: block; font-size: 0.75rem; color: var(--muted); }
 
-    /* Upgrade flow */
     .strike { text-decoration: line-through; color: #94a3b8; font-weight: 600; }
     .price-big { font-size: 1.45rem; font-weight: 900; color: var(--indigo); }
     .pay-panel {
@@ -223,13 +202,13 @@
     .pay-line:last-of-type { border-bottom: none; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
 
-    /* Bottom nav ala TRFBT */
+    /* Bottom nav 4 tombol: Beranda | Riwayat | Printer | Setelan */
     .bottom-nav {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
       background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px);
       border-top: 1px solid var(--line);
-      display: grid; grid-template-columns: repeat(3, 1fr);
-      padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      padding: 6px 6px calc(6px + env(safe-area-inset-bottom));
     }
     .nav-btn {
       border: none; background: transparent; color: var(--muted);
@@ -239,7 +218,6 @@
     }
     .nav-btn.active { color: var(--indigo); background: #eef2ff; }
 
-    /* Modal */
     .modal {
       position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55);
       display: none; align-items: center; justify-content: center; padding: 16px;
@@ -250,10 +228,14 @@
       padding: 16px; max-height: 86vh; overflow-y: auto;
     }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .cat-opt {
+      width: 100%; border: none; border-radius: 14px; padding: 13px 14px;
+      color: #fff; font-size: 0.9rem; font-weight: 800; text-align: left;
+      cursor: pointer; margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <!-- Header -->
   <header class="topbar">
     <div class="logo-slot">
       <img id="appLogoImg" src="./Logo.png?v=14" alt="NitoPrint" />
@@ -264,206 +246,193 @@
     </div>
   </header>
 
-  <!-- 1. BERANDA -->
-  <main class="page active" id="pageHome">
-    <section class="banner-box" id="bannerBox">
-      <a id="bannerLink" href="#" target="_blank" rel="noopener">
-        <img id="bannerImg" src="" alt="Banner" />
-      </a>
-    </section>
+  <div id="appShell">
+    <!-- 1. BERANDA -->
+    <main class="page active" id="pageHome">
+      <section class="banner-box" id="bannerBox">
+        <a id="bannerLink" href="#" target="_blank" rel="noopener">
+          <img id="bannerImg" src="" alt="Banner" />
+        </a>
+      </section>
 
-    <section class="card">
-      <div class="meta-top">
-        <span class="tag-free" id="planTag">FREE</span>
-        <button type="button" class="btn-indigo" id="btnHomeHelp">Bantuan</button>
-      </div>
-      <div class="id-box">
-        <div style="min-width:0;flex:1;">
-          <div class="id-lbl">ID PERANGKAT</div>
-          <div class="id-val" id="deviceIdText">Mendeteksi...</div>
+      <section class="card">
+        <div class="meta-top">
+          <span class="tag-free" id="planTag">TRIAL</span>
+          <button type="button" class="btn-indigo" id="btnHomeHelp">Bantuan</button>
         </div>
-        <button type="button" class="icon-btn" id="btnCopyIdHome">Salin</button>
-      </div>
-    </section>
-
-    <section class="quota-strip">
-      <div class="quota-text">
-        <span class="q-dot"></span>
-        <span id="quotaText">Sisa Kuota: 5</span>
-      </div>
-      <button type="button" class="quota-cta" id="btnOpenUpgradeFromHome">Upgrade Pro</button>
-    </section>
-
-    <button type="button" class="hero-upload" id="btnHeroTransfer">
-      <div>
-        <strong>Cetak Bukti Transfer</strong>
-        <span>Pilih bukti transfer dari galeri, ubah menjadi struk.</span>
-      </div>
-      <div class="hero-badge">🖼️</div>
-    </button>
-
-    <div class="two-col">
-      <button type="button" class="cat-card" id="btnCatToken">
-        <div class="cat-ico amber">⚡</div>
-        <strong>Token Listrik</strong>
-        <span>Upload bukti PLN</span>
-      </button>
-      <button type="button" class="cat-card" id="btnCatTagihan">
-        <div class="cat-ico blue">📄</div>
-        <strong>Cetak Tagihan</strong>
-        <span>Upload struk tagihan</span>
-      </button>
-    </div>
-    <input type="file" id="fileInput" accept="image/*" style="display:none;" />
-
-    <section class="stage">
-      <div class="receipt" id="receiptView"></div>
-    </section>
-
-    <div class="actions-grid">
-      <button type="button" class="act-btn act-slate" id="btnEditReceipt">Edit</button>
-      <button type="button" class="act-btn act-blue" id="btnAdminReceipt">Admin</button>
-      <button type="button" class="act-btn act-green" id="btnShareReceipt">Bagikan</button>
-      <button type="button" class="act-btn act-orange" id="btnPrintReceipt">Cetak Struk</button>
-    </div>
-
-    <div class="sec-row" style="margin-top:4px;">
-      <span>Riwayat Cetak</span>
-      <button type="button" class="icon-btn" id="btnClearHistory">Bersihkan</button>
-    </div>
-    <div class="history-list" id="historyList"></div>
-  </main>
-
-  <!-- 2. PRINTER (Laman Terpisah) -->
-  <section class="page" id="pagePrinter">
-    <div class="subhead">
-      <button type="button" class="back-btn" data-back="home">← Kembali</button>
-      <div class="subhead-title">Pengaturan Printer</div>
-    </div>
-
-    <div class="card">
-      <div class="meta-top">
-        <div>
-          <div class="id-lbl">STATUS KONEKSI</div>
-          <div id="printerStatusLabel" style="font-weight:900;font-size:0.95rem;">Belum Terhubung</div>
-        </div>
-        <span class="tag-free" id="printerBadge">OFF</span>
-      </div>
-      <div class="btn-row">
-        <button type="button" class="btn-indigo" id="btnScanPrinter">Hubungkan Printer</button>
-        <button type="button" class="icon-btn" id="btnDisconnectPrinter">Putuskan</button>
-      </div>
-    </div>
-
-    <div class="card">
-      <label class="field-lbl" for="paperWidth">Ukuran Kertas Thermal</label>
-      <select id="paperWidth">
-        <option value="58">58 mm (32 Karakter)</option>
-        <option value="80">80 mm (48 Karakter)</option>
-      </select>
-      <label class="field-lbl" for="lineFeed">Jeda Umpan Kertas</label>
-      <select id="lineFeed">
-        <option value="3">Standar (3 Baris)</option>
-        <option value="4">Panjang (4 Baris)</option>
-      </select>
-      <button type="button" class="act-btn act-orange" style="width:100%;" id="btnTestPrint">Tes Print Struk</button>
-    </div>
-  </section>
-
-  <!-- 3. SETELAN (Laman Terpisah) -->
-  <section class="page" id="pageSettings">
-    <div class="subhead">
-      <button type="button" class="back-btn" data-back="home">← Kembali</button>
-      <div class="subhead-title">Pengaturan</div>
-    </div>
-
-    <div class="card">
-      <label class="field-lbl" for="cfgStoreName">Nama Toko</label>
-      <input id="cfgStoreName" value="NitoPrint" />
-      <label class="field-lbl" for="cfgTid">TID Terminal</label>
-      <input id="cfgTid" value="NP01" />
-      <button type="button" class="btn-indigo" style="width:100%;" id="btnSaveStoreCfg">Simpan Nama Toko</button>
-    </div>
-
-    <div class="card">
-      <div class="id-box" style="margin-bottom:10px;">
-        <div style="min-width:0;flex:1;">
-          <div class="id-lbl">ID PERANGKAT</div>
-          <div class="id-val" id="settingsDeviceId">Mendeteksi...</div>
-        </div>
-        <button type="button" class="icon-btn" id="btnCopyIdSettings">Salin</button>
-      </div>
-      <div class="set-item" id="navUpgradeFromSettings">
-        <div>
-          <strong>Upgrade ke Premium</strong>
-          <span>Langganan 1 tahun • <span class="strike">Rp 89.000</span> Rp 50.000</span>
-        </div>
-        <span>›</span>
-      </div>
-      <div class="set-item" id="btnAboutApp">
-        <div>
-          <strong>Tentang NitoPrint</strong>
-          <span>Versi 1.0 • Cetak struk digital thermal</span>
-        </div>
-        <span>›</span>
-      </div>
-    </div>
-  </section>
-
-  <!-- 4. UPGRADE PRO (Laman Terpisah dengan Tombol Back) -->
-  <section class="page" id="pageUpgrade">
-    <div class="subhead">
-      <button type="button" class="back-btn" data-back="settings">← Kembali</button>
-      <div class="subhead-title">Upgrade ke Premium</div>
-    </div>
-
-    <div class="card">
-      <div class="id-lbl">PAKET 1 TAHUN</div>
-      <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0 8px;">
-        <span class="strike" style="font-size:1rem;">Rp 89.000</span>
-        <span class="price-big">Rp 50.000</span>
-      </div>
-      <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">
-        Kode bayar unik: <span class="mono" id="upgradeCodeText">---</span>
-      </div>
-      <button type="button" class="hero-upload" style="padding:14px 16px;" id="btnProceedPay">
-        <div>
-          <strong>Bayar</strong>
-          <span>Tampilkan rekening BRI &amp; nominal unik</span>
-        </div>
-        <span style="font-weight:900;">›</span>
-      </button>
-
-      <div class="pay-panel" id="payPanel">
-        <div class="pay-line"><span>Bank</span><span class="mono">BRI</span></div>
-        <div class="pay-line">
-          <span>No. Rekening</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="mono" id="briRekText">725401027460534</span>
-            <button type="button" class="icon-btn" id="btnCopyRek">Salin</button>
+        <div class="id-box">
+          <div style="min-width:0;flex:1;">
+            <div class="id-lbl">ID PERANGKAT</div>
+            <div class="id-val" id="deviceIdText">Mendeteksi...</div>
           </div>
+          <button type="button" class="icon-btn" id="btnCopyIdHome">Salin</button>
         </div>
-        <div class="pay-line"><span>Atas Nama</span><span class="mono">Rizkya Nito Putra</span></div>
-        <div class="pay-line"><span>Kode Unik</span><span class="mono" id="panelCodeText">---</span></div>
-        <div class="pay-line">
-          <span>Total Transfer</span>
-          <div style="display:flex;align-items:center;gap:6px;">
-            <span class="mono" id="panelTotalText">Rp 50.000</span>
-            <button type="button" class="icon-btn" id="btnCopyTotal">Salin</button>
+      </section>
+
+      <section class="quota-strip">
+        <div class="quota-text">
+          <span class="q-dot"></span>
+          <span id="quotaText">Sisa Kuota: 5</span>
+        </div>
+        <button type="button" class="quota-cta" id="btnOpenUpgradeFromHome">Upgrade Pro</button>
+      </section>
+
+      <button type="button" class="hero-upload" id="btnHeroTransfer">
+        <div>
+          <strong>Cetak Bukti Transfer</strong>
+          <span>Pilih bukti transfer dari galeri, ubah menjadi struk.</span>
+        </div>
+        <div class="hero-badge">🖼️</div>
+      </button>
+
+      <div class="two-col home-hidden-cats" aria-hidden="true">
+        <button type="button" id="btnCatToken">Token Listrik</button>
+        <button type="button" id="btnCatTagihan">Cetak Tagihan</button>
+      </div>
+      <input type="file" id="fileInput" accept="image/*" style="display:none;" />
+
+      <section class="stage">
+        <div class="receipt" id="receiptView"></div>
+      </section>
+
+      <div class="actions-grid">
+        <button type="button" class="act-btn act-slate" id="btnEditReceipt">Edit</button>
+        <button type="button" class="act-btn act-blue" id="btnAdminReceipt">Admin</button>
+        <button type="button" class="act-btn act-green" id="btnShareReceipt">Bagikan</button>
+        <button type="button" class="act-btn act-orange" id="btnPrintReceipt">Cetak Struk</button>
+      </div>
+    </main>
+
+    <!-- 2. RIWAYAT (Laman Terpisah) -->
+    <section class="page" id="pageHistory">
+      <div class="subhead">
+        <button type="button" class="back-btn" data-back="home">← Kembali</button>
+        <div class="subhead-title">Riwayat Cetak</div>
+      </div>
+      <div class="card">
+        <div class="meta-top" style="margin-bottom:10px;">
+          <strong style="font-size:0.9rem;">Daftar Struk</strong>
+          <button type="button" class="icon-btn" id="btnClearHistory">Bersihkan</button>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
+    </section>
+
+    <!-- 3. PRINTER (Laman Terpisah) -->
+    <section class="page" id="pagePrinter">
+      <div class="subhead">
+        <button type="button" class="back-btn" data-back="home">← Kembali</button>
+        <div class="subhead-title">Pengaturan Printer</div>
+      </div>
+
+      <div class="card">
+        <div class="meta-top">
+          <div>
+            <div class="id-lbl">STATUS KONEKSI</div>
+            <div id="printerStatusLabel" style="font-weight:900;font-size:0.95rem;">Belum Terhubung</div>
           </div>
+          <span class="tag-free" id="printerBadge">OFF</span>
         </div>
-        <button type="button" class="act-btn act-green" style="width:100%;margin-top:10px;" id="btnSendWa">
-          Kirim Bukti ke WhatsApp
+        <div class="btn-row">
+          <button type="button" class="btn-indigo" id="btnScanPrinter">Hubungkan Printer</button>
+          <button type="button" class="icon-btn" id="btnDisconnectPrinter">Putuskan</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <button type="button" class="act-btn act-orange" style="width:100%;" id="btnTestPrint">Tes Print Struk</button>
+      </div>
+    </section>
+
+    <!-- 4. SETELAN (Laman Terpisah) -->
+    <section class="page" id="pageSettings">
+      <div class="subhead">
+        <button type="button" class="back-btn" data-back="home">← Kembali</button>
+        <div class="subhead-title">Pengaturan</div>
+      </div>
+
+      <div class="card">
+        <label class="field-lbl" for="cfgStoreName">Nama Toko</label>
+        <input id="cfgStoreName" value="NitoPrint" />
+        <label class="field-lbl" for="cfgTid">TID Terminal</label>
+        <input id="cfgTid" value="NP01" />
+        <button type="button" class="btn-indigo" style="width:100%;" id="btnSaveStoreCfg">Simpan Nama Toko</button>
+      </div>
+
+      <div class="card">
+        <div class="id-box" style="margin-bottom:10px;">
+          <div style="min-width:0;flex:1;">
+            <div class="id-lbl">ID PERANGKAT</div>
+            <div class="id-val" id="settingsDeviceId">Mendeteksi...</div>
+          </div>
+          <button type="button" class="icon-btn" id="btnCopyIdSettings">Salin</button>
+        </div>
+        <div class="set-item" id="btnAboutApp">
+          <div>
+            <strong>Tentang NitoPrint</strong>
+            <span id="aboutStatusText">Status ID Perangkat: TRIAL 5x</span>
+          </div>
+          <span>›</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. UPGRADE PRO (Laman Terpisah dengan Tombol Back) -->
+    <section class="page" id="pageUpgrade">
+      <div class="subhead">
+        <button type="button" class="back-btn" data-back="settings">← Kembali</button>
+        <div class="subhead-title">Upgrade ke Premium</div>
+      </div>
+
+      <div class="card">
+        <div class="id-lbl">PAKET 1 TAHUN</div>
+        <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0 8px;">
+          <span class="strike" style="font-size:1rem;">Rp 89.000</span>
+          <span class="price-big">Rp 50.000</span>
+        </div>
+        <div style="font-size:0.82rem;color:var(--muted);margin-bottom:12px;">
+          Kode bayar unik: <span class="mono" id="upgradeCodeText">---</span>
+        </div>
+        <button type="button" class="hero-upload" style="padding:14px 16px;" id="btnProceedPay">
+          <div><strong>Bayar</strong></div>
+          <span style="font-weight:900;">›</span>
         </button>
-      </div>
-    </div>
-  </section>
 
-  <!-- Bottom Navigation -->
+        <div class="pay-panel" id="payPanel">
+          <div class="pay-line"><span>Bank</span><span class="mono">BRI</span></div>
+          <div class="pay-line">
+            <span>No. Rekening</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="mono" id="briRekText">725401027460534</span>
+              <button type="button" class="icon-btn" id="btnCopyRek">Salin</button>
+            </div>
+          </div>
+          <div class="pay-line"><span>Atas Nama</span><span class="mono">Rizkya Nito Putra</span></div>
+          <div class="pay-line"><span>Kode Unik</span><span class="mono" id="panelCodeText">---</span></div>
+          <div class="pay-line">
+            <span>Total Transfer</span>
+            <div style="display:flex;align-items:center;gap:6px;">
+              <span class="mono" id="panelTotalText">Rp 50.000</span>
+              <button type="button" class="icon-btn" id="btnCopyTotal">Salin</button>
+            </div>
+          </div>
+          <button type="button" class="act-btn act-green" style="width:100%;margin-top:10px;" id="btnSendWa">
+            Kirim Bukti ke WhatsApp
+          </button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Navigation (4 Tombol) -->
   <nav class="bottom-nav" aria-label="Navigasi Utama">
     <button type="button" class="nav-btn active" data-page="home">
       <span>🏠</span>
       <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-btn" data-page="history">
+      <span>🕒</span>
+      <span>Riwayat</span>
     </button>
     <button type="button" class="nav-btn" data-page="printer">
       <span>🖨️</span>
@@ -474,6 +443,17 @@
       <span>Setelan</span>
     </button>
   </nav>
+
+  <!-- Modal Kategori Upload -->
+  <div class="modal" id="categoryModal">
+    <div class="modal-card">
+      <div style="font-weight:900;font-size:1rem;margin-bottom:6px;">Pilih Kategori Struk</div>
+      <button type="button" class="cat-opt" style="background:#1d4ed8;" data-cat="TRANSFER">Transfer / E-wallet</button>
+      <button type="button" class="cat-opt" style="background:#ea580c;" data-cat="TOKEN">Token Listrik</button>
+      <button type="button" class="cat-opt" style="background:#059669;" data-cat="TAGIHAN">Cetak Tagihan</button>
+      <button type="button" class="icon-btn" style="width:100%;margin-top:10px;" id="btnCloseCategory">Batal</button>
+    </div>
+  </div>
 
   <!-- Modal Edit / Admin -->
   <div class="modal" id="editModal">
@@ -522,25 +502,31 @@
     const BRI_REK = "725401027460534";
     const BRI_AN = "Rizkya Nito Putra";
     const BASE_PRO_PRICE = 50000;
-    const WA_ADMIN = "6281200000000";
+    const WA_HELP = "6285126564982";
+    const WA_PROOF = "6281372281312";
     const BANNER_API_URL = "./banners.json";
-    const LICENSE_API_URL = ""; // Opsional: isi URL Google Apps Script Web App untuk log order
+    const LICENSE_API_URL = "";
 
     let btDevice = null;
     let btChar = null;
     let previousPage = "settings";
+    let pendingUploadCategory = "TRANSFER";
+    let ocrBusy = false;
+
     let licenseState = {
       device_id: "",
       online_verified: false,
       is_pro: false,
       free_remaining: 5,
       can_edit_brand: false,
-      brand_name: "NitoPrint"
+      brand_name: "NitoPrint",
+      expires_at: ""
     };
 
     function showPage(name) {
       const map = {
         home: "pageHome",
+        history: "pageHistory",
         printer: "pagePrinter",
         settings: "pageSettings",
         upgrade: "pageUpgrade"
@@ -560,10 +546,34 @@
       btn.addEventListener("click", () => showPage(btn.dataset.back || "home"));
     });
 
+    function isOnlineNow() {
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.isOnline === "function") {
+        try { return Boolean(window.NitoPrintNative.isOnline()); } catch (_) {}
+      }
+      return navigator.onLine !== false;
+    }
+
     function syncOnline() {
-      const ok = navigator.onLine !== false;
+      const ok = isOnlineNow();
+      document.body.classList.toggle("is-offline", !ok);
       $("onlineBadge").classList.toggle("offline", !ok);
       $("onlineText").textContent = ok ? "Online" : "Offline";
+    }
+
+    function copyValue(label, val) {
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.copyText === "function") {
+        window.NitoPrintNative.copyText(label, val);
+        return;
+      }
+      navigator.clipboard?.writeText(val);
+    }
+
+    function formatExpiryOneYear(expiresAt) {
+      if (expiresAt) return `Durasi 1 tahun • Berakhir ${expiresAt}`;
+      const d = new Date();
+      d.setFullYear(d.getFullYear() + 1);
+      const formatted = d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+      return `Durasi 1 tahun • Berakhir ${formatted}`;
     }
 
     function computeCodeAndTotal(devId) {
@@ -592,16 +602,19 @@
       $("panelTotalText").textContent = "Rp " + total.toLocaleString("id-ID");
 
       const tag = $("planTag");
+      const rem = Math.max(0, Number(licenseState.free_remaining ?? 5));
       if (licenseState.is_pro) {
-        tag.textContent = "PRO";
+        tag.textContent = "Premium";
         tag.classList.add("pro");
         $("quotaText").textContent = "Kuota: Unlimited";
+        $("aboutStatusText").textContent = `Status ID Perangkat: Premium • ${formatExpiryOneYear(licenseState.expires_at)}`;
         $("cfgStoreName").disabled = false;
         $("cfgStoreName").value = licenseState.brand_name || $("cfgStoreName").value || "NitoPrint";
       } else {
-        tag.textContent = "FREE";
+        tag.textContent = "TRIAL";
         tag.classList.remove("pro");
-        $("quotaText").textContent = `Sisa Kuota: ${Math.max(0, Number(licenseState.free_remaining ?? 5))}`;
+        $("quotaText").textContent = `Sisa Kuota: ${rem}`;
+        $("aboutStatusText").textContent = `Status ID Perangkat: TRIAL 5x (Sisa ${rem}x)`;
         $("cfgStoreName").disabled = !licenseState.can_edit_brand;
         $("cfgStoreName").value = "NitoPrint";
       }
@@ -611,6 +624,7 @@
     window.onNitoLicenseReady = (lic) => {
       if (!lic) return;
       licenseState = { ...licenseState, ...lic };
+      syncOnline();
       applyLicense();
     };
 
@@ -660,7 +674,7 @@
       let list = [];
       try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
       $("historyList").innerHTML = list.length
-        ? list.slice(0, 6).map(x => `<div class="history-item"><div><strong>${x.cat}</strong> • ${x.penerima || "-"}</div><span class="mono">${fmtRp(x.total)}</span></div>`).join("")
+        ? list.slice(0, 20).map(x => `<div class="history-item"><div><strong>${x.cat}</strong> • ${x.penerima || "-"}</div><span class="mono">${fmtRp(x.total)}</span></div>`).join("")
         : `<div class="history-item" style="color:var(--muted);">Belum ada riwayat cetak.</div>`;
     }
 
@@ -688,16 +702,11 @@
     }
 
     function canRunOutput() {
-      if (navigator.onLine === false) {
-        alert("Koneksi internet terputus. Aplikasi hanya dapat digunakan saat online.");
-        return false;
-      }
-      if (!window.NitoPrintNative) return true;
-      if (!licenseState.online_verified) {
-        alert("Menunggu verifikasi online.");
-        return false;
-      }
-      if (licenseState.is_pro || Number(licenseState.free_remaining || 0) > 0) return true;
+      syncOnline();
+      if (!isOnlineNow()) return false;
+      const isNative = Boolean(window.NitoPrintNative && window.NitoPrintNative.isNativeApp && window.NitoPrintNative.isNativeApp());
+      if (!isNative) return true;
+      if (licenseState.is_pro || Number(licenseState.free_remaining ?? 5) > 0) return true;
       previousPage = "home";
       showPage("upgrade");
       return false;
@@ -736,6 +745,43 @@
       return true;
     }
 
+    async function runOcrFromSource(srcUrl) {
+      if (ocrBusy || !srcUrl) return;
+      ocrBusy = true;
+      try {
+        const img = await new Promise((res, rej) => {
+          const i = new Image();
+          i.crossOrigin = "anonymous";
+          i.onload = () => res(i);
+          i.onerror = rej;
+          i.src = srcUrl;
+        });
+        const out = await Tesseract.recognize(img, "ind+eng");
+        const txt = out.data.text || "";
+        const amt = txt.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+)/i);
+        if (amt) $("fJumlah").value = amt[1].replace(/\D+/g, "");
+        const ref = txt.match(/(?:ref|no\.?\s*ref|stan)[:\s#-]*([A-Z0-9]{6,20})/i);
+        if (ref) $("fRef").value = ref[1].toUpperCase();
+        renderReceipt();
+      } catch (_) {
+        renderReceipt();
+      } finally {
+        ocrBusy = false;
+      }
+    }
+
+    window.onNitoPrintImageSelected = (payload) => {
+      if (!payload || !payload.image) return;
+      if (payload.category) {
+        const map = { transfer: "TRANSFER", token: "TOKEN", tagihan: "TAGIHAN" };
+        $("fKategori").value = map[String(payload.category).toLowerCase()] || "TRANSFER";
+      }
+      runOcrFromSource(payload.image);
+    };
+    window.addEventListener("nitoprint-image-selected", (e) => {
+      if (e.detail) window.onNitoPrintImageSelected(e.detail);
+    });
+
     $("btnScanPrinter").addEventListener("click", () => connectPrinter().catch(e => alert(e.message)));
     $("btnDisconnectPrinter").addEventListener("click", () => {
       if (btDevice && btDevice.gatt && btDevice.gatt.connected) btDevice.gatt.disconnect();
@@ -745,18 +791,26 @@
     $("btnTestPrint").addEventListener("click", async () => {
       if (!canRunOutput()) return;
       const store = ($("cfgStoreName").value || "NitoPrint").trim();
-      const lines = Number($("lineFeed").value || 3);
-      const ok = await sendRawText(`${store}\nTES PRINT BERHASIL\n${"=".repeat(24)}\n` + "\n".repeat(lines));
+      const ok = await sendRawText(`${store}\nTES PRINT BERHASIL\n${"=".repeat(24)}\n\n\n`);
       if (ok) alert("Tes print dikirim.");
     });
 
     $("btnSaveStoreCfg").addEventListener("click", () => { renderReceipt(); alert("Nama toko disimpan."); });
-    $("btnCopyIdHome").addEventListener("click", () => navigator.clipboard?.writeText(getDeviceId()));
-    $("btnCopyIdSettings").addEventListener("click", () => navigator.clipboard?.writeText(getDeviceId()));
-    $("btnHomeHelp").addEventListener("click", () => { previousPage = "home"; showPage("upgrade"); });
+    $("btnCopyIdHome").addEventListener("click", () => copyValue("ID Perangkat", getDeviceId()));
+    $("btnCopyIdSettings").addEventListener("click", () => copyValue("ID Perangkat", getDeviceId()));
+
+    $("btnHomeHelp").addEventListener("click", () => {
+      if (!isOnlineNow()) return;
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.openHelpWhatsApp === "function") {
+        window.NitoPrintNative.openHelpWhatsApp();
+        return;
+      }
+      const msg = encodeURIComponent(`Halo admin NitoPrint, saya butuh bantuan. ID Perangkat: ${getDeviceId()}`);
+      window.open(`https://wa.me/${WA_HELP}?text=${msg}`, "_blank", "noopener");
+    });
+
     $("btnOpenUpgradeFromHome").addEventListener("click", () => { previousPage = "home"; showPage("upgrade"); });
-    $("navUpgradeFromSettings").addEventListener("click", () => { previousPage = "settings"; showPage("upgrade"); });
-    $("btnAboutApp").addEventListener("click", () => alert("NitoPrint • Aplikasi cetak struk digital thermal."));
+    $("btnAboutApp").addEventListener("click", () => alert($("aboutStatusText").textContent));
 
     $("btnProceedPay").addEventListener("click", async () => {
       $("payPanel").classList.add("open");
@@ -771,37 +825,49 @@
         }).catch(() => {});
       }
     });
-    $("btnCopyRek").addEventListener("click", () => navigator.clipboard?.writeText(BRI_REK));
+
+    $("btnCopyRek").addEventListener("click", () => copyValue("No. Rekening", BRI_REK));
     $("btnCopyTotal").addEventListener("click", () => {
       const { total } = computeCodeAndTotal(getDeviceId());
-      navigator.clipboard?.writeText(String(total));
+      copyValue("Total Transfer", String(total));
     });
     $("btnSendWa").addEventListener("click", () => {
+      if (!isOnlineNow()) return;
       const dev = getDeviceId();
       const { code, total } = computeCodeAndTotal(dev);
-      const msg = encodeURIComponent(`Konfirmasi Upgrade NitoPrint Pro 1 Tahun\nID Perangkat: ${dev}\nBank: BRI ${BRI_REK} a.n ${BRI_AN}\nKode Unik: ${code}\nTotal: Rp ${total.toLocaleString("id-ID")}`);
-      window.open(`https://wa.me/${WA_ADMIN}?text=${msg}`, "_blank", "noopener");
+      const info = `BRI ${BRI_REK} a.n ${BRI_AN}, Kode Unik ${code}, Total Rp ${total.toLocaleString("id-ID")}`;
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.openProofWhatsApp === "function") {
+        window.NitoPrintNative.openProofWhatsApp(info);
+        return;
+      }
+      const msg = encodeURIComponent(`Konfirmasi Upgrade NitoPrint Premium 1 Tahun\nID Perangkat: ${dev}\n${info}`);
+      window.open(`https://wa.me/${WA_PROOF}?text=${msg}`, "_blank", "noopener");
     });
 
-    function triggerUpload(cat) {
-      $("fKategori").value = cat;
-      renderReceipt();
-      $("fileInput").click();
+    function openCategoryPicker() {
+      if (!isOnlineNow()) return;
+      $("categoryModal").classList.add("open");
     }
-    $("btnHeroTransfer").addEventListener("click", () => triggerUpload("TRANSFER"));
-    $("btnCatToken").addEventListener("click", () => triggerUpload("TOKEN"));
-    $("btnCatTagihan").addEventListener("click", () => triggerUpload("TAGIHAN"));
+    $("btnHeroTransfer").addEventListener("click", openCategoryPicker);
+    $("btnCatToken").addEventListener("click", () => { pendingUploadCategory = "TOKEN"; $("fileInput").click(); });
+    $("btnCatTagihan").addEventListener("click", () => { pendingUploadCategory = "TAGIHAN"; $("fileInput").click(); });
+    $("btnCloseCategory").addEventListener("click", () => $("categoryModal").classList.remove("open"));
+    document.querySelectorAll("#categoryModal .cat-opt").forEach(btn => {
+      btn.addEventListener("click", () => {
+        pendingUploadCategory = btn.dataset.cat || "TRANSFER";
+        $("fKategori").value = pendingUploadCategory;
+        $("categoryModal").classList.remove("open");
+        renderReceipt();
+        $("fileInput").click();
+      });
+    });
 
     $("fileInput").addEventListener("change", async (e) => {
-      const file = e.target.files[0];
+      const file = e.target.files && e.target.files[0];
       if (!file) return;
-      const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
-      const out = await Tesseract.recognize(img, "ind+eng");
-      const txt = out.data.text || "";
-      URL.revokeObjectURL(img.src);
-      const amt = txt.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+)/i);
-      if (amt) $("fJumlah").value = amt[1].replace(/\D+/g, "");
-      renderReceipt();
+      const url = URL.createObjectURL(file);
+      await runOcrFromSource(url);
+      URL.revokeObjectURL(url);
       e.target.value = "";
     });
 
