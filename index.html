@@ -27,20 +27,38 @@
     .topbar {
       position: sticky; top: 0; z-index: 20;
       background: linear-gradient(135deg, var(--blue-dark), var(--blue));
-      color: #fff; padding: 11px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      color: #fff; padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
     }
-    .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
-    .logo-box {
-      width: 42px; height: 42px;
-      background: transparent; border: none; border-radius: 0;
-      display: grid; place-items: center; overflow: visible; flex-shrink: 0;
+    .brand-logo-wrap {
+      flex: 1; min-width: 0; height: 42px;
+      display: flex; align-items: center; overflow: hidden;
     }
-    .logo-box img { width: 100%; height: 100%; object-fit: contain; display: block; }
-    .brand-title { font-weight: 900; font-size: 1rem; letter-spacing: 0.2px; line-height: 1.1; }
-    .brand-sub { font-size: 0.65rem; color: #fed7aa; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-logo-img {
+      width: 100%; max-width: 220px; height: 100%;
+      object-fit: contain; object-position: left center; display: block;
+    }
+
     .menu-right { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .online-pill {
+      display: inline-flex; align-items: center; gap: 5px;
+      padding: 6px 9px; border-radius: 999px;
+      background: rgba(220, 252, 231, 0.96); color: #047857;
+      font-size: 0.7rem; font-weight: 800; white-space: nowrap;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+    }
+    .online-pill.offline {
+      background: rgba(254, 226, 226, 0.96); color: #b91c1c;
+    }
+    .online-dot {
+      width: 7px; height: 7px; border-radius: 50%;
+      background: #10b981;
+    }
+    .online-pill.offline .online-dot {
+      background: #ef4444;
+    }
+
     .pill-btn, .pill-dl {
       border: 1px solid rgba(255, 255, 255, 0.28);
       background: rgba(255, 255, 255, 0.14);
@@ -53,8 +71,42 @@
       border-color: rgba(255, 255, 255, 0.35);
     }
     .pill-btn:active, .pill-dl:active { transform: scale(0.98); }
+    .spin-icon { transition: transform 0.5s ease; }
+    .pill-btn.spinning .spin-icon { transform: rotate(360deg); }
 
     .wrap { max-width: 560px; margin: 0 auto; padding: 14px; }
+
+    .device-card {
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.06);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .device-meta { min-width: 0; flex: 1; }
+    .device-top { display: flex; align-items: center; gap: 7px; margin-bottom: 4px; flex-wrap: wrap; }
+    .device-label { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
+    .quota-badge {
+      font-size: 0.66rem; font-weight: 800;
+      padding: 2px 8px; border-radius: 999px;
+      background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe;
+    }
+    .quota-badge.pro {
+      background: #ecfdf5; color: #047857; border-color: #a7f3d0;
+    }
+    .device-id-text {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.82rem; font-weight: 800; color: var(--ink);
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .copy-btn {
+      border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
+      border-radius: 10px; padding: 8px 11px; font-size: 0.74rem; font-weight: 800;
+      cursor: pointer; flex-shrink: 0;
+    }
+    .copy-btn:active { transform: scale(0.97); }
 
     .upload {
       width: 100%; border: none; border-radius: 16px; padding: 14px 16px; color: #fff; font-weight: 900;
@@ -173,37 +225,42 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
-      <div class="logo-box" aria-hidden="true">
-        <img id="appLogoImg" src="./Logo.png?v=6" alt="Logo NitoPrint" />
-        <svg id="appLogoFallback" viewBox="0 0 120 120" width="40" height="40" style="display:none;">
-          <path d="M26 84V24h14l32 37V24h14v60H72L40 47v37H26z" fill="#0f172a" />
-          <path d="M26 30c18 0 33 15 58 43h2V24H74v34L42 24H26v6z" fill="#0284c7" />
-          <path d="M26 42c16 4 31 19 48 42h12c-16-24-33-41-60-48v6z" fill="#ec4899" />
-          <path d="M62 24c12 3 22 14 24 30V24H62z" fill="#facc15" />
-          <path d="M44 64c4 6 4 11 0 15-4-4-4-9 0-15z" fill="#facc15" />
-          <text x="60" y="102" text-anchor="middle" font-family="Arial, sans-serif" font-weight="900" font-size="16" fill="#0284c7">PRINT</text>
-          <text x="60" y="114" text-anchor="middle" font-family="Arial, sans-serif" font-weight="700" font-size="6.8" fill="#ffffff">CETAK STRUK APA SAJA</text>
-        </svg>
-      </div>
-      <div>
-        <div class="brand-title">NitoPrint</div>
-        <div class="brand-sub" id="licenseBadge">CETAK STRUK APA SAJA</div>
-      </div>
+    <div class="brand-logo-wrap">
+      <img id="appLogoImg" class="brand-logo-img" src="./Logo.png?v=6" alt="Logo" />
     </div>
     <div class="menu-right">
+      <div class="online-pill" id="onlineBadge">
+        <span class="online-dot"></span>
+        <span id="onlineText">Online</span>
+      </div>
+      <button type="button" class="pill-btn" id="btnRefresh" aria-label="Refresh">
+        <svg class="spin-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true">
+          <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
+        </svg>
+        <span>Refresh</span>
+      </button>
       <a class="pill-dl" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/download/v1.0.0/NitoPrint.apk" download="NitoPrint.apk" aria-label="Download APK">
         <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
           <path d="M12 3v12m0 0l-4-4m4 4l4-4M4 19h16"/>
         </svg>
         <span>APK</span>
       </a>
-      <button type="button" class="pill-btn" id="btnParse">Olah Teks</button>
       <button type="button" class="pill-btn" id="btnReset">Reset</button>
     </div>
   </header>
 
   <main class="wrap">
+    <section class="device-card" aria-label="Informasi Perangkat">
+      <div class="device-meta">
+        <div class="device-top">
+          <span class="device-label">ID Perangkat</span>
+          <span class="quota-badge" id="licenseBadge">TRIAL SISA 5/5</span>
+        </div>
+        <div class="device-id-text" id="deviceIdText">Mendeteksi perangkat...</div>
+      </div>
+      <button type="button" class="copy-btn" id="btnCopyDeviceId">Salin</button>
+    </section>
+
     <button type="button" class="upload" id="btnUpload">
       <span>Upload struk</span>
       <span style="font-size:1.3rem;">+</span>
@@ -496,9 +553,28 @@
       expires_at: ""
     };
 
+    function syncOnlineStatus() {
+      const online = navigator.onLine !== false;
+      const badge = $("onlineBadge");
+      const text = $("onlineText");
+      if (!badge || !text) return;
+      badge.classList.toggle("offline", !online);
+      text.textContent = online ? "Online" : "Offline";
+    }
+
+    function syncDeviceIdView() {
+      let dev = licenseState.device_id || "";
+      if (!dev && window.NitoPrintNative && typeof window.NitoPrintNative.getDeviceId === "function") {
+        try { dev = window.NitoPrintNative.getDeviceId() || ""; } catch (_) {}
+      }
+      if (!dev) dev = "WEB-MODE";
+      $("deviceIdText").textContent = dev;
+    }
+
     function applyLicenseUI() {
       const tokoInput = $("fToko");
       const badge = $("licenseBadge");
+      syncDeviceIdView();
       if (!tokoInput) return;
 
       if (!licenseState.can_edit_brand) {
@@ -516,8 +592,10 @@
       if (badge) {
         if (licenseState.is_pro) {
           badge.textContent = "PRO AKTIF • UNLIMITED";
+          badge.classList.add("pro");
         } else {
           badge.textContent = `TRIAL SISA ${Math.max(0, Number(licenseState.free_remaining || 0))}/5`;
+          badge.classList.remove("pro");
         }
       }
       render();
@@ -548,7 +626,7 @@
     window.onNitoLicenseReady = function (license) {
       if (!license || typeof license !== "object") return;
       licenseState = {
-        device_id: license.device_id || "",
+        device_id: license.device_id || licenseState.device_id || "",
         is_pro: Boolean(license.is_pro),
         free_used: Number(license.free_used || 0),
         free_remaining: Number(license.free_remaining ?? 5),
@@ -587,16 +665,11 @@
 
     function syncLogoFallbackAndFavicon() {
       const img = $("appLogoImg");
-      const svg = $("appLogoFallback");
-      const applySvgFavicon = () => {
-        img.style.display = "none";
-        svg.style.display = "block";
-        const xml = new XMLSerializer().serializeToString(svg);
-        const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(xml);
-        $("appFavicon").href = url;
+      const applyFallback = () => {
+        img.style.opacity = "0.85";
       };
-      img.addEventListener("error", applySvgFavicon, { once: true });
-      if (img.complete && img.naturalWidth === 0) applySvgFavicon();
+      img.addEventListener("error", applyFallback, { once: true });
+      $("appFavicon").href = "./Logo.png?v=6";
     }
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -1251,6 +1324,37 @@
       } catch (_) {}
     }
 
+    $("btnRefresh").addEventListener("click", () => {
+      syncOnlineStatus();
+      const btn = $("btnRefresh");
+      btn.classList.add("spinning");
+      setTimeout(() => btn.classList.remove("spinning"), 650);
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.refreshLicense === "function") {
+        window.NitoPrintNative.refreshLicense();
+      } else {
+        syncDeviceIdView();
+      }
+    });
+
+    $("btnCopyDeviceId").addEventListener("click", async () => {
+      const dev = $("deviceIdText").textContent || "";
+      if (!dev) return;
+      try {
+        await navigator.clipboard.writeText(dev);
+      } catch (_) {
+        const ta = document.createElement("textarea");
+        ta.value = dev;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand("copy");
+        ta.remove();
+      }
+      const btn = $("btnCopyDeviceId");
+      const prev = btn.textContent;
+      btn.textContent = "Tersalin";
+      setTimeout(() => { btn.textContent = prev; }, 1300);
+    });
+
     $("btnUpload").addEventListener("click", () => openCategorySheet("upload", $("fKategori").value));
     $("btnShare").addEventListener("click", () => {
       if (!canProceedPrintOrShare()) return;
@@ -1350,18 +1454,6 @@
     ["fTid","fKategori","fTanggal","fRef","fTransaksi","fRek","fPenerima","fToken","fPeriode","fTarif","fStand","fStatus"]
       .forEach(id => $(id).addEventListener("input", render));
 
-    $("btnParse").addEventListener("click", () => {
-      if (!$("fRaw").value.trim()) return alert("Tempel teks transaksi dulu.");
-      setLoading(true, "Mengolah Teks...", "Mendeteksi tujuan bank/BPD/e-wallet dan nominal.");
-      setTimeout(() => {
-        try {
-          applyParsed(parseSmartNoCrop($("fRaw").value, $("fKategori").value));
-        } finally {
-          setLoading(false);
-        }
-      }, 60);
-    });
-
     $("btnPrint").addEventListener("click", async () => {
       if (!canProceedPrintOrShare()) return;
       const d = getData();
@@ -1403,6 +1495,9 @@
       }
     });
 
+    window.addEventListener("online", syncOnlineStatus);
+    window.addEventListener("offline", syncOnlineStatus);
+
     if ("serviceWorker" in navigator) {
       let refreshing = false;
       navigator.serviceWorker.addEventListener("controllerchange", () => {
@@ -1419,6 +1514,7 @@
     }
 
     syncLogoFallbackAndFavicon();
+    syncOnlineStatus();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     applyLicenseUI();
     checkSharedImageOnLaunch();
