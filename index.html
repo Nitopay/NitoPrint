@@ -2,9 +2,9 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1d4ed8" />
-  <title>NitoPrint - Auto Baca Tanpa Crop</title>
+  <title>NitoPrint</title>
   <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=14" />
   <link rel="apple-touch-icon" href="./Logo.png?v=14" />
   <link rel="manifest" href="./manifest.json" />
@@ -16,237 +16,400 @@
       --orange: #f97316;
       --green: #059669;
       --slate: #334155;
-      --bg: #e9eff6;
-      --line: #cbd5e1;
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --line: #e2e8f0;
       --ink: #0f172a;
       --muted: #64748b;
+      --radius: 14px;
     }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; background: radial-gradient(circle at top, #dbeafe 0%, var(--bg) 52%); color: var(--ink); padding-bottom: 44px; }
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    body { padding-bottom: 36px; }
 
-    /* Header: logo besar kiri, Online menempel kanan */
+    /* Header presisi: Logo kiri, Online kanan */
     .topbar {
       position: sticky; top: 0; z-index: 20;
+      width: 100%;
       background: linear-gradient(135deg, var(--blue-dark), var(--blue));
-      color: #fff; padding: 10px 14px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      box-shadow: 0 8px 22px rgba(15, 23, 42, 0.16);
+      color: #fff;
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 2px 12px rgba(15, 23, 42, 0.12);
     }
     .brand-logo-wrap {
-      flex: 1; min-width: 0; height: 50px;
-      display: flex; align-items: center; overflow: hidden;
+      flex: 1;
+      min-width: 0;
+      height: 44px;
+      display: flex;
+      align-items: center;
     }
     .brand-logo-img {
-      width: 100%; max-width: 280px; height: 100%;
-      object-fit: contain; object-position: left center; display: block;
+      height: 100%;
+      max-width: 240px;
+      width: auto;
+      object-fit: contain;
+      object-position: left center;
+      display: block;
     }
     .online-pill {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 11px; border-radius: 999px; flex-shrink: 0;
-      background: rgba(220, 252, 231, 0.96); color: #047857;
-      font-size: 0.74rem; font-weight: 900; white-space: nowrap;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.16);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.96);
+      color: #047857;
+      font-size: 0.72rem;
+      font-weight: 800;
+      flex-shrink: 0;
+      line-height: 1;
     }
-    .online-pill.offline { background: rgba(254, 226, 226, 0.96); color: #b91c1c; }
-    .online-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .online-pill.offline { color: #b91c1c; }
+    .online-dot {
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #10b981;
+      flex-shrink: 0;
+    }
     .online-pill.offline .online-dot { background: #ef4444; }
 
-    .wrap { max-width: 560px; margin: 0 auto; padding: 12px 14px 14px; display: grid; gap: 10px; }
+    /* Container utama presisi */
+    .wrap {
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
 
-    /* Baris APK, Reset, Refresh di bawah header */
+    /* Baris APK, Reset, Refresh */
     .sub-toolbar {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
     }
     .sub-btn {
-      border: 1px solid #cbd5e1; background: #fff; color: var(--ink);
-      border-radius: 12px; padding: 9px 10px; font-size: 0.78rem; font-weight: 800;
-      cursor: pointer; text-decoration: none;
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.05);
+      width: 100%;
+      min-height: 38px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: 10px;
+      padding: 8px 6px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      white-space: nowrap;
     }
     .sub-btn.apk {
-      background: linear-gradient(135deg, #10b981, var(--green));
-      color: #fff; border-color: transparent;
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
     }
-    .sub-btn:active { transform: scale(0.98); }
-    .spin-icon { transition: transform 0.55s ease; }
+    .sub-btn:active { opacity: 0.85; }
+    .spin-icon { transition: transform 0.5s ease; }
     .sub-btn.spinning .spin-icon { transform: rotate(360deg); }
 
-    /* Banner minimalis ukuran ramping (bisa diubah & ditambah) */
-    .promo-banner {
-      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 65%, #1d4ed8 100%);
-      color: #fff; border-radius: 14px; padding: 10px 12px;
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      box-shadow: 0 6px 16px rgba(15, 23, 42, 0.14);
+    /* Slot Banner Gambar (dikelola owner dari server/database) */
+    .promo-banner-wrap {
+      width: 100%;
+      border-radius: var(--radius);
+      overflow: hidden;
+      background: #e2e8f0;
+      aspect-ratio: 16 / 5;
+      position: relative;
+      display: none;
+      border: 1px solid var(--line);
     }
-    .promo-main { min-width: 0; flex: 1; }
-    .promo-title { font-size: 0.8rem; font-weight: 900; line-height: 1.25; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .promo-price { font-size: 0.74rem; color: #fde68a; font-weight: 800; margin-top: 2px; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .strike { text-decoration: line-through; color: #cbd5e1; font-weight: 600; }
-    .promo-actions { display: flex; align-items: center; gap: 5px; flex-shrink: 0; }
-    .promo-mini-btn {
-      border: 1px solid rgba(255,255,255,0.28); background: rgba(255,255,255,0.14);
-      color: #fff; border-radius: 9px; padding: 5px 8px; font-size: 0.68rem; font-weight: 800; cursor: pointer;
+    .promo-banner-wrap.has-banner { display: block; }
+    .promo-banner-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
     }
 
+    /* Kartu minimalis seragam */
     .card {
-      background: #fff; border: 1px solid #dbeafe; border-radius: 16px;
-      padding: 12px 14px; box-shadow: 0 6px 16px rgba(15, 23, 42, 0.05);
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 12px;
     }
-    .device-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .device-label { font-size: 0.66rem; font-weight: 900; letter-spacing: 0.5px; color: var(--muted); text-transform: uppercase; }
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+    }
+    .label-xs {
+      font-size: 0.65rem;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 2px;
+    }
     .device-id-text {
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 0.82rem; font-weight: 800; color: var(--ink);
-      white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--ink);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
-    .copy-btn {
-      border: 1px solid var(--line); background: #f8fafc; color: var(--ink);
-      border-radius: 10px; padding: 8px 11px; font-size: 0.74rem; font-weight: 800; cursor: pointer; flex-shrink: 0;
+    .btn-sm {
+      border: 1px solid var(--line);
+      background: #f8fafc;
+      color: var(--ink);
+      border-radius: 9px;
+      padding: 7px 11px;
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    /* Baris Sisa Trial + Upgrade ke Pro */
-    .trial-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
-    }
-    .trial-info { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    /* Kuota & Upgrade Pro */
     .quota-badge {
-      font-size: 0.74rem; font-weight: 900; padding: 5px 10px; border-radius: 999px;
-      background: #eff6ff; color: var(--blue-dark); border: 1px solid #bfdbfe;
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 800;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: #eff6ff;
+      color: var(--blue-dark);
+      border: 1px solid #bfdbfe;
     }
-    .quota-badge.pro { background: #ecfdf5; color: #047857; border-color: #a7f3d0; }
-    .price-inline { font-size: 0.76rem; font-weight: 800; color: var(--ink); }
+    .quota-badge.pro {
+      background: #ecfdf5;
+      color: #047857;
+      border-color: #a7f3d0;
+    }
+    .price-mini {
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .strike { text-decoration: line-through; color: #94a3b8; }
+    .price-now { color: var(--ink); font-weight: 800; }
     .upgrade-btn {
-      border: none; border-radius: 11px; padding: 8px 12px; font-size: 0.78rem; font-weight: 900;
-      color: #fff; background: linear-gradient(135deg, #ea580c, var(--orange)); cursor: pointer;
-      box-shadow: 0 5px 12px rgba(249, 115, 22, 0.24);
+      border: none;
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      color: #fff;
+      background: var(--orange);
+      cursor: pointer;
+      flex-shrink: 0;
+      white-space: nowrap;
     }
 
-    /* Status printer */
-    .printer-bar {
-      display: flex; align-items: center; justify-content: space-between; gap: 10px;
-      padding: 9px 12px; border-radius: 14px; background: #fff; border: 1px solid var(--line);
+    /* Status Printer */
+    .printer-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      min-width: 0;
     }
-    .printer-status { display: flex; align-items: center; gap: 8px; font-size: 0.78rem; font-weight: 800; }
-    .p-dot { width: 9px; height: 9px; border-radius: 50%; background: #94a3b8; }
+    .printer-status span:last-child {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .p-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #94a3b8;
+      flex-shrink: 0;
+    }
     .p-dot.connected { background: #10b981; }
-    .printer-btn {
-      border: 1px solid #bfdbfe; background: #eff6ff; color: var(--blue-dark);
-      border-radius: 10px; padding: 6px 10px; font-size: 0.74rem; font-weight: 800; cursor: pointer;
-    }
 
+    /* Upload CTA */
     .upload {
-      width: 100%; border: none; border-radius: 16px; padding: 14px 16px; color: #fff; font-weight: 900;
-      font-size: 0.96rem;
-      background: linear-gradient(135deg, var(--blue) 0%, #2563eb 48%, var(--orange) 100%);
-      cursor: pointer; display: flex; justify-content: space-between; align-items: center;
-      box-shadow: 0 10px 22px rgba(29, 78, 216, 0.22);
+      width: 100%;
+      min-height: 48px;
+      border: none;
+      border-radius: var(--radius);
+      padding: 12px 16px;
+      color: #fff;
+      font-weight: 800;
+      font-size: 0.92rem;
+      background: linear-gradient(135deg, var(--blue), #2563eb);
+      cursor: pointer;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
     }
-    .upload:active { transform: scale(0.99); }
+    .upload:active { opacity: 0.9; }
 
+    /* Preview Struk */
     .stage {
-      background: linear-gradient(180deg, #e2e8f0, #cbd5e1);
-      border-radius: 20px; padding: 18px 12px; display: flex; justify-content: center;
+      width: 100%;
+      background: #e2e8f0;
+      border-radius: var(--radius);
+      padding: 14px 10px;
+      display: flex;
+      justify-content: center;
       border: 1px solid #cbd5e1;
     }
     .receipt {
-      width: 100%; max-width: 340px; background: #fff; color: #000; padding: 20px 16px 24px;
-      border-radius: 10px; box-shadow: 0 14px 28px rgba(15, 23, 42, 0.14);
-      font-family: "Courier New", Courier, monospace; font-size: 12px; line-height: 1.75;
+      width: 100%;
+      max-width: 340px;
+      background: #fff;
+      color: #000;
+      padding: 18px 14px 20px;
+      border-radius: 8px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+      font-family: "Courier New", Courier, monospace;
+      font-size: 11.5px;
+      line-height: 1.7;
     }
     .r-c { text-align: center; }
     .r-b { font-weight: 800; }
-    .r-brand-gap { margin-bottom: 12px; }
-    .r-hr { border-top: 1.5px dashed #64748b; margin: 11px 0; }
-    .r-row { display: grid; grid-template-columns: 122px 12px 1fr; gap: 4px; align-items: start; margin: 5px 0; }
+    .r-brand-gap { margin-bottom: 10px; }
+    .r-hr { border-top: 1px dashed #64748b; margin: 10px 0; }
+    .r-row { display: grid; grid-template-columns: 112px 10px 1fr; gap: 4px; align-items: start; margin: 4px 0; }
     .r-k { text-transform: uppercase; }
     .r-v { font-weight: 800; word-break: break-word; }
-    .r-box { border: 1.5px dashed #0f172a; border-radius: 6px; padding: 8px; margin: 10px 0; background: #f8fafc; }
+    .r-box { border: 1px dashed #0f172a; border-radius: 6px; padding: 8px; margin: 8px 0; background: #f8fafc; }
 
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn { border: none; border-radius: 13px; padding: 12px 10px; font-weight: 800; font-size: 0.86rem; cursor: pointer; }
-    .btn-slate { background: linear-gradient(135deg, #475569, var(--slate)); color: #fff; }
-    .btn-blue { background: linear-gradient(135deg, #2563eb, var(--blue)); color: #fff; }
-    .btn-green { background: linear-gradient(135deg, #10b981, var(--green)); color: #fff; }
-    .btn-orange { background: linear-gradient(135deg, #fb923c, var(--orange)); color: #fff; }
+    /* 4 Tombol Aksi */
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      width: 100%;
+    }
+    .btn {
+      width: 100%;
+      min-height: 44px;
+      border: none;
+      border-radius: 12px;
+      padding: 10px;
+      font-weight: 800;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+    .btn-slate { background: var(--slate); color: #fff; }
+    .btn-blue { background: var(--blue); color: #fff; }
+    .btn-green { background: var(--green); color: #fff; }
+    .btn-orange { background: var(--orange); color: #fff; }
     .btn-outline { background: #fff; color: var(--ink); border: 1px solid var(--line); }
 
-    .status { display: none; }
-    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; }
-    label { display: block; font-size: 0.7rem; font-weight: 800; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
+    .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    label { display: block; font-size: 0.68rem; font-weight: 700; color: var(--muted); margin-bottom: 4px; text-transform: uppercase; }
     input, select, textarea {
-      width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 10px;
-      font-size: 0.85rem; margin-bottom: 9px; background: #fff;
+      width: 100%;
+      padding: 9px 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      font-size: 0.84rem;
+      margin-bottom: 8px;
+      background: #fff;
+      color: var(--ink);
     }
-    input:disabled, input[readonly] { background: #f1f5f9; color: #475569; }
-    textarea { min-height: 76px; }
+    input:disabled, input[readonly] { background: #f1f5f9; color: var(--muted); }
+    textarea { min-height: 72px; }
 
     /* Modal & Sheet */
     .loading-backdrop {
-      position: fixed; inset: 0; z-index: 90; background: rgba(15, 23, 42, 0.66);
-      backdrop-filter: blur(3px); display: none; align-items: center; justify-content: center; padding: 20px;
+      position: fixed; inset: 0; z-index: 90;
+      background: rgba(15, 23, 42, 0.55);
+      display: none; align-items: center; justify-content: center; padding: 20px;
     }
     .loading-backdrop.open { display: flex; }
     .loading-card {
-      width: 100%; max-width: 310px; background: #fff; color: var(--ink);
-      border-radius: 20px; padding: 22px 18px; text-align: center;
+      width: 100%; max-width: 280px; background: #fff; color: var(--ink);
+      border-radius: 18px; padding: 20px 16px; text-align: center;
     }
     .spinner {
-      width: 48px; height: 48px; margin: 0 auto 14px; border-radius: 50%;
-      border: 4px solid #dbeafe; border-top-color: var(--blue); border-right-color: var(--orange);
+      width: 40px; height: 40px; margin: 0 auto 12px; border-radius: 50%;
+      border: 3.5px solid #e2e8f0; border-top-color: var(--blue);
       animation: spin360 0.75s linear infinite;
     }
     @keyframes spin360 { to { transform: rotate(360deg); } }
-    .loading-title { font-weight: 900; font-size: 0.98rem; margin-bottom: 4px; }
-    .loading-sub { font-size: 0.78rem; color: var(--muted); }
+    .loading-title { font-weight: 800; font-size: 0.94rem; margin-bottom: 2px; }
+    .loading-sub { font-size: 0.76rem; color: var(--muted); }
 
     .sheet-backdrop {
-      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); z-index: 60;
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.5); z-index: 60;
       display: none; align-items: flex-end; justify-content: center;
     }
     .sheet-backdrop.open { display: flex; }
-    .sheet-backdrop.modal-center { align-items: center; padding: 14px; }
-    .sheet-backdrop.modal-center .sheet-card { border-radius: 20px; max-width: 440px; animation: none; }
+    .sheet-backdrop.modal-center { align-items: center; padding: 16px; }
+    .sheet-backdrop.modal-center .sheet-card { border-radius: 18px; max-width: 400px; }
     .sheet-card {
-      width: 100%; max-width: 560px; background: #fff; border-radius: 22px 22px 0 0;
-      padding: 14px 16px 24px; max-height: 88vh; overflow-y: auto; animation: sheetUp 0.18s ease-out;
+      width: 100%; max-width: 480px; background: #fff; border-radius: 20px 20px 0 0;
+      padding: 16px 16px 22px; max-height: 88vh; overflow-y: auto;
     }
-    @keyframes sheetUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
-    .sheet-handle { width: 42px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 12px; }
-    .sheet-title { font-weight: 900; font-size: 1rem; margin-bottom: 2px; }
-    .sheet-sub { font-size: 0.78rem; color: var(--muted); margin-bottom: 12px; }
-    .sheet-options { display: grid; gap: 9px; margin-bottom: 12px; }
+    .sheet-handle { width: 38px; height: 4px; border-radius: 999px; background: #cbd5e1; margin: 0 auto 12px; }
+    .sheet-title { font-weight: 800; font-size: 0.98rem; margin-bottom: 2px; }
+    .sheet-sub { font-size: 0.76rem; color: var(--muted); margin-bottom: 12px; }
+    .sheet-options { display: grid; gap: 8px; margin-bottom: 10px; }
     .sheet-opt {
-      width: 100%; text-align: left; padding: 12px 14px; border-radius: 16px;
-      border: 1.5px solid var(--line); background: #fff; cursor: pointer;
+      width: 100%; text-align: left; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--line); background: #fff; cursor: pointer;
       display: flex; align-items: center; gap: 12px;
     }
     .sheet-opt.active { border-color: var(--blue); background: #eff6ff; }
-    .opt-icon { width: 42px; height: 42px; border-radius: 14px; flex-shrink: 0; display: grid; place-items: center; color: #fff; }
-    .opt-icon.blue { background: linear-gradient(135deg, var(--blue-dark), var(--blue)); }
-    .opt-icon.orange { background: linear-gradient(135deg, #ea580c, var(--orange)); }
-    .opt-icon.green { background: linear-gradient(135deg, #047857, var(--green)); }
-    .sheet-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 8px; }
+    .opt-icon {
+      width: 38px; height: 38px; border-radius: 10px; flex-shrink: 0;
+      display: grid; place-items: center; color: #fff; font-size: 1rem;
+    }
+    .opt-icon.blue { background: var(--blue); }
+    .opt-icon.orange { background: var(--orange); }
+    .opt-icon.green { background: var(--green); }
+    .sheet-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
     .sheet-cancel { width: 100%; }
 
     .pay-box {
-      border: 1px solid #cbd5e1; border-radius: 14px; padding: 12px; background: #f8fafc;
-      margin-bottom: 12px; display: grid; gap: 6px; font-size: 0.82rem;
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: #f8fafc;
+      margin-bottom: 12px; display: grid; gap: 8px; font-size: 0.8rem;
     }
-    .pay-row { display: flex; justify-content: space-between; gap: 8px; align-items: center; }
-    .pay-val { font-weight: 900; color: var(--ink); font-family: ui-monospace, monospace; }
-    .banner-list { display: grid; gap: 6px; margin-bottom: 10px; }
-    .banner-item {
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
-      padding: 8px 10px; border: 1px solid var(--line); border-radius: 10px; font-size: 0.78rem;
-    }
+    .pay-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .pay-val { font-weight: 800; color: var(--ink); font-family: ui-monospace, monospace; }
   </style>
 </head>
 <body>
-  <!-- 1. Header: Logo besar & Online menempel di tepi kanan -->
+  <!-- Header -->
   <header class="topbar">
     <div class="brand-logo-wrap">
-      <img id="appLogoImg" class="brand-logo-img" src="./Logo.png?v=14" alt="Logo" />
+      <img id="appLogoImg" class="brand-logo-img" src="./Logo.png?v=14" alt="NitoPrint" />
     </div>
     <div class="online-pill" id="onlineBadge">
       <span class="online-dot"></span>
@@ -255,124 +418,107 @@
   </header>
 
   <main class="wrap">
-    <!-- 2. Baris APK, Reset, Refresh tepat di bawah header -->
-    <section class="sub-toolbar" aria-label="Aksi Utama">
+    <!-- Baris APK, Reset, Refresh -->
+    <section class="sub-toolbar" aria-label="Menu Cepat">
       <a class="sub-btn apk" id="btnDownloadApk" href="https://github.com/Nitopay/NitoPrint/releases/download/v1.0.0/NitoPrint.apk" download="NitoPrint.apk">
         <span>APK</span>
       </a>
       <button type="button" class="sub-btn" id="btnReset">Reset</button>
       <button type="button" class="sub-btn" id="btnRefresh">
-        <svg class="spin-icon" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4">
+        <svg class="spin-icon" viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.4">
           <path d="M21 12a9 9 0 1 1-2.64-6.36M21 3v6h-6"/>
         </svg>
         <span>Refresh</span>
       </button>
     </section>
 
-    <!-- 3. Banner minimalis ukuran ramping (bisa diubah & ditambah) -->
-    <section class="promo-banner" aria-label="Banner Promo">
-      <div class="promo-main">
-        <div class="promo-title" id="promoTitle">NitoPrint Pro 1 Tahun</div>
-        <div class="promo-price">
-          <span class="strike">Rp 89.000</span>
-          <span><strong>Rp 50.000</strong> • Unlimited &amp; Edit Nama</span>
-        </div>
-      </div>
-      <div class="promo-actions">
-        <button type="button" class="promo-mini-btn" id="btnPromoNext" title="Ganti banner">Next</button>
-        <button type="button" class="promo-mini-btn" id="btnPromoEdit">Ubah</button>
-      </div>
+    <!-- Banner Gambar (di-load dari server/database owner) -->
+    <section class="promo-banner-wrap" id="promoBannerWrap" aria-label="Promo">
+      <a id="promoBannerLink" href="#" target="_blank" rel="noopener">
+        <img id="promoBannerImg" src="" alt="Banner Promo" />
+      </a>
     </section>
 
-    <!-- 4. Kartu ID Perangkat -->
+    <!-- ID Perangkat -->
     <section class="card" aria-label="ID Perangkat">
-      <div class="device-row">
+      <div class="row-between">
         <div style="min-width:0;flex:1;">
-          <div class="device-label">ID Perangkat</div>
-          <div class="device-id-text" id="deviceIdText">Mendeteksi perangkat...</div>
+          <div class="label-xs">ID Perangkat</div>
+          <div class="device-id-text" id="deviceIdText">Mendeteksi...</div>
         </div>
-        <button type="button" class="copy-btn" id="btnCopyDeviceId">Salin</button>
+        <button type="button" class="btn-sm" id="btnCopyDeviceId">Salin</button>
       </div>
     </section>
 
-    <!-- 5. Sisa Trial + Upgrade ke Pro (50.000 coret 89.000) -->
-    <section class="card" aria-label="Kuota dan Upgrade">
-      <div class="trial-bar">
-        <div class="trial-info">
+    <!-- Sisa Trial & Upgrade Pro -->
+    <section class="card" aria-label="Status Langganan">
+      <div class="row-between">
+        <div style="min-width:0;flex:1;">
           <span class="quota-badge" id="licenseBadge">TRIAL SISA 5/5</span>
-          <span class="price-inline"><span class="strike">Rp 89.000</span> <strong>Rp 50.000/thn</strong></span>
+          <div class="price-mini" id="priceMiniRow">
+            <span class="strike">Rp 89.000</span>
+            <span class="price-now">Rp 50.000 / tahun</span>
+          </div>
         </div>
-        <button type="button" class="upgrade-btn" id="btnUpgradePro">Upgrade ke Pro</button>
+        <button type="button" class="upgrade-btn" id="btnUpgradePro">Upgrade Pro</button>
       </div>
     </section>
 
-    <!-- 6. Cek Printer Bluetooth -->
-    <section class="printer-bar" aria-label="Status Printer">
-      <div class="printer-status">
-        <span class="p-dot" id="printerDot"></span>
-        <span id="printerStatusText">Printer: Belum Terhubung</span>
+    <!-- Status Printer -->
+    <section class="card" aria-label="Status Printer">
+      <div class="row-between">
+        <div class="printer-status">
+          <span class="p-dot" id="printerDot"></span>
+          <span id="printerStatusText">Printer: Belum Terhubung</span>
+        </div>
+        <button type="button" class="btn-sm" id="btnCheckPrinter">Cek Printer</button>
       </div>
-      <button type="button" class="printer-btn" id="btnCheckPrinter">Cek Printer</button>
     </section>
 
-    <!-- Upload & Struk -->
+    <!-- Upload Struk -->
     <button type="button" class="upload" id="btnUpload">
       <span>Upload struk</span>
-      <span style="font-size:1.3rem;">+</span>
+      <span style="font-size:1.25rem;line-height:1;">+</span>
     </button>
     <input type="file" id="fileInput" accept="image/*" style="display:none;" />
 
+    <!-- Preview Struk -->
     <div class="stage">
       <div class="receipt" id="receiptView"></div>
     </div>
 
+    <!-- Aksi Struk -->
     <div class="actions">
       <button type="button" class="btn btn-slate" id="btnEdit">Edit</button>
       <button type="button" class="btn btn-blue" id="btnAdmin">Admin</button>
       <button type="button" class="btn btn-green" id="btnShare">Bagikan</button>
       <button type="button" class="btn btn-orange" id="btnPrint">Cetak struk</button>
     </div>
-    <div class="status" id="status" aria-hidden="true"></div>
   </main>
 
-  <!-- Sheet Upgrade Pro + Pembayaran BRI + Kode Unik + WA -->
+  <!-- Modal Upgrade Pro (bersih untuk pengguna) -->
   <div class="sheet-backdrop modal-center" id="upgradeSheet" role="dialog" aria-modal="true" aria-labelledby="upgradeTitle">
     <div class="sheet-card">
-      <div class="sheet-title" id="upgradeTitle">Langganan NitoPrint Pro (1 Tahun)</div>
+      <div class="sheet-title" id="upgradeTitle">NitoPrint Pro (1 Tahun)</div>
       <div class="sheet-sub">
-        <span class="strike">Rp 89.000</span> → <strong style="color:#047857;">Rp 50.000</strong> • Gunakan kode unik agar mudah dicek di mutasi &amp; Spreadsheet.
+        <span class="strike">Rp 89.000</span> → <strong style="color:#047857;">Rp 50.000</strong>
       </div>
       <div class="pay-box">
         <div class="pay-row"><span>Bank</span><span class="pay-val">BRI</span></div>
         <div class="pay-row"><span>No. Rekening</span><span class="pay-val">725401027460534</span></div>
         <div class="pay-row"><span>Atas Nama</span><span class="pay-val">Rizkya Nito Putra</span></div>
         <div class="pay-row"><span>Kode Unik</span><span class="pay-val" id="payUniqueCode">---</span></div>
-        <div class="pay-row"><span>Nominal Transfer</span><span class="pay-val" id="payTotalNominal">Rp 50.000</span></div>
+        <div class="pay-row"><span>Total Transfer</span><span class="pay-val" id="payTotalNominal">Rp 50.000</span></div>
       </div>
       <div class="sheet-actions" style="margin-bottom:8px;">
-        <button type="button" class="btn btn-outline" id="btnCopyPayInfo">Salin Rek &amp; Nominal</button>
-        <button type="button" class="btn btn-green" id="btnSendWaProof">Kirim Bukti ke WA</button>
+        <button type="button" class="btn btn-outline" id="btnCopyPayInfo">Salin Rek</button>
+        <button type="button" class="btn btn-green" id="btnSendWaProof">Kirim Bukti WA</button>
       </div>
       <button type="button" class="btn btn-outline sheet-cancel" id="btnCloseUpgrade">Tutup</button>
     </div>
   </div>
 
-  <!-- Sheet Ubah & Tambah Banner -->
-  <div class="sheet-backdrop modal-center" id="bannerSheet" role="dialog" aria-modal="true">
-    <div class="sheet-card">
-      <div class="sheet-title">Kelola Banner Promo</div>
-      <div class="sheet-sub">Ubah teks banner aktif atau tambah item banner baru.</div>
-      <div class="banner-list" id="bannerListView"></div>
-      <label for="bannerInputTitle">Judul / Teks Banner Baru</label>
-      <input type="text" id="bannerInputTitle" placeholder="Contoh: Diskon 1 Tahun Rp 50.000 (Normal Rp 89.000)" />
-      <div class="sheet-actions">
-        <button type="button" class="btn btn-outline" id="btnBannerClose">Batal</button>
-        <button type="button" class="btn btn-blue" id="btnBannerAdd">Tambah &amp; Pakai</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Loading, Category, Admin, Edit -->
+  <!-- Loading -->
   <div class="loading-backdrop" id="loadingOverlay" role="status" aria-live="polite" aria-busy="true">
     <div class="loading-card">
       <div class="spinner"></div>
@@ -381,34 +527,36 @@
     </div>
   </div>
 
+  <!-- Sheet Kategori -->
   <div class="sheet-backdrop" id="categorySheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
-      <div class="sheet-title" id="sheetTitle">Pilih Metode Struk Sebelum Upload</div>
-      <div class="sheet-sub" id="sheetSub">Transfer / E-wallet otomatis membaca Transfer Bank atau E-wallet.</div>
+      <div class="sheet-title" id="sheetTitle">Pilih Metode Struk</div>
+      <div class="sheet-sub">Pilih jenis struk sebelum melanjutkan.</div>
       <div class="sheet-options">
         <button type="button" class="sheet-opt active" data-cat="TRANSFER">
           <div class="opt-icon blue">⇄</div>
-          <div><strong>Transfer / E-wallet</strong><span>Bank, BPD &amp; e-wallet (DANA, OVO, GoPay).</span></div>
+          <div><strong>Transfer / E-wallet</strong><div style="font-size:0.72rem;color:#64748b;">Bank &amp; e-wallet otomatis.</div></div>
         </button>
         <button type="button" class="sheet-opt" data-cat="TOKEN">
           <div class="opt-icon orange">⚡</div>
-          <div><strong>Token</strong><span>Listrik prabayar PLN &amp; kode token.</span></div>
+          <div><strong>Token</strong><div style="font-size:0.72rem;color:#64748b;">Listrik prabayar PLN &amp; kode token.</div></div>
         </button>
         <button type="button" class="sheet-opt" data-cat="TAGIHAN">
           <div class="opt-icon green">🧾</div>
-          <div><strong>Tagihan</strong><span>PPOB, PLN tagihan, PDAM, BPJS.</span></div>
+          <div><strong>Tagihan</strong><div style="font-size:0.72rem;color:#64748b;">PLN tagihan, PDAM, BPJS.</div></div>
         </button>
       </div>
       <button type="button" class="btn btn-outline sheet-cancel" id="btnSheetCancel">Batal</button>
     </div>
   </div>
 
+  <!-- Sheet Admin -->
   <div class="sheet-backdrop modal-center" id="adminSheet" role="dialog" aria-modal="true">
     <div class="sheet-card">
-      <div class="sheet-title">Nominal Admin Toko</div>
-      <div class="sheet-sub">Masukkan nominal admin yang akan ditambahkan ke total struk.</div>
-      <label for="adminInput">Admin Toko (Rp)</label>
+      <div class="sheet-title">Nominal Admin</div>
+      <div class="sheet-sub">Tambahkan biaya admin ke total struk.</div>
+      <label for="adminInput">Admin (Rp)</label>
       <input type="text" id="adminInput" inputmode="numeric" pattern="[0-9]*" placeholder="Contoh: 2500" />
       <div class="sheet-actions">
         <button type="button" class="btn btn-outline" id="btnAdminCancel">Batal</button>
@@ -417,6 +565,7 @@
     </div>
   </div>
 
+  <!-- Sheet Edit -->
   <div class="sheet-backdrop" id="editSheet" role="dialog" aria-modal="true">
     <div class="sheet-card">
       <div class="sheet-handle"></div>
@@ -464,7 +613,7 @@
         <div><label for="fTotal">Total (Rp)</label><input type="text" id="fTotal" value="0" /></div>
         <div><label for="fRawHint">Teks OCR</label><input id="fRawHint" value="Di bawah" readonly /></div>
       </div>
-      <textarea id="fRaw" placeholder="Tempel teks mutasi/struk..."></textarea>
+      <textarea id="fRaw" placeholder="Teks struk..."></textarea>
       <div class="sheet-actions">
         <button type="button" class="btn btn-outline" id="btnEditCancel">Batal</button>
         <button type="button" class="btn btn-green" id="btnEditSave">Simpan</button>
@@ -474,31 +623,31 @@
 
   <script>
     const $ = (id) => document.getElementById(id);
-    const LEARN_KEY = "nitoprint_ocr_fixes_v1";
-    const BANNER_KEY = "nitoprint_banners_v1";
-    const SHARED_CACHE = "nitoprint-shared";
     const FOOTER_NOTE = "SIMPAN STRUK INI SEBAGAI BUKTI PEMBAYARAN YANG SAH";
 
+    // Konfigurasi pembayaran (ganti WA_ADMIN_NUMBER ke nomor aktif format 62...)
     const BRI_BANK = "BRI";
     const BRI_REK = "725401027460534";
     const BRI_AN = "Rizkya Nito Putra";
     const BASE_PRO_PRICE = 50000;
-    const WA_ADMIN_NUMBER = "6281200000000"; // Ganti dengan nomor WA admin aktif (format 62...)
+    const WA_ADMIN_NUMBER = "6281200000000";
+
+    // Endpoint daftar banner gambar dari server/database owner (JSON array: [{ image: "https://...", link: "https://..." }])
+    const BANNER_API_URL = "./banners.json";
 
     const CATEGORY_META = {
-      TRANSFER: { title: "BUKTI TRANSAKSI DIGITAL", printHeader: "BUKTI TRANSAKSI DIGITAL", accLabel: "NO REKENING", targetLabel: "PENERIMA" },
-      TOKEN: { title: "STRUK TOKEN PLN", printHeader: "TOKEN LISTRIK PRABAYAR", accLabel: "IDPEL / METER", targetLabel: "PELANGGAN" },
-      TAGIHAN: { title: "STRUK PEMBAYARAN TAGIHAN", printHeader: "STRUK PEMBAYARAN TAGIHAN", accLabel: "NOMOR PELANGGAN", targetLabel: "NAMA PELANGGAN" }
+      TRANSFER: { title: "BUKTI TRANSAKSI DIGITAL", accLabel: "NO REKENING", targetLabel: "PENERIMA" },
+      TOKEN: { title: "STRUK TOKEN PLN", accLabel: "IDPEL / METER", targetLabel: "PELANGGAN" },
+      TAGIHAN: { title: "STRUK PEMBAYARAN TAGIHAN", accLabel: "NOMOR PELANGGAN", targetLabel: "NAMA PELANGGAN" }
     };
 
     let btDevice = null;
     let btChar = null;
     let totalManual = false;
-    let editSnapshot = null;
     let sheetMode = "upload";
-    let lastHandledShareKey = "";
-    let isProcessingShared = false;
-    let bannerIndex = 0;
+    let remoteBanners = [];
+    let bannerIdx = 0;
+    let bannerTimer = null;
 
     let licenseState = {
       device_id: "",
@@ -511,22 +660,38 @@
       expires_at: ""
     };
 
-    function loadBanners() {
+    async function loadOwnerBanners() {
       try {
-        const list = JSON.parse(localStorage.getItem(BANNER_KEY) || "null");
-        if (Array.isArray(list) && list.length) return list;
+        const res = await fetch(BANNER_API_URL + "?t=" + Date.now(), { cache: "no-store" });
+        if (!res.ok) return;
+        const data = await res.json();
+        const list = Array.isArray(data) ? data : (Array.isArray(data.banners) ? data.banners : []);
+        remoteBanners = list.filter(b => b && b.image);
+        if (!remoteBanners.length) {
+          $("promoBannerWrap").classList.remove("has-banner");
+          return;
+        }
+        const renderSlide = () => {
+          const item = remoteBanners[bannerIdx % remoteBanners.length];
+          $("promoBannerImg").src = item.image;
+          if (item.link) {
+            $("promoBannerLink").href = item.link;
+            $("promoBannerLink").style.pointerEvents = "auto";
+          } else {
+            $("promoBannerLink").removeAttribute("href");
+            $("promoBannerLink").style.pointerEvents = "none";
+          }
+          $("promoBannerWrap").classList.add("has-banner");
+        };
+        renderSlide();
+        if (bannerTimer) clearInterval(bannerTimer);
+        if (remoteBanners.length > 1) {
+          bannerTimer = setInterval(() => {
+            bannerIdx = (bannerIdx + 1) % remoteBanners.length;
+            renderSlide();
+          }, 4500);
+        }
       } catch (_) {}
-      return [
-        "NitoPrint Pro 1 Tahun • Hemat dari Rp 89.000",
-        "Auto Baca Struk Tanpa Crop + Cetak Thermal Cepat",
-        "Aktivasi Instan dengan Kode Unik Mutasi BRI"
-      ];
-    }
-    let banners = loadBanners();
-
-    function renderBanner() {
-      const text = banners[bannerIndex % banners.length] || "NitoPrint Pro 1 Tahun";
-      $("promoTitle").textContent = text;
     }
 
     function computePaymentCodeAndTotal(devId) {
@@ -534,16 +699,13 @@
       let sum = 0;
       for (let i = 0; i < clean.length; i++) sum = (sum * 31 + clean.charCodeAt(i)) % 900;
       const code = String(100 + sum);
-      const total = BASE_PRO_PRICE + Number(code);
-      return { code, total };
+      return { code, total: BASE_PRO_PRICE + Number(code) };
     }
 
     function syncOnlineStatus() {
       const online = navigator.onLine !== false;
-      const badge = $("onlineBadge");
-      const text = $("onlineText");
-      badge.classList.toggle("offline", !online);
-      text.textContent = online ? "Online" : "Offline";
+      $("onlineBadge").classList.toggle("offline", !online);
+      $("onlineText").textContent = online ? "Online" : "Offline";
     }
 
     function syncDeviceIdView() {
@@ -577,11 +739,15 @@
         if (licenseState.brand_name && !tokoInput.dataset.userEdited) tokoInput.value = licenseState.brand_name;
       }
       if (licenseState.is_pro) {
-        badge.textContent = "PRO AKTIF • UNLIMITED";
+        badge.textContent = "PRO AKTIF";
         badge.classList.add("pro");
+        $("priceMiniRow").style.display = "none";
+        $("btnUpgradePro").style.display = "none";
       } else {
         badge.textContent = `TRIAL SISA ${Math.max(0, Number(licenseState.free_remaining ?? 5))}/5`;
         badge.classList.remove("pro");
+        $("priceMiniRow").style.display = "flex";
+        $("btnUpgradePro").style.display = "inline-block";
       }
       render();
     }
@@ -607,13 +773,12 @@
 
     function canProceedPrintOrShare() {
       if (navigator.onLine === false) {
-        alert("Koneksi internet terputus. NitoPrint hanya bisa digunakan saat online.");
+        alert("Koneksi internet terputus. Pastikan perangkat online.");
         return false;
       }
-      const isNative = Boolean(window.NitoPrintNative);
-      if (!isNative) return true;
+      if (!window.NitoPrintNative) return true;
       if (!licenseState.online_verified) {
-        alert("Verifikasi online belum aktif. Tekan Refresh saat internet menyala.");
+        alert("Verifikasi online belum aktif. Tekan Refresh.");
         return false;
       }
       if (licenseState.is_pro) return true;
@@ -626,12 +791,6 @@
       if (window.NitoPrintNative && !licenseState.is_pro && typeof window.NitoPrintNative.consumeTrial === "function") {
         window.NitoPrintNative.consumeTrial();
       }
-    }
-
-    function setLoading(show, title = "Memproses...", sub = "Mohon tunggu sebentar.") {
-      $("loadingTitle").textContent = title;
-      $("loadingSub").textContent = sub;
-      $("loadingOverlay").classList.toggle("open", Boolean(show));
     }
 
     const esc = (s) => String(s || "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
@@ -674,7 +833,7 @@
       } else {
         bodyRows = `${row("TRANSAKSI", d.transaksi)}${row("TUJUAN", d.bank)}${row(meta.accLabel, d.rek)}${row(meta.targetLabel, d.penerima)}${row("JUMLAH", fmtRp(d.jumlah))}${row("ADMIN", fmtRp(d.admin))}<div class="r-hr"></div>${row("TOTAL", fmtRp(d.total))}${row("STATUS", d.status)}`;
       }
-      $("receiptView").innerHTML = `<div class="r-c r-b r-brand-gap" style="font-size:15px;">${esc(d.toko)}</div><div class="r-hr"></div><div class="r-c r-b" style="margin:8px 0;">${esc(meta.title)}</div><div class="r-hr"></div><div class="r-c" style="margin:8px 0 12px;">${esc(d.tanggal)}</div>${row("NO REF", d.ref)}<div class="r-hr"></div>${bodyRows}<div class="r-hr"></div><div class="r-c r-b" style="margin-top:8px;">** TRANSAKSI ${esc(d.status)} **</div><div class="r-c r-b" style="margin-top:6px;">TERIMA KASIH</div><div class="r-c" style="font-size:10.5px;margin-top:6px;">${esc(FOOTER_NOTE)}</div><div class="r-c" style="font-size:10.5px;margin-top:4px;">TID: ${esc(d.tid)}</div>`;
+      $("receiptView").innerHTML = `<div class="r-c r-b r-brand-gap" style="font-size:15px;">${esc(d.toko)}</div><div class="r-hr"></div><div class="r-c r-b" style="margin:6px 0;">${esc(meta.title)}</div><div class="r-hr"></div><div class="r-c" style="margin:6px 0 10px;">${esc(d.tanggal)}</div>${row("NO REF", d.ref)}<div class="r-hr"></div>${bodyRows}<div class="r-hr"></div><div class="r-c r-b" style="margin-top:8px;">** TRANSAKSI ${esc(d.status)} **</div><div class="r-c r-b" style="margin-top:4px;">TERIMA KASIH</div><div class="r-c" style="font-size:10px;margin-top:4px;">${esc(FOOTER_NOTE)}</div><div class="r-c" style="font-size:10px;margin-top:2px;">TID: ${esc(d.tid)}</div>`;
     }
 
     async function checkPrinterConnection() {
@@ -702,22 +861,21 @@
           found = (await s.getCharacteristics()).find(c => c.properties.write || c.properties.writeWithoutResponse);
           if (found) break;
         }
-        if (!found) throw new Error("Karakteristik cetak tidak ditemukan.");
-        btDevice = dev;
-        btChar = found;
+        if (!found) throw new Error();
+        btDevice = dev; btChar = found;
         setPrinterUi(true, `Printer: ${dev.name || "Terhubung"}`);
-      } catch (err) {
+      } catch (_) {
         btChar = null;
         setPrinterUi(false, "Printer: Belum Terhubung");
       }
     }
 
-    // Event Toolbar & Banner
     $("btnRefresh").addEventListener("click", () => {
       syncOnlineStatus();
+      loadOwnerBanners();
       const btn = $("btnRefresh");
       btn.classList.add("spinning");
-      setTimeout(() => btn.classList.remove("spinning"), 650);
+      setTimeout(() => btn.classList.remove("spinning"), 600);
       if (window.NitoPrintNative && typeof window.NitoPrintNative.refreshLicense === "function") {
         window.NitoPrintNative.refreshLicense();
       } else {
@@ -735,98 +893,56 @@
       applyLicenseUI();
     });
 
-    $("btnPromoNext").addEventListener("click", () => {
-      bannerIndex = (bannerIndex + 1) % banners.length;
-      renderBanner();
-    });
-
-    function openBannerSheet() {
-      $("bannerListView").innerHTML = banners.map((b, i) =>
-        `<div class="banner-item"><span>${esc(b)}</span><button type="button" class="promo-mini-btn" style="color:#0f172a;border-color:#cbd5e1;" onclick="window.__selectBanner(${i})">Pakai</button></div>`
-      ).join("");
-      $("bannerSheet").classList.add("open");
-    }
-    window.__selectBanner = (i) => {
-      bannerIndex = i;
-      renderBanner();
-      $("bannerSheet").classList.remove("open");
-    };
-    $("btnPromoEdit").addEventListener("click", openBannerSheet);
-    $("btnBannerClose").addEventListener("click", () => $("bannerSheet").classList.remove("open"));
-    $("btnBannerAdd").addEventListener("click", () => {
-      const val = ($("bannerInputTitle").value || "").trim();
-      if (!val) return;
-      banners.unshift(val);
-      banners = banners.slice(0, 8);
-      localStorage.setItem(BANNER_KEY, JSON.stringify(banners));
-      $("bannerInputTitle").value = "";
-      bannerIndex = 0;
-      renderBanner();
-      $("bannerSheet").classList.remove("open");
-    });
-
     $("btnCopyDeviceId").addEventListener("click", async () => {
-      const dev = $("deviceIdText").textContent || "";
-      try { await navigator.clipboard.writeText(dev); } catch (_) {}
+      try { await navigator.clipboard.writeText($("deviceIdText").textContent || ""); } catch (_) {}
       $("btnCopyDeviceId").textContent = "Tersalin";
       setTimeout(() => { $("btnCopyDeviceId").textContent = "Salin"; }, 1200);
     });
 
-    $("btnUpgradePro").addEventListener("click", () => {
-      syncDeviceIdView();
-      $("upgradeSheet").classList.add("open");
-    });
+    $("btnUpgradePro").addEventListener("click", () => { syncDeviceIdView(); $("upgradeSheet").classList.add("open"); });
     $("btnCloseUpgrade").addEventListener("click", () => $("upgradeSheet").classList.remove("open"));
-
     $("btnCopyPayInfo").addEventListener("click", async () => {
       const dev = $("deviceIdText").textContent || "";
       const { code, total } = computePaymentCodeAndTotal(dev);
-      const txt = `${BRI_BANK} ${BRI_REK} a.n ${BRI_AN} | Nominal: Rp ${total.toLocaleString("id-ID")} (Kode Unik: ${code}, ID: ${dev})`;
-      try { await navigator.clipboard.writeText(txt); } catch (_) {}
-      alert("Info rekening & nominal kode unik disalin.");
+      try { await navigator.clipboard.writeText(`${BRI_BANK} ${BRI_REK} a.n ${BRI_AN} | Total: Rp ${total.toLocaleString("id-ID")} (Kode: ${code})`); } catch (_) {}
+      alert("Detail rekening & nominal disalin.");
     });
-
     $("btnSendWaProof").addEventListener("click", () => {
       const dev = $("deviceIdText").textContent || "";
       const { code, total } = computePaymentCodeAndTotal(dev);
       const msg = encodeURIComponent(
-        `Halo Admin NitoPrint, saya ingin konfirmasi aktivasi Pro 1 Tahun (Rp 50.000 -> Rp ${total.toLocaleString("id-ID")} dengan kode unik ${code}).\n` +
+        `Halo Admin, konfirmasi pembayaran NitoPrint Pro 1 Tahun.\n` +
         `Bank: ${BRI_BANK} ${BRI_REK} a.n ${BRI_AN}\n` +
-        `ID Perangkat: ${dev}\n` +
-        `Bukti transfer saya lampirkan.`
+        `Nominal: Rp ${total.toLocaleString("id-ID")} (Kode Unik: ${code})\n` +
+        `ID Perangkat: ${dev}`
       );
       window.open(`https://wa.me/${WA_ADMIN_NUMBER}?text=${msg}`, "_blank", "noopener");
     });
 
     $("btnCheckPrinter").addEventListener("click", checkPrinterConnection);
-
-    // Upload, Edit, Admin, Share, Print
     $("btnUpload").addEventListener("click", () => { sheetMode = "upload"; $("categorySheet").classList.add("open"); });
     $("btnShare").addEventListener("click", () => { if (!canProceedPrintOrShare()) return; sheetMode = "share"; $("categorySheet").classList.add("open"); });
     $("btnSheetCancel").addEventListener("click", () => $("categorySheet").classList.remove("open"));
     document.querySelectorAll(".sheet-opt").forEach(btn => {
-      btn.addEventListener("click", async () => {
+      btn.addEventListener("click", () => {
         const cat = btn.dataset.cat;
         $("categorySheet").classList.remove("open");
-        if (sheetMode === "upload") {
-          $("fKategori").value = cat; render(); $("fileInput").dataset.chosenCat = cat; $("fileInput").click();
-        } else {
-          $("fKategori").value = cat; render(); consumeNativeTrialAfterAction(); alert("Siap dibagikan (PNG).");
-        }
+        $("fKategori").value = cat; render();
+        if (sheetMode === "upload") { $("fileInput").click(); } else { consumeNativeTrialAfterAction(); }
       });
     });
 
     $("fileInput").addEventListener("change", async (e) => {
       const file = e.target.files[0];
       if (!file) return;
-      setLoading(true, "Membaca Struk...", "Memproses OCR gambar.");
+      $("loadingOverlay").classList.add("open");
       try {
         const img = await new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = URL.createObjectURL(file); });
         const r = await Tesseract.recognize(img, "ind+eng");
         $("fRaw").value = (r.data.text || "").trim();
         URL.revokeObjectURL(img.src);
       } finally {
-        setLoading(false);
+        $("loadingOverlay").classList.remove("open");
         e.target.value = "";
       }
     });
@@ -839,7 +955,7 @@
       totalManual = false; render(); $("adminSheet").classList.remove("open");
     });
 
-    $("btnEdit").addEventListener("click", () => { editSnapshot = getData(); $("editSheet").classList.add("open"); });
+    $("btnEdit").addEventListener("click", () => $("editSheet").classList.add("open"));
     $("btnEditCancel").addEventListener("click", () => $("editSheet").classList.remove("open"));
     $("btnEditSave").addEventListener("click", () => { applyLicenseUI(); $("editSheet").classList.remove("open"); });
 
@@ -856,7 +972,6 @@
       if (!canProceedPrintOrShare()) return;
       const d = getData();
       if (window.NitoPrintNative && typeof window.NitoPrintNative.printEscPosBase64 === "function") {
-        setLoading(true, "Mencetak Struk...", "Mengirim ke printer Bluetooth.");
         const bytes = new TextEncoder().encode(`${d.toko}\nTOTAL: ${fmtRp(d.total)}\n\n`);
         let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
         window.NitoPrintNative.printEscPosBase64(btoa(bin));
@@ -880,7 +995,7 @@
     }
 
     syncOnlineStatus();
-    renderBanner();
+    loadOwnerBanners();
     $("fTanggal").value = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
     applyLicenseUI();
   </script>
