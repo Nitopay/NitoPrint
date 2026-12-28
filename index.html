@@ -11,14 +11,13 @@
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg-app: #f1f5f9;
-      --brand-cyan: #0ea5e9;
-      --brand-blue: #2563eb;
-      --brand-purple: #6366f1;
-      --brand-pink: #ec4899;
-      --brand-orange: #f97316;
+      --bg-app: #eef2f6;
+      --surface: #ffffff;
+      --border: #d8e0ea;
       --text-main: #0f172a;
-      --text-muted: #64748b;
+      --text-muted: #475569;
+      --brand-primary: #2563eb;
+      --brand-indigo: #4f46e5;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -32,25 +31,21 @@
     }
 
     .brand-grad {
-      background: linear-gradient(135deg, #06b6d4 0%, #3b82f6 45%, #7c3aed 100%);
+      background: linear-gradient(135deg, #0284c7 0%, #2563eb 50%, #4f46e5 100%);
     }
 
     .brand-grad-warm {
-      background: linear-gradient(135deg, #6366f1 0%, #ec4899 55%, #f97316 100%);
+      background: linear-gradient(135deg, #4f46e5 0%, #db2777 55%, #ea580c 100%);
     }
 
-    .brand-grad-soft {
-      background: linear-gradient(135deg, #0ea5e9 0%, #6366f1 100%);
-    }
-
+    /* Header menyatu dengan latar abu-abu */
     .header-bar {
-      background: #ffffff;
-      border-bottom: 1px solid #e2e8f0;
-      padding: 8px 12px;
+      background: var(--bg-app);
+      padding: 10px 14px 6px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
       position: sticky;
       top: 0;
       z-index: 40;
@@ -73,7 +68,7 @@
       display: block;
     }
 
-    /* Radar pulse untuk Online & Bluetooth ON */
+    /* Radar dot */
     .radar-dot {
       position: relative;
       display: inline-block;
@@ -82,7 +77,6 @@
       border-radius: 9999px;
       flex-shrink: 0;
     }
-
     .radar-dot.radar-active::after {
       content: "";
       position: absolute;
@@ -92,47 +86,79 @@
       opacity: 0;
       animation: radarPing 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
-
     @keyframes radarPing {
-      0% {
-        transform: scale(0.55);
-        opacity: 0.9;
-      }
-      75%, 100% {
-        transform: scale(1.9);
-        opacity: 0;
-      }
+      0% { transform: scale(0.55); opacity: 0.9; }
+      75%, 100% { transform: scale(1.9); opacity: 0; }
     }
 
     .card {
-      background: #ffffff;
-      border: 1px solid #e2e8f0;
+      background: var(--surface);
+      border: 1px solid var(--border);
       border-radius: 14px;
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
-    .receipt-paper {
-      background: #ffffff;
+    /* Kolom struk diperbesar & bisa di-scroll */
+    .receipt-scroll-box {
+      max-height: 410px;
+      overflow-y: auto;
+      padding: 10px 6px;
+      background: #e2e8f0;
+      border-radius: 14px;
       border: 1px solid #cbd5e1;
-      border-radius: 12px;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    /* Efek kertas thermal bergerigi atas & bawah */
+    .receipt-thermal {
+      position: relative;
+      background: #ffffff;
+      color: #000000;
       font-family: "Courier New", Courier, monospace;
-      color: #0f172a;
-      padding: 12px 14px;
-      font-size: 12px;
-      line-height: 1.4;
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.06);
+      padding: 18px 14px;
+      font-size: 12.5px;
+      line-height: 1.45;
+      margin: 8px 4px;
+      box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .receipt-thermal::before,
+    .receipt-thermal::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      right: 0;
+      height: 10px;
+      background-repeat: repeat-x;
+      background-size: 14px 10px;
+    }
+
+    .receipt-thermal::before {
+      top: -10px;
+      background-image:
+        linear-gradient(135deg, transparent 50%, #ffffff 50%),
+        linear-gradient(225deg, transparent 50%, #ffffff 50%);
+      background-size: 14px 10px;
+    }
+
+    .receipt-thermal::after {
+      bottom: -10px;
+      background-image:
+        linear-gradient(315deg, transparent 50%, #ffffff 50%),
+        linear-gradient(45deg, transparent 50%, #ffffff 50%);
+      background-size: 14px 10px;
     }
 
     .receipt-rule-double {
-      border-top: 2px solid #0f172a;
-      border-bottom: 1px solid #0f172a;
+      border-top: 2px solid #000000;
+      border-bottom: 1px solid #000000;
       height: 4px;
-      margin: 5px 0;
+      margin: 6px 0;
     }
 
     .receipt-rule-dashed {
-      border-top: 1px dashed #64748b;
-      margin: 5px 0;
+      border-top: 1px dashed #334155;
+      margin: 6px 0;
     }
 
     .bottom-nav {
@@ -140,7 +166,7 @@
       bottom: 0; left: 0; right: 0;
       height: 68px;
       background: #ffffff;
-      border-top: 1px solid #e2e8f0;
+      border-top: 1px solid #cbd5e1;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       z-index: 50;
@@ -157,17 +183,9 @@
       color: #64748b;
       background: transparent;
       border: none;
-      padding: 6px 2px;
     }
-
-    .nav-btn svg {
-      width: 24px;
-      height: 24px;
-    }
-
-    .nav-btn.active {
-      color: #2563eb;
-    }
+    .nav-btn svg { width: 23px; height: 23px; }
+    .nav-btn.active { color: #2563eb; }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
@@ -175,20 +193,19 @@
     .modal-backdrop {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.45);
+      background: rgba(15, 23, 42, 0.55);
       display: none;
       align-items: center;
       justify-content: center;
       padding: 16px;
       z-index: 80;
     }
-
     .modal-backdrop.open { display: flex; }
 
     #ocrOverlay {
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.55);
+      background: rgba(15, 23, 42, 0.58);
       display: none;
       align-items: center;
       justify-content: center;
@@ -201,47 +218,44 @@
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
     }
-    .spin-now {
-      animation: spinOnce 0.55s linear infinite;
-    }
+    .spin-now { animation: spinOnce 0.55s linear infinite; }
   </style>
 </head>
 <body>
 
-  <!-- HEADER -->
-  <header class="header-bar">
+  <!-- HEADER (Hanya tampil di tab selain Printer) -->
+  <header id="mainHeader" class="header-bar">
     <div class="header-logo-wrap">
-      <img src="Logo.png?v=18" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
-      <span id="logoFallback" style="display:none; font-size:20px; font-weight:800; color:#1e293b;">NitoPrint</span>
+      <img src="Logo.png?v=19" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+      <span id="logoFallback" style="display:none; font-size:20px; font-weight:800; color:#0f172a;">NitoPrint</span>
     </div>
 
     <div class="flex items-center gap-1.5 shrink-0">
-      <!-- Tombol Refresh (Auto-Reset Struk & Reload Update GitHub) -->
-      <button onclick="refreshAppAndReset()" title="Refresh & Reset Struk" class="w-8 h-8 rounded-full bg-slate-100 hover:bg-slate-200 border border-slate-200 flex items-center justify-center text-slate-700 active:scale-95 transition">
-        <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+      <button onclick="refreshAppAndReset()" title="Refresh & Reset Struk" class="w-9 h-9 rounded-full bg-white hover:bg-slate-100 border border-slate-300 flex items-center justify-center text-slate-800 shadow-sm active:scale-95 transition">
+        <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
         </svg>
       </button>
 
-      <span id="onlineBadge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">
-        <span id="onlineDot" class="radar-dot radar-active bg-emerald-500 text-emerald-500"></span>
+      <span id="onlineBadge" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300">
+        <span id="onlineDot" class="radar-dot radar-active bg-emerald-600 text-emerald-500"></span>
         <span id="onlineText">Online</span>
       </span>
     </div>
   </header>
 
-  <main class="max-w-md mx-auto px-3 pt-2.5 pb-2 space-y-2">
+  <main class="max-w-md mx-auto px-3 pt-1.5 pb-3 space-y-2.5">
 
     <!-- ==================== TAB: BERANDA ==================== -->
-    <section id="tab-home" class="tab-page active space-y-2">
+    <section id="tab-home" class="tab-page active space-y-2.5">
 
-      <!-- ID Perangkat langsung di bawah header -->
+      <!-- ID Perangkat -->
       <div class="card px-3 py-2 flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-[10px] font-bold tracking-wider uppercase text-slate-400">ID Perangkat</div>
-          <div id="deviceIdText" class="text-[13px] font-bold text-slate-800 truncate">Memuat...</div>
+          <div class="text-[10px] font-bold tracking-wider uppercase text-slate-500">ID Perangkat</div>
+          <div id="deviceIdText" class="text-[13px] font-extrabold text-slate-900 truncate">Memuat...</div>
         </div>
-        <button onclick="copyDeviceId()" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200 shrink-0">
+        <button onclick="copyDeviceId()" class="px-3 py-1.5 rounded-lg text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300 shrink-0">
           Salin
         </button>
       </div>
@@ -249,26 +263,26 @@
       <!-- Status Premium / Kuota Unlimited -->
       <div class="card px-3 py-2 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
-          <span id="tierBadge" class="px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0">
+          <span id="tierBadge" class="px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0">
             TRIAL
           </span>
-          <span id="quotaText" class="text-xs font-semibold text-slate-700 truncate">
+          <span id="quotaText" class="text-xs font-bold text-slate-800 truncate">
             Kuota: 5x
           </span>
         </div>
-        <button id="btnUpgradeHome" onclick="openUpgradeModal()" class="brand-grad-soft text-white px-3 py-1.5 rounded-lg text-xs font-semibold shrink-0 shadow-sm">
+        <button id="btnUpgradeHome" onclick="openUpgradeModal()" class="brand-grad text-white px-3 py-1.5 rounded-lg text-xs font-bold shrink-0 shadow-sm">
           Upgrade Pro
         </button>
       </div>
 
-      <!-- Tombol Utama: Cetak Bukti Transfer (Ikon Galeri Minimalis) -->
-      <button onclick="triggerGallery()" class="w-full brand-grad text-white rounded-xl px-4 py-2.5 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
+      <!-- Tombol Utama: Cetak Bukti Transfer -->
+      <button onclick="triggerGallery()" class="w-full brand-grad text-white rounded-xl px-4 py-3 flex items-center justify-between shadow-sm active:scale-[0.99] transition">
         <div class="text-left">
-          <div class="text-[15px] font-bold leading-tight">Cetak Bukti Transfer</div>
-          <div class="text-[11px] text-sky-100">Langsung pilih gambar dari galeri</div>
+          <div class="text-[15px] font-extrabold leading-tight">Cetak Bukti Transfer</div>
+          <div class="text-[11px] text-sky-100 font-medium">Langsung pilih gambar dari galeri</div>
         </div>
-        <div class="w-10 h-10 rounded-xl bg-white/15 flex items-center justify-center shrink-0">
-          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+        <div class="w-10 h-10 rounded-xl bg-white/20 flex items-center justify-center shrink-0">
+          <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
             <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" />
             <circle cx="9" cy="10" r="1.3" />
             <path stroke-linecap="round" stroke-linejoin="round" d="M5.5 17.5l4.2-4.2a1.2 1.2 0 011.7 0l2.1 2.1 2.4-2.4a1.2 1.2 0 011.7 0l2.9 2.9" />
@@ -277,104 +291,154 @@
       </button>
       <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
 
-      <!-- Preview Struk Ringkas -->
-      <div class="card p-2">
-        <div id="receiptPreview" class="receipt-paper">
-          <div class="text-center font-bold text-[14px]" id="rcBrand">NitoPrint</div>
+      <!-- Kolom Struk Diperbesar, Bisa Scroll & Bergerigi Atas/Bawah -->
+      <div class="receipt-scroll-box">
+        <div id="receiptPreview" class="receipt-thermal">
+          <div class="text-center font-extrabold text-[15px] tracking-wide" id="rcBrand">NitoPrint</div>
           <div class="receipt-rule-double"></div>
-          <div class="text-center font-bold text-[11px] tracking-wide">BUKTI TRANSAKSI</div>
+          <div class="text-center font-bold text-[12px] tracking-wider">BUKTI TRANSAKSI</div>
           <div class="receipt-rule-double"></div>
-          <div class="text-center text-[11px] text-slate-600 mb-1" id="rcDate">-</div>
+          <div class="text-center text-[11px] text-slate-700 mb-2" id="rcDate">-</div>
 
-          <div class="space-y-0.5 text-[11px]">
-            <div class="flex"><span class="w-20 shrink-0">NO REF</span><span>: <span id="rcRef">-</span></span></div>
-            <div class="flex"><span class="w-20 shrink-0">TUJUAN</span><span>: <span id="rcBank">BANK</span></span></div>
-            <div class="flex"><span class="w-20 shrink-0">REK/ID</span><span>: <span id="rcRek">-</span></span></div>
-            <div class="flex"><span class="w-20 shrink-0">PENERIMA</span><span>: <span id="rcName">-</span></span></div>
+          <div class="space-y-1 text-[12px]">
+            <div class="flex"><span class="w-20 shrink-0 font-bold">NO REF</span><span class="break-all">: <span id="rcRef">-</span></span></div>
+            <div class="flex"><span class="w-20 shrink-0 font-bold">TUJUAN</span><span>: <span id="rcBank">BANK</span></span></div>
+            <div class="flex"><span class="w-20 shrink-0 font-bold">REK/ID</span><span class="break-all">: <span id="rcRek">-</span></span></div>
+            <div class="flex"><span class="w-20 shrink-0 font-bold">PENERIMA</span><span class="break-words">: <span id="rcName">-</span></span></div>
           </div>
 
           <div class="receipt-rule-dashed"></div>
 
-          <div class="space-y-0.5 text-[11px]">
-            <div class="flex"><span class="w-20 shrink-0">JUMLAH</span><span>: RP <span id="rcAmount">0</span></span></div>
-            <div class="flex"><span class="w-20 shrink-0">ADMIN</span><span>: RP <span id="rcAdmin">0</span></span></div>
+          <div class="space-y-1 text-[12px]">
+            <div class="flex"><span class="w-20 shrink-0 font-bold">JUMLAH</span><span>: RP <span id="rcAmount">0</span></span></div>
+            <div class="flex"><span class="w-20 shrink-0 font-bold">ADMIN</span><span>: RP <span id="rcAdmin">0</span></span></div>
           </div>
 
           <div class="receipt-rule-double"></div>
 
-          <div class="flex font-bold text-[12px]">
+          <div class="flex font-extrabold text-[13px]">
             <span class="w-20 shrink-0">TOTAL</span><span>: RP <span id="rcTotal">0</span></span>
           </div>
 
           <div class="receipt-rule-double"></div>
 
-          <div class="text-center text-[10px] font-bold mt-1">** TRANSAKSI BERHASIL **</div>
-          <div class="text-center text-[10px] text-slate-600 mt-0.5" id="rcFooter">
+          <div class="text-center text-[11px] font-bold mt-2">** TRANSAKSI BERHASIL **</div>
+          <div class="text-center text-[10.5px] text-slate-700 mt-1" id="rcFooter">
             Simpan struk ini sebagai bukti pembayaran yang sah.
           </div>
         </div>
       </div>
 
-      <!-- Tombol Aksi Langsung Terlihat Tanpa Scroll -->
-      <div class="grid grid-cols-3 gap-2 pt-0.5">
-        <button onclick="openEditAdminModal()" class="bg-white hover:bg-slate-50 text-slate-800 border border-slate-300 rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm">
-          <svg class="w-5 h-5 text-sky-600" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+      <!-- 4 Tombol Aksi Proporsional: Admin, Edit, Bagikan, Cetak -->
+      <div class="grid grid-cols-4 gap-1.5 pt-0.5">
+        <button onclick="openAdminOnlyModal()" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 rounded-xl py-2 px-1 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+          <svg class="w-4 h-4 text-indigo-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
-          Edit Admin
+          Admin
         </button>
 
-        <button onclick="shareReceipt()" class="brand-grad-warm text-white rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <button onclick="openEditAdminModal()" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-300 rounded-xl py-2 px-1 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+          <svg class="w-4 h-4 text-sky-600" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+          Edit
+        </button>
+
+        <button onclick="shareReceipt()" class="brand-grad-warm text-white rounded-xl py-2 px-1 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M7.217 10.907a2.25 2.25 0 100 2.186m0-2.186c.18.324.283.696.283 1.093s-.103.77-.283 1.093m0-2.186l9.566-5.314m-9.566 7.5l9.566 5.314m0 0a2.25 2.25 0 103.935 2.186 2.25 2.25 0 00-3.935-2.186zm0-12.814a2.25 2.25 0 103.933-2.185 2.25 2.25 0 00-3.933 2.185z" />
           </svg>
           Bagikan
         </button>
 
-        <button onclick="printReceipt()" class="brand-grad text-white rounded-xl py-2.5 px-2 text-xs font-bold flex flex-col items-center justify-center gap-1 shadow-sm">
-          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+        <button onclick="printReceipt()" class="brand-grad text-white rounded-xl py-2 px-1 text-[11px] font-bold flex flex-col items-center justify-center gap-1 shadow-sm active:scale-95">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" d="M6.72 13.829c-.24.03-.48.062-.72.096m.72-.096a42.415 42.415 0 0110.56 0m-10.56 0L6.34 18m10.94-4.171c.24.03.48.062.72.096m-.72-.096L17.66 18m0 0l.229 2.523a1.125 1.125 0 01-1.12 1.227H7.231c-.662 0-1.18-.568-1.12-1.227L6.34 18m11.318 0h1.091A2.25 2.25 0 0021 15.75V9.456c0-1.081-.768-2.015-1.837-2.175a48.055 48.055 0 00-1.913-.247M6.34 18H5.25A2.25 2.25 0 013 15.75V9.456c0-1.081.768-2.015 1.837-2.175a48.041 48.041 0 011.913-.247m10.5 0a48.536 48.536 0 00-10.5 0v3.544c0 .621.504 1.125 1.125 1.125h8.25c.621 0 1.125-.504 1.125-1.125V7.034z" />
           </svg>
-          Cetak Struk
+          Cetak
         </button>
       </div>
-
     </section>
 
     <!-- ==================== TAB: RIWAYAT ==================== -->
     <section id="tab-history" class="tab-page space-y-2.5">
       <div class="card p-3 space-y-2">
         <div class="flex items-center justify-between gap-2">
-          <div class="text-sm font-bold text-slate-800">Riwayat & Mutasi Harian</div>
-          <button onclick="clearHistoryFilter()" class="text-xs font-semibold text-sky-600">Semua</button>
+          <div class="text-sm font-extrabold text-slate-900">Riwayat & Mutasi Harian</div>
+          <div class="flex items-center gap-2">
+            <button onclick="clearHistoryFilter()" class="text-xs font-bold text-blue-600">Semua</button>
+            <button onclick="clearAllHistory()" class="text-xs font-bold text-rose-600">Hapus</button>
+          </div>
         </div>
         <div class="flex items-center gap-2">
-          <input type="date" id="historyDateFilter" onchange="renderHistory()" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-slate-50" />
+          <input type="date" id="historyDateFilter" onchange="renderHistory()" class="flex-1 rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs bg-slate-50 font-medium" />
           <div class="text-right">
-            <div class="text-[10px] text-slate-400 font-semibold">TOTAL</div>
-            <div id="historyTotalText" class="text-xs font-bold text-slate-800">Rp 0</div>
+            <div class="text-[10px] text-slate-500 font-bold">TOTAL</div>
+            <div id="historyTotalText" class="text-xs font-extrabold text-slate-900">Rp 0</div>
           </div>
         </div>
       </div>
       <div id="historyList" class="space-y-2"></div>
     </section>
 
-    <!-- ==================== TAB: PRINTER ==================== -->
-    <section id="tab-printer" class="tab-page space-y-2.5">
-      <div class="card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-3">
-          <div>
-            <div class="text-sm font-bold text-slate-800">Printer Bluetooth Thermal</div>
-            <div id="printerStatusText" class="text-xs text-slate-500 mt-0.5">Belum terhubung</div>
-          </div>
-          <span id="printerBadge" class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200">
-            <span id="printerDot" class="radar-dot bg-slate-400 text-emerald-500"></span>
-            <span id="printerStateLabel">OFF</span>
-          </span>
-        </div>
-        <button onclick="checkPrinterStatus()" class="w-full brand-grad text-white rounded-xl py-2.5 text-xs font-bold">
-          Cek Koneksi Printer
+    <!-- ==================== TAB: PRINTER (Sesuai Referensi) ==================== -->
+    <section id="tab-printer" class="tab-page space-y-4">
+      <!-- Sub-Header Koneksi Printer -->
+      <div class="flex items-center gap-3 pt-2 pb-2 border-b border-slate-200 -mx-3 px-3 bg-white">
+        <button onclick="switchTab('home')" class="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-700 active:scale-95">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
         </button>
+        <h2 class="text-base font-extrabold text-slate-900">Koneksi Printer</h2>
+      </div>
+
+      <!-- Status Saat Ini -->
+      <div class="space-y-2">
+        <div class="text-xs font-bold tracking-wider uppercase text-slate-500 px-1">Status Saat Ini</div>
+        <div class="card p-4 space-y-4">
+          <div class="flex items-center gap-3.5">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0 shadow-sm">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.5V4.75c0-.414.336-.75.75-.75h9c.414 0 .75.336.75.75V8.5M6.75 17.5h-1.5A2.25 2.25 0 013 15.25v-4.5A2.25 2.25 0 015.25 8.5h13.5A2.25 2.25 0 0121 10.75v4.5a2.25 2.25 0 01-2.25 2.25h-1.5M6.75 14h10.5v5.25a.75.75 0 01-.75.75h-9a.75.75 0 01-.75-.75V14z" />
+              </svg>
+            </div>
+            <div class="min-w-0 flex-1">
+              <div id="printerTitleText" class="text-[15px] font-extrabold text-slate-900 truncate">Printer</div>
+              <div class="flex items-center gap-2 mt-0.5">
+                <span id="printerDot" class="radar-dot bg-slate-400 text-emerald-500"></span>
+                <span id="printerStatusText" class="text-xs font-bold text-slate-500">Belum terhubung</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-100">
+            <button onclick="disconnectPrinter()" class="py-2.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold active:scale-95">
+              Hapus
+            </button>
+            <button onclick="testPrint()" class="py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold shadow-sm active:scale-95">
+              Test Print
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Perangkat Tersedia -->
+      <div class="space-y-2">
+        <div class="flex items-center justify-between px-1">
+          <span class="text-xs font-bold tracking-wider uppercase text-slate-500">Perangkat Tersedia</span>
+          <button onclick="scanPrinters()" class="inline-flex items-center gap-1 text-xs font-bold text-blue-600 active:scale-95">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            Cari Ulang
+          </button>
+        </div>
+
+        <div id="printerDeviceList" class="space-y-2">
+          <!-- Daftar perangkat dirender oleh JS -->
+        </div>
       </div>
     </section>
 
@@ -382,7 +446,7 @@
     <section id="tab-settings" class="tab-page space-y-2.5">
       <div class="card p-3 flex items-center justify-between gap-2">
         <div>
-          <div class="text-sm font-bold text-slate-800">Pusat Bantuan</div>
+          <div class="text-sm font-extrabold text-slate-900">Pusat Bantuan</div>
           <div class="text-xs text-slate-500">Hubungi admin via WhatsApp</div>
         </div>
         <button onclick="openHelpWA()" class="brand-grad text-white px-4 py-2 rounded-xl text-xs font-bold shrink-0">
@@ -391,24 +455,24 @@
       </div>
 
       <div class="card p-3 space-y-2">
-        <div class="text-xs font-bold text-slate-700">Nama Brand / Toko di Struk</div>
-        <input id="inputBrand" type="text" placeholder="NitoPrint" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-slate-50" />
-        <button onclick="saveBrandSetting()" class="w-full bg-slate-800 text-white rounded-lg py-2 text-xs font-bold">
+        <div class="text-xs font-bold text-slate-800">Nama Brand / Toko di Struk</div>
+        <input id="inputBrand" type="text" placeholder="NitoPrint" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-slate-50 font-medium" />
+        <button onclick="saveBrandSetting()" class="w-full bg-slate-900 text-white rounded-lg py-2 text-xs font-bold">
           Simpan Nama Toko
         </button>
       </div>
 
       <div class="card p-3 space-y-2">
-        <div class="text-xs font-bold text-slate-700">Catatan Bawah Struk (Footer)</div>
-        <textarea id="inputFooter" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-slate-50" placeholder="Simpan struk ini sebagai bukti pembayaran yang sah."></textarea>
-        <button onclick="saveFooterSetting()" class="w-full bg-slate-800 text-white rounded-lg py-2 text-xs font-bold">
+        <div class="text-xs font-bold text-slate-800">Catatan Bawah Struk (Footer)</div>
+        <textarea id="inputFooter" rows="2" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs bg-slate-50 font-medium" placeholder="Simpan struk ini sebagai bukti pembayaran yang sah."></textarea>
+        <button onclick="saveFooterSetting()" class="w-full bg-slate-900 text-white rounded-lg py-2 text-xs font-bold">
           Simpan Catatan Footer
         </button>
       </div>
 
       <button onclick="openAboutModal()" class="w-full card p-3 flex items-center justify-between text-left">
         <div>
-          <div class="text-sm font-bold text-slate-800">Tentang NitoPrint</div>
+          <div class="text-sm font-extrabold text-slate-900">Tentang NitoPrint</div>
           <div class="text-xs text-slate-500">Informasi aplikasi & lisensi perangkat</div>
         </div>
         <span class="text-slate-400 font-bold">&rsaquo;</span>
@@ -417,31 +481,31 @@
 
   </main>
 
-  <!-- BOTTOM NAV (Diperbesar sedikit & ikon minimalis) -->
+  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
     <button class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20.25A.75.75 0 0120.25 21H15v-5.25a.75.75 0 00-.75-.75h-4.5a.75.75 0 00-.75.75V21H3.75A.75.75 0 013 20.25V10.5z" />
       </svg>
       <span>Beranda</span>
     </button>
 
     <button class="nav-btn" data-tab="history" onclick="switchTab('history')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2.25m5.25-2.25a9.25 9.25 0 11-2.708-6.542" />
       </svg>
       <span>Riwayat</span>
     </button>
 
     <button class="nav-btn" data-tab="printer" onclick="switchTab('printer')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.5V4.75c0-.414.336-.75.75-.75h9c.414 0 .75.336.75.75V8.5M6.75 17.5h-1.5A2.25 2.25 0 013 15.25v-4.5A2.25 2.25 0 015.25 8.5h13.5A2.25 2.25 0 0121 10.75v4.5a2.25 2.25 0 01-2.25 2.25h-1.5M6.75 14h10.5v5.25a.75.75 0 01-.75.75h-9a.75.75 0 01-.75-.75V14z" />
       </svg>
       <span>Printer</span>
     </button>
 
     <button class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.47 6.47 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.086.22-.128.332-.183.582-.495.644-.869l.214-1.28z" />
         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
       </svg>
@@ -449,10 +513,30 @@
     </button>
   </nav>
 
-  <!-- MODAL: EDIT ADMIN & DETAIL -->
+  <!-- MODAL: KHUSUS ADMIN -->
+  <div id="adminOnlyModal" class="modal-backdrop">
+    <div class="card w-full max-w-sm p-4 space-y-3">
+      <div class="text-sm font-extrabold text-slate-900">Atur Biaya Admin</div>
+      <div class="grid grid-cols-3 gap-2">
+        <button onclick="setQuickAdmin(0)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 0</button>
+        <button onclick="setQuickAdmin(2000)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 2.000</button>
+        <button onclick="setQuickAdmin(2500)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 2.500</button>
+        <button onclick="setQuickAdmin(3000)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 3.000</button>
+        <button onclick="setQuickAdmin(5000)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 5.000</button>
+        <button onclick="setQuickAdmin(10000)" class="py-2 rounded-lg bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-800 border border-slate-200">Rp 10.000</button>
+      </div>
+      <input id="quickAdminInput" type="number" placeholder="Atau ketik nominal admin..." class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold" />
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('adminOnlyModal')" class="py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button onclick="applyQuickAdmin()" class="py-2 rounded-lg brand-grad text-white text-xs font-bold">Simpan Admin</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: EDIT DETAIL -->
   <div id="editAdminModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-4 space-y-2.5">
-      <div class="text-sm font-bold text-slate-800">Edit Detail & Biaya Admin</div>
+      <div class="text-sm font-extrabold text-slate-900">Edit Detail Struk</div>
       <div class="space-y-2 text-xs">
         <input id="edRef" type="text" placeholder="No. Referensi" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
         <input id="edBank" type="text" placeholder="Tujuan / Bank" class="w-full rounded-lg border border-slate-300 px-3 py-2" />
@@ -471,11 +555,11 @@
   <!-- MODAL: TENTANG -->
   <div id="aboutModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-5 text-center space-y-3">
-      <img src="Logo.png?v=18" alt="NitoPrint" class="h-12 mx-auto object-contain" />
+      <img src="Logo.png?v=19" alt="NitoPrint" class="h-12 mx-auto object-contain" />
       <p class="text-xs text-slate-600 leading-relaxed">
         Aplikasi cetak struk thermal Bluetooth untuk transaksi PPOB dan bukti transfer secara cepat, rapi, dan profesional.
       </p>
-      <div id="aboutStatusText" class="text-[11px] font-semibold text-slate-700 bg-slate-100 rounded-lg py-2 px-3">
+      <div id="aboutStatusText" class="text-[11px] font-bold text-slate-800 bg-slate-100 rounded-lg py-2 px-3">
         Status ID Perangkat: TRIAL
       </div>
       <div class="text-[11px] text-slate-400">© NitoPrint 2026 All Rights Reserved</div>
@@ -486,8 +570,8 @@
   <!-- LOADING OCR -->
   <div id="ocrOverlay">
     <div class="card px-6 py-4 text-center space-y-2 max-w-xs w-full">
-      <div class="w-7 h-7 border-4 border-sky-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-      <div id="ocrTitle" class="text-sm font-bold text-slate-800">Membaca Struk...</div>
+      <div class="w-7 h-7 border-4 border-blue-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
+      <div id="ocrTitle" class="text-sm font-extrabold text-slate-900">Membaca Struk...</div>
       <div id="ocrSub" class="text-xs text-slate-500">Mohon tunggu sebentar</div>
     </div>
   </div>
@@ -516,7 +600,11 @@
       remaining: 5,
       brand: localStorage.getItem(KEY_BRAND) || 'NitoPrint',
       footer: localStorage.getItem(KEY_FOOTER) || 'Simpan struk ini sebagai bukti pembayaran yang sah.',
-      receipt: defaultReceipt()
+      receipt: defaultReceipt(),
+      printerConnected: false,
+      printerName: 'BlueTooth Printer',
+      printerAddress: '5A:4A:BE:D9:70:7A',
+      pairedDevices: []
     };
 
     function formatNow() {
@@ -527,6 +615,30 @@
 
     function fmtRp(n) {
       return Number(n || 0).toLocaleString('id-ID');
+    }
+
+    function buildReceiptPlainText(r) {
+      const item = r || state.receipt;
+      const total = Number(item.amount || 0) + Number(item.admin || 0);
+      return [
+        (state.brand || 'NitoPrint').toUpperCase(),
+        '==============================',
+        'BUKTI TRANSAKSI',
+        '==============================',
+        item.dateStr || formatNow(),
+        `NO REF   : ${item.ref || '-'}`,
+        `TUJUAN   : ${item.bank || 'BANK'}`,
+        `REK/ID   : ${item.rek || '-'}`,
+        `PENERIMA : ${item.name || '-'}`,
+        '------------------------------',
+        `JUMLAH   : RP ${fmtRp(item.amount)}`,
+        `ADMIN    : RP ${fmtRp(item.admin)}`,
+        '==============================',
+        `TOTAL    : RP ${fmtRp(total)}`,
+        '==============================',
+        '** TRANSAKSI BERHASIL **',
+        state.footer || 'Simpan struk ini sebagai bukti pembayaran yang sah.'
+      ].join('\n');
     }
 
     function renderReceipt() {
@@ -565,7 +677,9 @@
       document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
       document.getElementById(`tab-${tab}`).classList.add('active');
       document.querySelector(`.nav-btn[data-tab="${tab}"]`).classList.add('active');
+      document.getElementById('mainHeader').style.display = tab === 'printer' ? 'none' : 'flex';
       if (tab === 'history') renderHistory();
+      if (tab === 'printer') renderPrinterDevices();
     }
 
     function closeModal(id) {
@@ -574,6 +688,24 @@
 
     function openAboutModal() {
       document.getElementById('aboutModal').classList.add('open');
+    }
+
+    function openAdminOnlyModal() {
+      document.getElementById('quickAdminInput').value = state.receipt.admin || '';
+      document.getElementById('adminOnlyModal').classList.add('open');
+    }
+
+    function setQuickAdmin(val) {
+      document.getElementById('quickAdminInput').value = val;
+      applyQuickAdmin();
+    }
+
+    function applyQuickAdmin() {
+      const val = Number(document.getElementById('quickAdminInput').value || 0);
+      state.receipt.admin = isNaN(val) ? 0 : val;
+      renderReceipt();
+      closeModal('adminOnlyModal');
+      toast(`Admin diatur: Rp ${fmtRp(state.receipt.admin)}`);
     }
 
     function openEditAdminModal() {
@@ -681,18 +813,35 @@
       renderReceipt();
     }
 
+    /* ============== RIWAYAT LENGKAP ============== */
+    function getHistoryList() {
+      try {
+        return JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+      } catch {
+        return [];
+      }
+    }
+
     function saveHistoryItem() {
-      const list = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+      const list = getHistoryList();
       const d = new Date();
       const isoDate = d.toISOString().slice(0, 10);
+      const total = Number(state.receipt.amount || 0) + Number(state.receipt.admin || 0);
+      if (total <= 0 && state.receipt.ref === '-') return;
+
       list.unshift({
+        id: Date.now(),
         date: isoDate,
-        time: formatNow(),
-        bank: state.receipt.bank,
-        name: state.receipt.name,
-        total: Number(state.receipt.amount || 0) + Number(state.receipt.admin || 0)
+        time: state.receipt.dateStr || formatNow(),
+        ref: state.receipt.ref || '-',
+        bank: state.receipt.bank || 'BANK',
+        rek: state.receipt.rek || '-',
+        name: state.receipt.name || '-',
+        amount: Number(state.receipt.amount || 0),
+        admin: Number(state.receipt.admin || 0),
+        total
       });
-      localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, 200)));
+      localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, 300)));
     }
 
     function clearHistoryFilter() {
@@ -700,27 +849,181 @@
       renderHistory();
     }
 
+    function clearAllHistory() {
+      if (!confirm('Hapus semua riwayat transaksi?')) return;
+      localStorage.removeItem(KEY_HISTORY);
+      renderHistory();
+      toast('Riwayat dihapus');
+    }
+
+    function loadHistoryToReceipt(id) {
+      const item = getHistoryList().find(x => x.id === id);
+      if (!item) return;
+      state.receipt = {
+        ref: item.ref || '-',
+        bank: item.bank || 'BANK',
+        rek: item.rek || '-',
+        name: item.name || '-',
+        amount: Number(item.amount || 0),
+        admin: Number(item.admin || 0),
+        dateStr: item.time || formatNow()
+      };
+      renderReceipt();
+      switchTab('home');
+      toast('Struk dimuat ulang');
+    }
+
     function renderHistory() {
       const filter = document.getElementById('historyDateFilter').value;
-      const list = JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]');
+      const list = getHistoryList();
       const filtered = filter ? list.filter(item => item.date === filter) : list;
       const total = filtered.reduce((acc, cur) => acc + Number(cur.total || 0), 0);
       document.getElementById('historyTotalText').textContent = `Rp ${fmtRp(total)}`;
 
       const wrap = document.getElementById('historyList');
       if (!filtered.length) {
-        wrap.innerHTML = `<div class="card p-4 text-center text-xs text-slate-400">Belum ada riwayat transaksi.</div>`;
+        wrap.innerHTML = `<div class="card p-5 text-center text-xs text-slate-400">Belum ada riwayat transaksi tersimpan.</div>`;
         return;
       }
+
       wrap.innerHTML = filtered.map(item => `
         <div class="card p-3 flex items-center justify-between gap-2">
-          <div>
-            <div class="text-xs font-bold text-slate-800">${item.bank || 'BANK'} - ${item.name || '-'}</div>
-            <div class="text-[11px] text-slate-400">${item.time}</div>
+          <div class="min-w-0 flex-1">
+            <div class="text-xs font-extrabold text-slate-900 truncate">${item.bank || 'BANK'} • ${item.name || '-'}</div>
+            <div class="text-[11px] text-slate-500">Ref: ${item.ref || '-'} • ${item.time || '-'}</div>
+            <div class="text-xs font-bold text-blue-700 mt-0.5">Rp ${fmtRp(item.total)}</div>
           </div>
-          <div class="text-xs font-bold text-sky-700">Rp ${fmtRp(item.total)}</div>
+          <button onclick="loadHistoryToReceipt(${item.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 border border-slate-300 text-[11px] font-bold text-slate-800 shrink-0">
+            Muat
+          </button>
         </div>
       `).join('');
+    }
+
+    /* ============== BAGIKAN & CETAK (FIXED) ============== */
+    async function shareReceipt() {
+      saveHistoryItem();
+      const text = buildReceiptPlainText(state.receipt);
+
+      if (window.NitoPrintNative?.shareText) {
+        window.NitoPrintNative.shareText('Struk NitoPrint', text);
+        return;
+      }
+
+      if (navigator.share) {
+        try {
+          await navigator.share({ title: 'Struk NitoPrint', text });
+          return;
+        } catch (e) {}
+      }
+
+      try {
+        await navigator.clipboard.writeText(text);
+        toast('Teks struk disalin & siap dibagikan');
+      } catch (e) {
+        toast('Tidak dapat membagikan di perangkat ini');
+      }
+    }
+
+    function printReceipt() {
+      saveHistoryItem();
+      const text = buildReceiptPlainText(state.receipt);
+
+      if (window.NitoPrintNative?.printReceipt) {
+        window.NitoPrintNative.printReceipt(text);
+        window.NitoPrintNative.consumeTrial?.();
+        return;
+      }
+      if (window.NitoPrintNative?.printText) {
+        window.NitoPrintNative.printText(text);
+        window.NitoPrintNative.consumeTrial?.();
+        return;
+      }
+      if (window.NitoPrintNative?.printRaw) {
+        window.NitoPrintNative.printRaw(text);
+        window.NitoPrintNative.consumeTrial?.();
+        return;
+      }
+
+      // Fallback browser print
+      window.print();
+    }
+
+    /* ============== PRINTER UI ============== */
+    function renderPrinterDevices() {
+      const wrap = document.getElementById('printerDeviceList');
+      const devices = state.pairedDevices.length
+        ? state.pairedDevices
+        : [{ name: state.printerName || 'BlueTooth Printer', address: state.printerAddress || '5A:4A:BE:D9:70:7A' }];
+
+      wrap.innerHTML = devices.map(d => {
+        const isActive = state.printerConnected && (d.address === state.printerAddress || d.name === state.printerName);
+        return `
+          <button onclick="connectPrinter('${d.name.replace(/'/g, "\\'")}', '${d.address}')" class="w-full card p-3.5 flex items-center justify-between text-left ${isActive ? 'border-indigo-500 ring-1 ring-indigo-300' : ''}">
+            <div>
+              <div class="text-sm font-extrabold text-slate-900">${d.name}</div>
+              <div class="text-xs font-mono text-slate-500 mt-0.5">${d.address}</div>
+            </div>
+            <div class="w-8 h-8 rounded-full flex items-center justify-center ${isActive ? 'bg-indigo-50 text-indigo-600' : 'bg-slate-100 text-slate-400'}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+              </svg>
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function connectPrinter(name, address) {
+      state.printerName = name;
+      state.printerAddress = address;
+      if (window.NitoPrintNative?.connectPrinter) {
+        window.NitoPrintNative.connectPrinter(address);
+      } else {
+        window.onNativePrinterState(true, name);
+      }
+      toast(`Menghubungkan ke ${name}...`);
+    }
+
+    function disconnectPrinter() {
+      if (window.NitoPrintNative?.disconnectPrinter) {
+        window.NitoPrintNative.disconnectPrinter();
+      } else {
+        window.onNativePrinterState(false, '');
+      }
+      toast('Koneksi printer dihapus');
+    }
+
+    function scanPrinters() {
+      if (window.NitoPrintNative?.checkPrinter) {
+        window.NitoPrintNative.checkPrinter();
+      }
+      if (window.NitoPrintNative?.scanPrinters) {
+        window.NitoPrintNative.scanPrinters();
+      }
+      toast('Mencari ulang perangkat Bluetooth...');
+      renderPrinterDevices();
+    }
+
+    function testPrint() {
+      const sample = [
+        '==============================',
+        '       TEST PRINT OK',
+        '       NITOPRINT PPOB',
+        '==============================',
+        formatNow(),
+        'Printer siap digunakan!',
+        '',
+        ''
+      ].join('\n');
+
+      if (window.NitoPrintNative?.printReceipt) {
+        window.NitoPrintNative.printReceipt(sample);
+      } else if (window.NitoPrintNative?.printText) {
+        window.NitoPrintNative.printText(sample);
+      } else {
+        toast('Mengirim test print...');
+      }
     }
 
     function saveBrandSetting() {
@@ -739,22 +1042,6 @@
       toast('Catatan footer disimpan');
     }
 
-    function shareReceipt() {
-      saveHistoryItem();
-      toast('Menyiapkan gambar struk...');
-    }
-
-    function printReceipt() {
-      saveHistoryItem();
-      window.NitoPrintNative?.consumeTrial?.();
-      toast('Mengirim ke printer Bluetooth...');
-    }
-
-    function checkPrinterStatus() {
-      window.NitoPrintNative?.checkPrinter?.();
-      toast('Mengecek printer...');
-    }
-
     function toast(msg) {
       if (window.NitoPrintNative?.showToast) {
         window.NitoPrintNative.showToast(msg);
@@ -767,11 +1054,11 @@
       const dot = document.getElementById('onlineDot');
       const badge = document.getElementById('onlineBadge');
       if (state.online) {
-        dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500';
-        badge.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200 shrink-0';
+        dot.className = 'radar-dot radar-active bg-emerald-600 text-emerald-500';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800 border border-emerald-300 shrink-0';
       } else {
-        dot.className = 'radar-dot bg-rose-500 text-rose-500';
-        badge.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200 shrink-0';
+        dot.className = 'radar-dot bg-rose-600 text-rose-500';
+        badge.className = 'inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-bold bg-rose-100 text-rose-800 border border-rose-300 shrink-0';
       }
     };
 
@@ -788,12 +1075,12 @@
 
       if (state.isPro) {
         badge.textContent = 'Premium';
-        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-700 shrink-0';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 shrink-0';
         quota.textContent = 'Kuota: Unlimited';
         btnUp.style.display = 'none';
       } else {
         badge.textContent = 'TRIAL';
-        badge.className = 'px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-700 shrink-0';
+        badge.className = 'px-2.5 py-0.5 rounded-md text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shrink-0';
         quota.textContent = `Kuota: Sisa ${state.remaining}x`;
         btnUp.style.display = 'inline-flex';
       }
@@ -804,21 +1091,22 @@
     };
 
     window.onNativePrinterState = function(connected, name) {
-      const isOn = !!connected;
-      document.getElementById('printerStatusText').textContent = isOn ? `Terhubung: ${name || 'Bluetooth'}` : 'Belum terhubung';
+      state.printerConnected = !!connected;
+      if (name) state.printerName = name;
+      document.getElementById('printerTitleText').textContent = state.printerConnected ? (state.printerName || 'Printer') : 'Printer';
+      const statusEl = document.getElementById('printerStatusText');
       const dot = document.getElementById('printerDot');
-      const badge = document.getElementById('printerBadge');
-      const label = document.getElementById('printerStateLabel');
 
-      if (isOn) {
-        label.textContent = 'ON';
+      if (state.printerConnected) {
+        statusEl.textContent = 'Terhubung';
+        statusEl.className = 'text-xs font-bold text-emerald-600';
         dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500';
-        badge.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200';
       } else {
-        label.textContent = 'OFF';
+        statusEl.textContent = 'Belum terhubung';
+        statusEl.className = 'text-xs font-bold text-slate-500';
         dot.className = 'radar-dot bg-slate-400 text-slate-400';
-        badge.className = 'inline-flex items-center gap-2 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-600 border border-slate-200';
       }
+      renderPrinterDevices();
     };
 
     // Init
@@ -830,6 +1118,7 @@
     document.getElementById('deviceIdText').textContent = state.deviceId;
     window.setNitoOnlineState(navigator.onLine);
     renderReceipt();
+    renderPrinterDevices();
   </script>
 </body>
 </html>
