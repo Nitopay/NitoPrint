@@ -79,7 +79,6 @@
     .pay-panel.open { display: block; }
     .pay-hero-amount { text-align: center; padding: 10px 8px 12px; border-bottom: 1px dashed #6ee7b7; margin-bottom: 8px; }
     .pay-amount-green { font-size: 1.9rem; font-weight: 900; color: #047857; line-height: 1.15; }
-    .pay-code-pill { display: inline-block; margin-top: 6px; padding: 4px 12px; border-radius: 999px; background: #d1fae5; color: #065f46; font-size: 0.8rem; font-weight: 900; }
     .pay-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #a7f3d0; font-size: 0.82rem; }
     .pay-line:last-of-type { border-bottom: none; }
     .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
@@ -144,11 +143,10 @@
       <div class="card">
         <div class="id-lbl">PAKET PRO 1 TAHUN</div>
         <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0 12px;"><span class="strike" style="font-size:1rem;">Rp 89.000</span><span class="price-big">Rp 50.000</span><span style="font-size:0.8rem;color:var(--muted);font-weight:700;">/ tahun</span></div>
-        <button type="button" class="hero-upload" style="padding:14px 16px;" id="btnProceedPay"><div><strong>Bayar</strong><span>Buat kode unik otomatis &amp; tampilkan nominal transfer</span></div><span style="font-weight:900;">›</span></button>
+        <button type="button" class="hero-upload" style="padding:14px 16px;" id="btnProceedPay"><div><strong>Bayar</strong><span>Buat pesanan &amp; tampilkan nominal transfer</span></div><span style="font-weight:900;">›</span></button>
         <div class="pay-panel" id="payPanel">
           <div class="pay-hero-amount">
             <div class="pay-amount-green" id="panelTotalText">Rp 50.000</div>
-            <div class="pay-code-pill" id="panelCodeBadge">Kode Unik: --- (Terkunci)</div>
           </div>
           <div class="pay-line"><span>Metode Transfer</span><span class="mono">Transfer Bank BRI</span></div>
           <div class="pay-line"><span>ID Order</span><span class="mono" id="panelOrderIdText">Membuat...</span></div>
@@ -181,7 +179,7 @@
     const LICENSE_API_URL = "https://script.google.com/macros/s/AKfycbzktAbcju1O5vGltXwJfi7KjFx9w9DuJrwJ9MIYRjcbtpSs4uiU_kM9jf1nVF1VJgXuzw/exec";
 
     let btDevice = null, btChar = null, previousPage = "settings", ocrBusy = false, ocrCancelled = false;
-    let lastOrderId = "", activeOrderCode = "", activeOrderTotal = BASE_PRO_PRICE, licenseSynced = false;
+    let lastOrderId = "", activeOrderCode = "", activeOrderTotal = BASE_PRO_PRICE, licenseSynced = false, orderTimer = null;
     let licenseState = { device_id: "", online_verified: false, is_pro: false, free_remaining: null, can_edit_brand: false, brand_name: "NitoPrint", expires_at: "" };
 
     function notifyMsg(msg) {
@@ -285,6 +283,7 @@
       applyLicense();
     };
     window.onNativeOrderResult = (res) => {
+      if (orderTimer) { clearTimeout(orderTimer); orderTimer = null; }
       if (!res) return;
       if (res.ok && res.order_id) {
         lastOrderId = res.order_id;
@@ -295,8 +294,8 @@
           $("panelTotalText").textContent = formatted;
           $("panelTotalCopyText").textContent = formatted;
         }
-      } else if (res.error) {
-        $("panelOrderIdText").textContent = "Gagal: " + res.error;
+      } else {
+        $("panelOrderIdText").textContent = res.error ? ("Gagal: " + res.error) : "Gagal membuat order";
       }
     };
     window.onNativePrinterState = (connected, name) => {
@@ -330,35 +329,14 @@
     function buildEscPosReceiptText(snap) {
       const title = snap.cat === "TOKEN" ? "STRUK PEMBELIAN TOKEN LISTRIK" : snap.cat === "TAGIHAN" ? "STRUK PEMBAYARAN TAGIHAN" : "BUKTI TRANSAKSI";
       const lines = [
-        snap.store,
-        "================================",
-        title,
-        "================================",
-        snap.now,
-        `NO REF   : ${snap.ref}`,
-        `TUJUAN   : ${snap.bank}`,
-        `REK/ID   : ${snap.rek}`,
-        `PENERIMA : ${snap.penerima}`
+        snap.store, "================================", title, "================================",
+        snap.now, `NO REF   : ${snap.ref}`, `TUJUAN   : ${snap.bank}`, `REK/ID   : ${snap.rek}`, `PENERIMA : ${snap.penerima}`
       ];
-      if (snap.cat === "TOKEN" && snap.token) {
-        lines.push("--------------------------------", "STROOM / TOKEN", snap.token);
-      }
-      lines.push(
-        "--------------------------------",
-        `JUMLAH   : ${fmtRp(snap.jml)}`,
-        `ADMIN    : ${fmtRp(snap.adm)}`,
-        "================================",
-        `TOTAL    : ${fmtRp(snap.total)}`,
-        "================================",
-        "** TRANSAKSI BERHASIL **",
-        `TID: ${snap.tid}`,
-        "\n\n"
-      );
+      if (snap.cat === "TOKEN" && snap.token) lines.push("--------------------------------", "STROOM / TOKEN", snap.token);
+      lines.push("--------------------------------", `JUMLAH   : ${fmtRp(snap.jml)}`, `ADMIN    : ${fmtRp(snap.adm)}`, "================================", `TOTAL    : ${fmtRp(snap.total)}`, "================================", "** TRANSAKSI BERHASIL **", `TID: ${snap.tid}`, "\n\n");
       return lines.join("\n");
     }
-    function renderReceipt() {
-      $("receiptView").innerHTML = buildReceiptHtml(buildReceiptSnapshot());
-    }
+    function renderReceipt() { $("receiptView").innerHTML = buildReceiptHtml(buildReceiptSnapshot()); }
 
     function normalizeLines(rawText) { return String(rawText || "").replace(/\r/g, "\n").split("\n").map(l => l.replace(/[|]+/g, " ").replace(/\s+/g, " ").trim()).filter(Boolean); }
     function parseRupiahValue(raw) { const m = String(raw || "").match(/r?p?\s*([\d.,]+)/i); if (!m) return null; const n = Number(m[1].replace(/[.,]/g, "")); return Number.isFinite(n) ? n : null; }
@@ -417,53 +395,13 @@
     function loadHistory() {
       let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
       $("historyList").innerHTML = list.length
-        ? list.slice(0, 20).map((x, idx) => `
-          <div class="history-card">
-            <div class="history-head">
-              <strong>${x.cat || "TRANSFER"} • ${x.penerima || "-"}</strong>
-              <span class="mono">${fmtRp(x.total || 0)}</span>
-            </div>
-            <div class="history-meta">
-              Tujuan: <b>${x.bank || "-"}</b> | Rek/ID: <b>${x.rek || "-"}</b><br/>
-              Ref: ${x.ref || "-"} | ${x.now || ""}
-            </div>
-            <div class="btn-row">
-              <button type="button" class="icon-btn" onclick="loadHistoryToHome(${idx})">Muat</button>
-              <button type="button" class="act-btn act-orange" style="padding:8px 10px;font-size:0.78rem;" onclick="reprintHistory(${idx})">Cetak Ulang</button>
-            </div>
-          </div>`).join("")
+        ? list.slice(0, 20).map((x, idx) => `<div class="history-card"><div class="history-head"><strong>${x.cat || "TRANSFER"} • ${x.penerima || "-"}</strong><span class="mono">${fmtRp(x.total || 0)}</span></div><div class="history-meta">Tujuan: <b>${x.bank || "-"}</b> | Rek/ID: <b>${x.rek || "-"}</b><br/>Ref: ${x.ref || "-"} | ${x.now || ""}</div><div class="btn-row"><button type="button" class="icon-btn" onclick="loadHistoryToHome(${idx})">Muat</button><button type="button" class="act-btn act-orange" style="padding:8px 10px;font-size:0.78rem;" onclick="reprintHistory(${idx})">Cetak Ulang</button></div></div>`).join("")
         : `<div class="history-card" style="color:var(--muted);">Belum ada riwayat cetak.</div>`;
     }
-    function pushHistory(snap) {
-      let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
-      list.unshift(snap);
-      localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30)));
-      loadHistory();
-    }
-    function applySnapshotToInputs(snap) {
-      $("fKategori").value = snap.cat || "TRANSFER";
-      $("fRef").value = snap.ref || "";
-      $("fBank").value = snap.bank || "";
-      $("fRek").value = snap.rek || "";
-      $("fPenerima").value = snap.penerima || "";
-      $("fJumlah").value = String(snap.jml || 0);
-      $("fAdmin").value = String(snap.adm || 0);
-      $("fToken").value = snap.token || "";
-      renderReceipt();
-    }
-    window.loadHistoryToHome = (idx) => {
-      let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
-      const snap = list[idx]; if (!snap) return;
-      applySnapshotToInputs(snap);
-      showPage("home");
-    };
-    window.reprintHistory = async (idx) => {
-      let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
-      const snap = list[idx]; if (!snap) return;
-      if (!canRunOutput("mencetak ulang struk")) return;
-      const ok = await sendRawText(buildEscPosReceiptText(snap));
-      if (ok) notifyMsg("Cetak ulang dikirim.");
-    };
+    function pushHistory(snap) { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} list.unshift(snap); localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30))); loadHistory(); }
+    function applySnapshotToInputs(snap) { $("fKategori").value = snap.cat || "TRANSFER"; $("fRef").value = snap.ref || ""; $("fBank").value = snap.bank || ""; $("fRek").value = snap.rek || ""; $("fPenerima").value = snap.penerima || ""; $("fJumlah").value = String(snap.jml || 0); $("fAdmin").value = String(snap.adm || 0); $("fToken").value = snap.token || ""; renderReceipt(); }
+    window.loadHistoryToHome = (idx) => { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} const snap = list[idx]; if (!snap) return; applySnapshotToInputs(snap); showPage("home"); };
+    window.reprintHistory = async (idx) => { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} const snap = list[idx]; if (!snap) return; if (!canRunOutput("mencetak ulang struk")) return; const ok = await sendRawText(buildEscPosReceiptText(snap)); if (ok) notifyMsg("Cetak ulang dikirim."); };
 
     async function loadBanners() { try { const res = await fetch(BANNER_API_URL + "?t=" + Date.now(), { cache: "no-store" }); if (!res.ok) return; const data = await res.json(); const first = (Array.isArray(data) ? data : (data.banners || [])).find(b => b && b.image); if (!first) return; $("bannerImg").src = first.image; if (first.link) $("bannerLink").href = first.link; else $("bannerLink").removeAttribute("href"); $("bannerBox").classList.add("show"); } catch (_) {} }
     function canRunOutput(actionLabel) { if (!requireOnlineFor(actionLabel)) return false; const isNative = Boolean(window.NitoPrintNative && window.NitoPrintNative.isNativeApp && window.NitoPrintNative.isNativeApp()); if (!isNative) return true; if (licenseState.is_pro || Number(licenseState.free_remaining ?? 0) > 0) return true; previousPage = "home"; showPage("upgrade"); notifyMsg("Kuota TRIAL habis. Silakan upgrade ke Premium."); return false; }
@@ -491,12 +429,17 @@
       const { code, total } = computeCodeAndTotal(dev);
       activeOrderCode = code;
       activeOrderTotal = total;
+      lastOrderId = "";
       const formatted = "Rp " + total.toLocaleString("id-ID");
       $("panelOrderIdText").textContent = "Membuat...";
-      $("panelCodeBadge").textContent = `Kode Unik: ${code} (Terkunci)`;
       $("panelTotalText").textContent = formatted;
       $("panelTotalCopyText").textContent = formatted;
       $("payPanel").classList.add("open");
+
+      if (orderTimer) clearTimeout(orderTimer);
+      orderTimer = setTimeout(() => {
+        if (!lastOrderId) $("panelOrderIdText").textContent = "Cek koneksi / deploy";
+      }, 6000);
 
       const payload = { action: "create_order", device_id: dev, account_ref: dev, unique_code: code, amount: total, bank: "BRI", account: BRI_REK };
       if (window.NitoPrintNative && typeof window.NitoPrintNative.createOrder === "function") {
@@ -512,12 +455,12 @@
     });
 
     $("btnCopyRek").addEventListener("click", () => copyValue("No. Rekening", BRI_REK));
-    $("btnCopyTotal").addEventListener("click", () => copyValue("Total Transfer", String(activeOrderTotal)));
+    $("btnCopyTotal").addEventListener("click", () => copyValue("Nominal Transfer", String(activeOrderTotal)));
     $("btnSendWa").addEventListener("click", () => {
       if (!requireOnlineFor("mengirim bukti pembayaran")) return;
       const dev = getDeviceId();
       const orderPart = lastOrderId ? `Order ${lastOrderId}, ` : "";
-      const info = `${orderPart}Transfer Bank BRI ${BRI_REK} a.n ${BRI_AN}, Kode Unik ${activeOrderCode || "-"}, Total Rp ${activeOrderTotal.toLocaleString("id-ID")}`;
+      const info = `${orderPart}Transfer Bank BRI ${BRI_REK} a.n ${BRI_AN}, Total Rp ${activeOrderTotal.toLocaleString("id-ID")}`;
       if (window.NitoPrintNative?.openProofWhatsApp) { window.NitoPrintNative.openProofWhatsApp(info); return; }
       window.open(`https://wa.me/${WA_PROOF}?text=${encodeURIComponent(`Konfirmasi Upgrade NitoPrint Premium 1 Tahun\nID Perangkat: ${dev}\n${info}`)}`, "_blank", "noopener");
     });
@@ -532,22 +475,8 @@
     $("btnAdminReceipt").addEventListener("click", () => { $("adminInput").value = $("fAdmin").value || "0"; $("adminModal").classList.add("open"); });
     $("btnCancelAdmin").addEventListener("click", () => $("adminModal").classList.remove("open"));
     $("btnSaveAdmin").addEventListener("click", () => { $("fAdmin").value = String(digits($("adminInput").value)); renderReceipt(); $("adminModal").classList.remove("open"); });
-    $("btnShareReceipt").addEventListener("click", () => {
-      if (!canRunOutput("membagikan struk")) return;
-      const snap = buildReceiptSnapshot();
-      pushHistory(snap);
-      if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.();
-      notifyMsg("Struk siap dibagikan.");
-    });
-    $("btnPrintReceipt").addEventListener("click", async () => {
-      if (!canRunOutput("mencetak struk")) return;
-      const snap = buildReceiptSnapshot();
-      const ok = await sendRawText(buildEscPosReceiptText(snap));
-      if (ok) {
-        pushHistory(snap);
-        if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.();
-      }
-    });
+    $("btnShareReceipt").addEventListener("click", () => { if (!canRunOutput("membagikan struk")) return; const snap = buildReceiptSnapshot(); pushHistory(snap); if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.(); notifyMsg("Struk siap dibagikan."); });
+    $("btnPrintReceipt").addEventListener("click", async () => { if (!canRunOutput("mencetak struk")) return; const snap = buildReceiptSnapshot(); const ok = await sendRawText(buildEscPosReceiptText(snap)); if (ok) { pushHistory(snap); if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.(); } });
     $("btnClearHistory").addEventListener("click", () => { localStorage.removeItem(HISTORY_KEY); loadHistory(); });
 
     window.addEventListener("online", () => syncOnline(true));
