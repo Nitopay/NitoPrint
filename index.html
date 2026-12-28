@@ -5,107 +5,142 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#4338ca" />
   <title>NitoPrint</title>
-  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=14" />
-  <link rel="apple-touch-icon" href="./Logo.png?v=14" />
+  <link id="appFavicon" rel="icon" type="image/png" href="./Logo.png?v=15" />
+  <link rel="apple-touch-icon" href="./Logo.png?v=15" />
   <link rel="manifest" href="./manifest.json" />
   <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <style>
     :root {
-      --bg: #f4f6fb; --surface: #ffffff; --ink: #1e293b; --muted: #64748b; --line: #e2e8f0;
-      --indigo: #4338ca; --indigo-2: #3730a3; --orange: #ea580c; --orange-2: #f97316;
-      --green: #059669; --blue: #2563eb; --radius: 18px;
+      --bg: #f6f7fb; --surface: #ffffff; --ink: #0f172a; --muted: #64748b; --line: #e5e7eb;
+      --indigo: #4338ca; --indigo-2: #3730a3; --orange: #ea580c; --green: #059669; --blue: #2563eb;
+      --radius: 14px;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
-    html, body { margin: 0; padding: 0; width: 100%; max-width: 100%; overflow-x: hidden; background: var(--bg); color: var(--ink); }
-    body { padding-bottom: 84px; }
+    html, body { margin: 0; padding: 0; width: 100%; overflow-x: hidden; background: var(--bg); color: var(--ink); }
+    body { padding-bottom: 74px; }
     @keyframes spinOcr { to { transform: rotate(360deg); } }
-    .topbar { position: sticky; top: 0; z-index: 30; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); padding: 10px 14px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-    .logo-slot { flex: 1; min-width: 0; height: 52px; display: flex; align-items: center; }
-    .logo-slot img { height: 48px; width: auto; max-width: 210px; object-fit: contain; object-position: left center; display: block; }
-    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; background: #dcfce7; color: #15803d; font-size: 0.76rem; font-weight: 800; flex-shrink: 0; }
+
+    .topbar {
+      position: sticky; top: 0; z-index: 30;
+      background: #fff; border-bottom: 1px solid var(--line);
+      padding: 6px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      height: 68px;
+    }
+    .logo-slot { flex: 1; min-width: 0; height: 56px; display: flex; align-items: center; }
+    .logo-slot img { height: 54px; width: auto; max-width: 230px; object-fit: contain; object-position: left center; display: block; }
+    .status-pill { display: inline-flex; align-items: center; gap: 6px; padding: 6px 11px; border-radius: 999px; background: #dcfce7; color: #15803d; font-size: 0.74rem; font-weight: 700; flex-shrink: 0; }
     .status-pill.offline { background: #fee2e2; color: #b91c1c; }
-    .status-dot { width: 8px; height: 8px; border-radius: 50%; background: #16a34a; }
+    .status-dot { width: 7px; height: 7px; border-radius: 50%; background: #16a34a; }
     .status-pill.offline .status-dot { background: #dc2626; }
-    .subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
-    .back-btn { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 12px; padding: 9px 13px; font-size: 0.82rem; font-weight: 800; cursor: pointer; }
-    .subhead-title { font-size: 1.05rem; font-weight: 900; }
-    .page { display: none; width: 100%; max-width: 480px; margin: 0 auto; padding: 14px; }
-    .page.active { display: flex; flex-direction: column; gap: 12px; }
+
+    .subhead { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; }
+    .back-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px; padding: 7px 11px; font-size: 0.8rem; font-weight: 700; cursor: pointer; }
+    .subhead-title { font-size: 1rem; font-weight: 800; }
+
+    .page { display: none; width: 100%; max-width: 480px; margin: 0 auto; padding: 12px; }
+    .page.active { display: flex; flex-direction: column; gap: 10px; }
+
     .banner-box { display: none; width: 100%; border-radius: var(--radius); overflow: hidden; border: 1px solid var(--line); background: #e2e8f0; aspect-ratio: 16 / 5; }
     .banner-box.show { display: block; }
     .banner-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
-    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04); }
-    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
-    .tag-free { background: #eef2ff; color: var(--indigo); font-size: 0.72rem; font-weight: 900; padding: 5px 10px; border-radius: 8px; letter-spacing: 0.4px; }
+
+    .card { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px; }
+    .meta-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; }
+    .tag-free { background: #eef2ff; color: var(--indigo); font-size: 0.7rem; font-weight: 800; padding: 4px 9px; border-radius: 6px; letter-spacing: 0.3px; }
     .tag-free.pro { background: #dcfce7; color: #15803d; }
-    .btn-indigo { border: none; border-radius: 12px; padding: 9px 14px; background: var(--indigo); color: #fff; font-size: 0.78rem; font-weight: 800; cursor: pointer; }
-    .id-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 11px 12px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-    .id-lbl { font-size: 0.65rem; font-weight: 800; color: var(--muted); letter-spacing: 0.5px; }
-    .id-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.8rem; font-weight: 800; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
-    .icon-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 10px; padding: 8px 11px; font-size: 0.75rem; font-weight: 800; cursor: pointer; flex-shrink: 0; }
-    .quota-strip { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; padding: 8px 8px 8px 16px; }
-    .quota-text { display: flex; align-items: center; gap: 8px; font-size: 0.85rem; font-weight: 800; }
-    .q-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
-    .quota-cta { border: none; border-radius: 999px; padding: 10px 16px; background: var(--indigo); color: #fff; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
-    .hero-upload { width: 100%; border: none; border-radius: 22px; padding: 18px; background: linear-gradient(135deg, #4f46e5, var(--indigo-2)); color: #fff; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 12px 24px rgba(67, 56, 202, 0.24); }
-    .hero-upload:disabled { background: linear-gradient(135deg, #059669, #047857); box-shadow: none; cursor: default; }
-    .hero-upload strong { display: block; font-size: 1.06rem; font-weight: 900; }
-    .hero-upload span { display: block; font-size: 0.8rem; color: #e0e7ff; margin-top: 3px; }
-    .hero-badge { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0; }
+    .btn-indigo { border: none; border-radius: 10px; padding: 8px 13px; background: var(--indigo); color: #fff; font-size: 0.78rem; font-weight: 700; cursor: pointer; }
+
+    .id-box { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 9px 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .id-lbl { font-size: 0.64rem; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
+    .id-val { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.78rem; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 2px; }
+    .icon-btn { border: 1px solid var(--line); background: #fff; color: var(--ink); border-radius: 8px; padding: 7px 10px; font-size: 0.74rem; font-weight: 700; cursor: pointer; flex-shrink: 0; }
+
+    .quota-strip { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #fff; border: 1px solid var(--line); border-radius: 999px; padding: 6px 6px 6px 14px; }
+    .quota-text { display: flex; align-items: center; gap: 7px; font-size: 0.82rem; font-weight: 700; }
+    .q-dot { width: 8px; height: 8px; border-radius: 50%; background: #10b981; }
+    .quota-cta { border: none; border-radius: 999px; padding: 8px 14px; background: var(--indigo); color: #fff; font-size: 0.76rem; font-weight: 700; cursor: pointer; }
+
+    .hero-upload { width: 100%; border: none; border-radius: 14px; padding: 14px 16px; background: var(--indigo); color: #fff; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+    .hero-upload:disabled { background: var(--green); cursor: default; }
+    .hero-upload strong { display: block; font-size: 0.96rem; font-weight: 800; }
+    .hero-upload span { display: block; font-size: 0.76rem; color: #e0e7ff; margin-top: 2px; }
+    .hero-badge { width: 40px; height: 40px; border-radius: 10px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; font-size: 1.2rem; flex-shrink: 0; }
+
     .two-col.home-hidden-cats { display: none; }
-    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
-    .stage { background: #e2e8f0; border: 1px solid #cbd5e1; border-radius: var(--radius); padding: 14px 10px; display: flex; justify-content: center; }
-    .receipt { width: 100%; max-width: 340px; background: #fff; color: #000; padding: 18px 14px 20px; border-radius: 8px; font-family: "Courier New", Courier, monospace; font-size: 11.5px; line-height: 1.65; word-break: break-word; }
+    .two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+
+    .stage { background: #eef1f5; border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 10px; display: flex; justify-content: center; }
+    .receipt { width: 100%; max-width: 340px; background: #fff; color: #000; padding: 16px 12px 18px; border-radius: 6px; font-family: "Courier New", Courier, monospace; font-size: 11.5px; line-height: 1.6; word-break: break-word; }
     .r-c { text-align: center; } .r-b { font-weight: 800; }
-    .r-hr { border-top: 1.5px dashed #64748b; margin: 8px 0; } .r-dbl { border-top: 3px double #334155; margin: 7px 0; }
-    .r-row { display: grid; grid-template-columns: 104px 10px 1fr; gap: 4px; margin: 3px 0; align-items: start; }
-    .r-token { margin: 8px 0; padding: 8px 6px; border: 1.5px dashed #0f172a; text-align: center; font-weight: 900; font-size: 13px; letter-spacing: 0.8px; }
+    .r-hr { border-top: 1px dashed #64748b; margin: 7px 0; } .r-dbl { border-top: 3px double #334155; margin: 6px 0; }
+    .r-row { display: grid; grid-template-columns: 98px 8px 1fr; gap: 4px; margin: 2px 0; align-items: start; }
+    .r-token { margin: 7px 0; padding: 7px 5px; border: 1px dashed #0f172a; text-align: center; font-weight: 900; font-size: 13px; letter-spacing: 0.7px; }
+    .r-footer { margin-top: 8px; text-align: center; font-size: 10.5px; color: #334155; white-space: pre-line; }
+
     .actions-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-    .act-btn { border: none; border-radius: 14px; padding: 12px; color: #fff; font-size: 0.85rem; font-weight: 800; cursor: pointer; }
+    .act-btn { border: none; border-radius: 10px; padding: 11px; color: #fff; font-size: 0.82rem; font-weight: 700; cursor: pointer; }
     .act-btn.offline-locked { opacity: 0.55; }
-    .act-slate { background: #334155; } .act-blue { background: var(--blue); } .act-green { background: var(--green); } .act-orange { background: var(--orange-2); }
-    .history-list { display: grid; gap: 10px; }
-    .history-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 14px; padding: 12px; font-size: 0.8rem; display: flex; flex-direction: column; gap: 8px; }
+    .act-slate { background: #334155; } .act-blue { background: var(--blue); } .act-green { background: var(--green); } .act-orange { background: var(--orange); }
+
+    .history-filter { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .history-filter input[type="date"] { margin-bottom: 0; flex: 1; padding: 8px 10px; font-size: 0.82rem; }
+    .history-summary { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 8px 10px; display: flex; justify-content: space-between; font-size: 0.78rem; margin-bottom: 10px; }
+    .history-list { display: grid; gap: 8px; }
+    .history-card { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 10px; font-size: 0.78rem; display: flex; flex-direction: column; gap: 6px; }
     .history-head { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
-    .history-meta { color: var(--muted); font-size: 0.74rem; line-height: 1.45; }
-    .field-lbl { display: block; font-size: 0.72rem; font-weight: 800; color: var(--muted); text-transform: uppercase; margin-bottom: 5px; }
-    input, select { width: 100%; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 0.86rem; background: #fff; color: var(--ink); margin-bottom: 10px; }
+    .history-meta { color: var(--muted); font-size: 0.72rem; line-height: 1.4; }
+
+    .field-lbl { display: block; font-size: 0.68rem; font-weight: 700; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 10px; padding: 9px 11px; font-size: 0.84rem; background: #fff; color: var(--ink); margin-bottom: 10px; font-family: inherit; }
+    textarea { resize: vertical; min-height: 64px; }
     input[readonly], input:disabled { background: #f1f5f9; color: var(--muted); }
-    .set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
+
+    .set-item { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line); cursor: pointer; }
     .set-item:last-child { border-bottom: none; padding-bottom: 0; }
-    .set-item strong { display: block; font-size: 0.88rem; } .set-item span { display: block; font-size: 0.75rem; color: var(--muted); }
+    .set-item strong { display: block; font-size: 0.86rem; } .set-item span { display: block; font-size: 0.74rem; color: var(--muted); }
+
     .strike { text-decoration: line-through; color: #94a3b8; font-weight: 600; }
-    .price-big { font-size: 1.45rem; font-weight: 900; color: var(--indigo); }
-    .pay-panel { display: none; border: 1px solid #a7f3d0; background: #ecfdf5; border-radius: 16px; padding: 14px; margin-top: 12px; }
+    .price-big { font-size: 1.4rem; font-weight: 900; color: var(--indigo); }
+    .pay-panel { display: none; border: 1px solid #a7f3d0; background: #ecfdf5; border-radius: 12px; padding: 12px; margin-top: 10px; }
     .pay-panel.open { display: block; }
-    .pay-hero-amount { text-align: center; padding: 10px 8px 12px; border-bottom: 1px dashed #6ee7b7; margin-bottom: 8px; }
-    .pay-amount-green { font-size: 1.9rem; font-weight: 900; color: #047857; line-height: 1.15; }
-    .pay-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 7px 0; border-bottom: 1px dashed #a7f3d0; font-size: 0.82rem; }
+    .pay-hero-amount { text-align: center; padding: 8px 6px 10px; border-bottom: 1px dashed #6ee7b7; margin-bottom: 8px; }
+    .pay-amount-green { font-size: 1.8rem; font-weight: 900; color: #047857; line-height: 1.15; }
+    .pay-line { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px dashed #a7f3d0; font-size: 0.8rem; }
     .pay-line:last-of-type { border-bottom: none; }
-    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 800; }
-    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(10px); border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 6px 6px calc(6px + env(safe-area-inset-bottom)); }
-    .nav-btn { border: none; background: transparent; color: var(--muted); padding: 6px 4px; border-radius: 12px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 3px; font-size: 0.72rem; font-weight: 800; }
+    .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-weight: 700; }
+
+    .about-card { text-align: center; padding: 28px 18px; }
+    .about-logo { height: 74px; width: auto; max-width: 240px; object-fit: contain; margin: 0 auto 14px; display: block; }
+    .about-desc { font-size: 0.86rem; color: #475569; line-height: 1.6; max-width: 340px; margin: 0 auto 18px; }
+    .about-status { display: inline-block; background: #f8fafc; border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font-size: 0.74rem; color: var(--muted); font-weight: 700; margin-bottom: 20px; }
+    .about-copy { font-size: 0.72rem; color: #94a3b8; font-weight: 600; border-top: 1px solid var(--line); padding-top: 14px; }
+
+    .bottom-nav { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: #fff; border-top: 1px solid var(--line); display: grid; grid-template-columns: repeat(4, 1fr); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); }
+    .nav-btn { border: none; background: transparent; color: var(--muted); padding: 6px 4px; border-radius: 10px; cursor: pointer; display: flex; flex-direction: column; align-items: center; gap: 2px; font-size: 0.7rem; font-weight: 700; }
     .nav-btn.active { color: var(--indigo); background: #eef2ff; }
-    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; }
+
+    .modal { position: fixed; inset: 0; z-index: 60; background: rgba(15, 23, 42, 0.5); display: none; align-items: center; justify-content: center; padding: 14px; }
     .modal.open { display: flex; }
-    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 20px; padding: 16px; max-height: 86vh; overflow-y: auto; }
+    .modal-card { width: 100%; max-width: 440px; background: #fff; border-radius: 16px; padding: 16px; max-height: 86vh; overflow-y: auto; }
     .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .ocr-spinner { width: 44px; height: 44px; margin: 0 auto 12px; border: 4px solid #e2e8f0; border-top-color: var(--indigo); border-radius: 50%; animation: spinOcr 0.8s linear infinite; }
+    .ocr-spinner { width: 40px; height: 40px; margin: 0 auto 10px; border: 4px solid #e2e8f0; border-top-color: var(--indigo); border-radius: 50%; animation: spinOcr 0.8s linear infinite; }
   </style>
 </head>
 <body>
   <div class="modal" id="ocrLoadingModal" style="z-index:80;">
-    <div class="modal-card" style="text-align:center;padding:24px 18px;">
+    <div class="modal-card" style="text-align:center;padding:22px 16px;">
       <div class="ocr-spinner"></div>
-      <div id="ocrLoadingTitle" style="font-weight:900;font-size:1rem;">Menerima File...</div>
-      <div id="ocrLoadingSub" style="font-size:0.82rem;color:var(--muted);margin-top:4px;">Mendefinisikan &amp; membaca isi struk...</div>
-      <button type="button" class="icon-btn" style="margin-top:16px;padding:9px 18px;" id="btnCancelOcr">Batal / Tidak Jadi</button>
+      <div id="ocrLoadingTitle" style="font-weight:800;font-size:0.96rem;">Menerima File...</div>
+      <div id="ocrLoadingSub" style="font-size:0.8rem;color:var(--muted);margin-top:4px;">Membaca isi struk...</div>
+      <button type="button" class="icon-btn" style="margin-top:14px;padding:8px 16px;" id="btnCancelOcr">Batal</button>
     </div>
   </div>
+
   <header class="topbar">
-    <div class="logo-slot"><img id="appLogoImg" src="./Logo.png?v=14" alt="NitoPrint" /></div>
+    <div class="logo-slot"><img id="appLogoImg" src="./Logo.png?v=15" alt="NitoPrint" /></div>
     <div class="status-pill offline" id="onlineBadge"><span class="status-dot"></span><span id="onlineText">Offline</span></div>
   </header>
+
   <div id="appShell">
     <main class="page active" id="pageHome">
       <section class="banner-box" id="bannerBox"><a id="bannerLink" href="#" target="_blank" rel="noopener"><img id="bannerImg" src="" alt="Banner" /></a></section>
@@ -114,7 +149,7 @@
         <div class="id-box"><div style="min-width:0;flex:1;"><div class="id-lbl">ID PERANGKAT</div><div class="id-val" id="deviceIdText">Mendeteksi...</div></div><button type="button" class="icon-btn" id="btnCopyIdHome">Salin</button></div>
       </section>
       <section class="quota-strip"><div class="quota-text"><span class="q-dot"></span><span id="quotaText">Menyinkronkan kuota...</span></div><button type="button" class="quota-cta" id="btnOpenUpgradeFromHome">Upgrade Pro</button></section>
-      <button type="button" class="hero-upload" id="btnHeroTransfer"><div><strong>Cetak Bukti Transfer</strong><span>Pilih bukti transfer dari foto, ubah menjadi struk.</span></div><div class="hero-badge">🖼️</div></button>
+      <button type="button" class="hero-upload" id="btnHeroTransfer"><div><strong>Cetak Bukti Transfer</strong><span>Langsung pilih gambar dari foto</span></div><div class="hero-badge">🖼️</div></button>
       <div class="two-col home-hidden-cats" aria-hidden="true"><button type="button" id="btnCatToken">Token Listrik</button><button type="button" id="btnCatTagihan">Cetak Tagihan</button></div>
       <input type="file" id="fileInput" accept="image/*" style="display:none;" />
       <section class="stage"><div class="receipt" id="receiptView"></div></section>
@@ -125,30 +160,66 @@
         <button type="button" class="act-btn act-orange" id="btnPrintReceipt">Cetak Struk</button>
       </div>
     </main>
+
     <section class="page" id="pageHistory">
       <div class="subhead"><button type="button" class="back-btn" data-back="home">← Kembali</button><div class="subhead-title">Riwayat Cetak</div></div>
-      <div class="card"><div class="meta-top" style="margin-bottom:10px;"><strong style="font-size:0.9rem;">Daftar Struk</strong><button type="button" class="icon-btn" id="btnClearHistory">Bersihkan</button></div><div class="history-list" id="historyList"></div></div>
+      <div class="card">
+        <div class="history-filter">
+          <input type="date" id="historyDateFilter" aria-label="Filter tanggal riwayat" />
+          <button type="button" class="icon-btn" id="btnHistoryAll">Semua</button>
+          <button type="button" class="icon-btn" id="btnClearHistory">Hapus</button>
+        </div>
+        <div class="history-summary">
+          <span id="historyCountText">0 transaksi</span>
+          <strong class="mono" id="historyTotalText">RP 0</strong>
+        </div>
+        <div class="history-list" id="historyList"></div>
+      </div>
     </section>
+
     <section class="page" id="pagePrinter">
-      <div class="subhead"><button type="button" class="back-btn" data-back="home">← Kembali</button><div class="subhead-title">Pengaturan Printer</div></div>
-      <div class="card"><div class="meta-top"><div><div class="id-lbl">STATUS KONEKSI</div><div id="printerStatusLabel" style="font-weight:900;font-size:0.95rem;">Belum Terhubung</div></div><span class="tag-free" id="printerBadge">OFF</span></div><div class="btn-row"><button type="button" class="btn-indigo" id="btnScanPrinter">Hubungkan Printer</button><button type="button" class="icon-btn" id="btnDisconnectPrinter">Putuskan</button></div></div>
+      <div class="subhead"><button type="button" class="back-btn" data-back="home">← Kembali</button><div class="subhead-title">Printer</div></div>
+      <div class="card"><div class="meta-top"><div><div class="id-lbl">STATUS KONEKSI</div><div id="printerStatusLabel" style="font-weight:800;font-size:0.92rem;">Belum Terhubung</div></div><span class="tag-free" id="printerBadge">OFF</span></div><div class="btn-row"><button type="button" class="btn-indigo" id="btnScanPrinter">Hubungkan</button><button type="button" class="icon-btn" id="btnDisconnectPrinter">Putuskan</button></div></div>
       <div class="card"><button type="button" class="act-btn act-orange" style="width:100%;" id="btnTestPrint">Tes Print Struk</button></div>
     </section>
+
     <section class="page" id="pageSettings">
       <div class="subhead"><button type="button" class="back-btn" data-back="home">← Kembali</button><div class="subhead-title">Pengaturan</div></div>
-      <div class="card"><label class="field-lbl" for="cfgStoreName">Nama Toko</label><input id="cfgStoreName" value="NitoPrint" /><label class="field-lbl" for="cfgTid">TID Terminal</label><input id="cfgTid" value="NP01" /><button type="button" class="btn-indigo" style="width:100%;" id="btnSaveStoreCfg">Simpan Nama Toko</button></div>
-      <div class="card"><div class="id-box" style="margin-bottom:10px;"><div style="min-width:0;flex:1;"><div class="id-lbl">ID PERANGKAT</div><div class="id-val" id="settingsDeviceId">Mendeteksi...</div></div><button type="button" class="icon-btn" id="btnCopyIdSettings">Salin</button></div><div class="set-item" id="btnAboutApp"><div><strong>Tentang NitoPrint</strong><span id="aboutStatusText">Menyinkronkan status perangkat...</span></div><span>›</span></div></div>
+      <div class="card">
+        <label class="field-lbl" for="cfgStoreName">Nama Toko</label>
+        <input id="cfgStoreName" value="NitoPrint" />
+        <label class="field-lbl" for="cfgTid">TID Terminal</label>
+        <input id="cfgTid" value="NP01" />
+        <label class="field-lbl" for="cfgFooterNote">Catatan Bawah Struk</label>
+        <textarea id="cfgFooterNote" placeholder="Contoh: Simpan struk ini sebagai bukti pembayaran yang sah."></textarea>
+        <button type="button" class="btn-indigo" style="width:100%;" id="btnSaveStoreCfg">Simpan Pengaturan Struk</button>
+      </div>
+      <div class="card">
+        <div class="id-box" style="margin-bottom:8px;"><div style="min-width:0;flex:1;"><div class="id-lbl">ID PERANGKAT</div><div class="id-val" id="settingsDeviceId">Mendeteksi...</div></div><button type="button" class="icon-btn" id="btnCopyIdSettings">Salin</button></div>
+        <div class="set-item" id="btnAboutApp"><div><strong>Tentang NitoPrint</strong><span id="aboutStatusText">Menyinkronkan status perangkat...</span></div><span>›</span></div>
+      </div>
     </section>
+
+    <section class="page" id="pageAbout">
+      <div class="subhead"><button type="button" class="back-btn" data-back="settings">← Kembali</button><div class="subhead-title">Tentang NitoPrint</div></div>
+      <div class="card about-card">
+        <img class="about-logo" src="./Logo.png?v=15" alt="NitoPrint" />
+        <p class="about-desc">
+          <strong>NitoPrint</strong> adalah aplikasi cetak struk transfer, token listrik, tagihan PPOB, dan berbagai bukti transaksi lainnya ke printer thermal dengan cepat, rapi, dan praktis.
+        </p>
+        <div class="about-status" id="aboutPageStatus">Status: Memuat...</div>
+        <div class="about-copy">© NitoPrint 2026 All Rights Reserved</div>
+      </div>
+    </section>
+
     <section class="page" id="pageUpgrade">
       <div class="subhead"><button type="button" class="back-btn" data-back="settings">← Kembali</button><div class="subhead-title">Upgrade ke Premium</div></div>
       <div class="card">
         <div class="id-lbl">PAKET PRO 1 TAHUN</div>
-        <div style="display:flex;align-items:baseline;gap:10px;margin:4px 0 12px;"><span class="strike" style="font-size:1rem;">Rp 89.000</span><span class="price-big">Rp 50.000</span><span style="font-size:0.8rem;color:var(--muted);font-weight:700;">/ tahun</span></div>
-        <button type="button" class="hero-upload" style="padding:14px 16px;" id="btnProceedPay"><div><strong>Bayar</strong><span>Buat pesanan &amp; tampilkan nominal transfer</span></div><span style="font-weight:900;">›</span></button>
+        <div style="display:flex;align-items:baseline;gap:8px;margin:4px 0 12px;"><span class="strike" style="font-size:0.95rem;">Rp 89.000</span><span class="price-big">Rp 50.000</span><span style="font-size:0.78rem;color:var(--muted);font-weight:600;">/ tahun</span></div>
+        <button type="button" class="hero-upload" style="padding:12px 14px;" id="btnProceedPay"><div><strong>Bayar</strong><span>Buat pesanan &amp; tampilkan nominal transfer</span></div><span style="font-weight:800;">›</span></button>
         <div class="pay-panel" id="payPanel">
-          <div class="pay-hero-amount">
-            <div class="pay-amount-green" id="panelTotalText">Rp 50.000</div>
-          </div>
+          <div class="pay-hero-amount"><div class="pay-amount-green" id="panelTotalText">Rp 50.000</div></div>
           <div class="pay-line"><span>Metode Transfer</span><span class="mono">Transfer Bank BRI</span></div>
           <div class="pay-line"><span>ID Order</span><span class="mono" id="panelOrderIdText">Membuat...</span></div>
           <div class="pay-line"><span>No. Rekening</span><div style="display:flex;align-items:center;gap:6px;"><span class="mono" id="briRekText">725401027460534</span><button type="button" class="icon-btn" id="btnCopyRek">Salin</button></div></div>
@@ -159,18 +230,21 @@
       </div>
     </section>
   </div>
+
   <nav class="bottom-nav" aria-label="Navigasi Utama">
     <button type="button" class="nav-btn active" data-page="home"><span>🏠</span><span>Beranda</span></button>
     <button type="button" class="nav-btn" data-page="history"><span>🕒</span><span>Riwayat</span></button>
     <button type="button" class="nav-btn" data-page="printer"><span>🖨️</span><span>Printer</span></button>
     <button type="button" class="nav-btn" data-page="settings"><span>⚙️</span><span>Setelan</span></button>
   </nav>
-  <div class="modal" id="editModal"><div class="modal-card"><div style="font-weight:900;font-size:1rem;margin-bottom:10px;">Edit Struk</div><label class="field-lbl" for="fKategori">Kategori</label><select id="fKategori"><option value="TRANSFER">Transfer / E-wallet</option><option value="TOKEN">Token Listrik</option><option value="TAGIHAN">Tagihan PPOB</option></select><div class="two-col"><div><label class="field-lbl" for="fRef">No Ref</label><input id="fRef" /></div><div><label class="field-lbl" for="fBank">Tujuan / Layanan</label><input id="fBank" /></div></div><div class="two-col"><div><label class="field-lbl" for="fRek">Rek / IDPEL / Meter</label><input id="fRek" /></div><div><label class="field-lbl" for="fPenerima">Nama / Penerima</label><input id="fPenerima" /></div></div><div class="two-col"><div><label class="field-lbl" for="fJumlah">Jumlah / Tagihan (Rp)</label><input id="fJumlah" value="0" /></div><div><label class="field-lbl" for="fAdmin">Admin (Rp)</label><input id="fAdmin" value="0" /></div></div><div><label class="field-lbl" for="fToken">Token / Stroom (PLN)</label><input id="fToken" placeholder="Opsional" /></div><div class="btn-row"><button type="button" class="icon-btn" id="btnCancelEdit">Batal</button><button type="button" class="btn-indigo" id="btnSaveEdit">Simpan</button></div></div></div>
-  <div class="modal" id="adminModal"><div class="modal-card"><div style="font-weight:900;font-size:1rem;margin-bottom:8px;">Admin Toko</div><label class="field-lbl" for="adminInput">Nominal Admin (Rp)</label><input id="adminInput" inputmode="numeric" value="0" /><div class="btn-row"><button type="button" class="icon-btn" id="btnCancelAdmin">Batal</button><button type="button" class="btn-indigo" id="btnSaveAdmin">Simpan</button></div></div></div>
+
+  <div class="modal" id="editModal"><div class="modal-card"><div style="font-weight:800;font-size:0.96rem;margin-bottom:10px;">Edit Struk</div><label class="field-lbl" for="fKategori">Kategori</label><select id="fKategori"><option value="TRANSFER">Transfer / E-wallet</option><option value="TOKEN">Token Listrik</option><option value="TAGIHAN">Tagihan PPOB</option></select><div class="two-col"><div><label class="field-lbl" for="fRef">No Ref</label><input id="fRef" /></div><div><label class="field-lbl" for="fBank">Tujuan / Layanan</label><input id="fBank" /></div></div><div class="two-col"><div><label class="field-lbl" for="fRek">Rek / IDPEL / Meter</label><input id="fRek" /></div><div><label class="field-lbl" for="fPenerima">Nama / Penerima</label><input id="fPenerima" /></div></div><div class="two-col"><div><label class="field-lbl" for="fJumlah">Jumlah / Tagihan (Rp)</label><input id="fJumlah" value="0" /></div><div><label class="field-lbl" for="fAdmin">Admin (Rp)</label><input id="fAdmin" value="0" /></div></div><div><label class="field-lbl" for="fToken">Token / Stroom (PLN)</label><input id="fToken" placeholder="Opsional" /></div><div class="btn-row"><button type="button" class="icon-btn" id="btnCancelEdit">Batal</button><button type="button" class="btn-indigo" id="btnSaveEdit">Simpan</button></div></div></div>
+  <div class="modal" id="adminModal"><div class="modal-card"><div style="font-weight:800;font-size:0.96rem;margin-bottom:8px;">Admin Toko</div><label class="field-lbl" for="adminInput">Nominal Admin (Rp)</label><input id="adminInput" inputmode="numeric" value="0" /><div class="btn-row"><button type="button" class="icon-btn" id="btnCancelAdmin">Batal</button><button type="button" class="btn-indigo" id="btnSaveAdmin">Simpan</button></div></div></div>
 
   <script>
     const $ = (id) => document.getElementById(id);
     const HISTORY_KEY = "nitoprint_history_v2";
+    const FOOTER_KEY = "nitoprint_footer_note";
     const BRI_REK = "725401027460534";
     const BRI_AN = "Rizkya Nito Putra";
     const BASE_PRO_PRICE = 50000;
@@ -178,16 +252,25 @@
     const WA_PROOF = "6281372281312";
     const BANNER_API_URL = "./banners.json";
     const LICENSE_API_URL = "https://script.google.com/macros/s/AKfycbzktAbcju1O5vGltXwJfi7KjFx9w9DuJrwJ9MIYRjcbtpSs4uiU_kM9jf1nVF1VJgXuzw/exec";
+    const DEFAULT_FOOTER = "Simpan struk ini sebagai bukti pembayaran yang sah.";
 
     let btDevice = null, btChar = null, previousPage = "settings", ocrBusy = false, ocrCancelled = false;
     let lastOrderId = "", activeOrderCode = "", activeOrderTotal = BASE_PRO_PRICE, licenseSynced = false, orderTimer = null;
     let licenseState = { device_id: "", online_verified: false, is_pro: false, free_remaining: null, can_edit_brand: false, brand_name: "NitoPrint", expires_at: "" };
 
+    function getLocalFooterNote() {
+      const saved = localStorage.getItem(FOOTER_KEY);
+      return saved === null ? DEFAULT_FOOTER : saved;
+    }
+    function todayIso() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+    }
     function notifyMsg(msg) {
       if (window.NitoPrintNative && typeof window.NitoPrintNative.showToast === "function") window.NitoPrintNative.showToast(msg);
       else alert(msg);
     }
-    window.setOcrLoading = (show, title = "Menerima File...", sub = "Mendefinisikan & membaca isi struk...") => {
+    window.setOcrLoading = (show, title = "Menerima File...", sub = "Membaca isi struk...") => {
       const m = $("ocrLoadingModal"); if (!m) return;
       if (show) { ocrCancelled = false; $("ocrLoadingTitle").textContent = title; $("ocrLoadingSub").textContent = sub; m.classList.add("open"); }
       else m.classList.remove("open");
@@ -197,14 +280,16 @@
       if (window.NitoPrintNative && typeof window.NitoPrintNative.consumeSharedPayload === "function") window.NitoPrintNative.consumeSharedPayload();
     });
     function showPage(name) {
-      const map = { home: "pageHome", history: "pageHistory", printer: "pagePrinter", settings: "pageSettings", upgrade: "pageUpgrade" };
+      const map = { home: "pageHome", history: "pageHistory", printer: "pagePrinter", settings: "pageSettings", upgrade: "pageUpgrade", about: "pageAbout" };
       Object.values(map).forEach(id => $(id).classList.remove("active"));
       $(map[name] || "pageHome").classList.add("active");
-      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === name));
+      const navTarget = (name === "upgrade" || name === "about") ? "settings" : name;
+      document.querySelectorAll(".nav-btn").forEach(btn => btn.classList.toggle("active", btn.dataset.page === navTarget));
       window.scrollTo({ top: 0, behavior: "instant" });
     }
     document.querySelectorAll(".nav-btn").forEach(btn => btn.addEventListener("click", () => showPage(btn.dataset.page)));
     document.querySelectorAll("[data-back]").forEach(btn => btn.addEventListener("click", () => showPage(btn.dataset.back || "home")));
+
     function isOnlineNow() {
       if (typeof window.__NITO_ONLINE__ === "boolean") return window.__NITO_ONLINE__;
       if (window.NitoPrintNative && typeof window.NitoPrintNative.isOnline === "function") {
@@ -215,7 +300,6 @@
     function syncOnline(overrideState) {
       if (typeof overrideState === "boolean") window.__NITO_ONLINE__ = overrideState;
       const ok = isOnlineNow();
-      document.body.classList.toggle("is-offline", !ok);
       $("onlineBadge").classList.toggle("offline", !ok);
       $("onlineText").textContent = ok ? "Online" : "Offline";
       ["btnShareReceipt", "btnPrintReceipt", "btnTestPrint"].forEach((id) => $(id)?.classList.toggle("offline-locked", !ok));
@@ -232,9 +316,9 @@
       navigator.clipboard?.writeText(val);
     }
     function formatExpiryOneYear(expiresAt) {
-      if (expiresAt) return `Durasi 1 tahun • Berakhir ${expiresAt}`;
+      if (expiresAt) return `Berakhir ${expiresAt}`;
       const d = new Date(); d.setFullYear(d.getFullYear() + 1);
-      return `Durasi 1 tahun • Berakhir ${d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}`;
+      return `Berakhir ${d.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" })}`;
     }
     function computeCodeAndTotal(devId) {
       const s = String(devId || "WEB-MODE");
@@ -252,13 +336,13 @@
     function applyLicense() {
       const dev = getDeviceId();
       $("deviceIdText").textContent = dev; $("settingsDeviceId").textContent = dev;
-      const tag = $("planTag");
-      const btnPay = $("btnProceedPay");
+      const tag = $("planTag"), btnPay = $("btnProceedPay");
 
       if (!licenseSynced && licenseState.free_remaining === null) {
         tag.textContent = "MEMUAT..."; tag.classList.remove("pro");
         $("quotaText").textContent = "Menyinkronkan kuota...";
-        $("aboutStatusText").textContent = "Menyinkronkan status perangkat...";
+        $("aboutStatusText").textContent = "Menyinkronkan status...";
+        $("aboutPageStatus").textContent = "Status: Memuat...";
         renderReceipt();
         return;
       }
@@ -266,21 +350,22 @@
       if (licenseState.is_pro) {
         tag.textContent = "Premium"; tag.classList.add("pro");
         $("quotaText").textContent = "Kuota: Unlimited";
-        $("aboutStatusText").textContent = `Status ID Perangkat: Premium • ${formatExpiryOneYear(licenseState.expires_at)}`;
+        const expText = `Premium • ${formatExpiryOneYear(licenseState.expires_at)}`;
+        $("aboutStatusText").textContent = expText;
+        $("aboutPageStatus").textContent = `Status: ${expText}`;
         $("cfgStoreName").disabled = false;
         $("cfgStoreName").value = licenseState.brand_name || $("cfgStoreName").value || "NitoPrint";
         if (btnPay) {
           btnPay.disabled = true;
           btnPay.querySelector("strong").textContent = "Sudah Premium";
-          btnPay.querySelector("span").textContent = licenseState.expires_at
-            ? `Aktif s/d ${licenseState.expires_at}`
-            : "Lisensi Pro 1 tahun aktif";
+          btnPay.querySelector("span").textContent = formatExpiryOneYear(licenseState.expires_at);
         }
         $("payPanel").classList.remove("open");
       } else {
         tag.textContent = "TRIAL"; tag.classList.remove("pro");
         $("quotaText").textContent = `Sisa Kuota: ${rem}`;
-        $("aboutStatusText").textContent = `Status ID Perangkat: TRIAL (Sisa ${rem}x)`;
+        $("aboutStatusText").textContent = `TRIAL (Sisa ${rem}x)`;
+        $("aboutPageStatus").textContent = `Status: TRIAL (Sisa ${rem}x)`;
         $("cfgStoreName").disabled = !licenseState.can_edit_brand;
         $("cfgStoreName").value = "NitoPrint";
         if (btnPay) {
@@ -319,6 +404,7 @@
       $("printerBadge").textContent = connected ? "ON" : "OFF";
       $("printerBadge").classList.toggle("pro", Boolean(connected));
     };
+
     const digits = (v) => Number(String(v || "").replace(/\D+/g, "")) || 0;
     const fmtRp = (n) => "RP " + (Math.round(Number(n) || 0)).toLocaleString("id-ID");
 
@@ -334,13 +420,15 @@
       const jml = digits($("fJumlah").value);
       const adm = digits($("fAdmin").value);
       const total = jml + adm;
+      const footer = ($("cfgFooterNote").value ?? getLocalFooterNote()).trim();
       const now = new Date().toLocaleString("id-ID", { dateStyle: "short", timeStyle: "short" });
-      return { store, tid, cat, ref, bank, rek, penerima, token, jml, adm, total, now };
+      return { store, tid, cat, ref, bank, rek, penerima, token, jml, adm, total, footer, now, dateKey: todayIso() };
     }
     function buildReceiptHtml(snap) {
       const title = snap.cat === "TOKEN" ? "STRUK PEMBELIAN TOKEN LISTRIK" : snap.cat === "TAGIHAN" ? "STRUK PEMBAYARAN TAGIHAN" : "BUKTI TRANSAKSI";
-      const tokenBlock = (snap.cat === "TOKEN" && snap.token) ? `<div class="r-c r-b" style="margin-top:8px;">STROOM / TOKEN</div><div class="r-token">${snap.token}</div>` : "";
-      return `<div class="r-c r-b" style="font-size:14px;margin-bottom:4px;">${snap.store}</div><div class="r-dbl"></div><div class="r-c r-b">${title}</div><div class="r-dbl"></div><div class="r-c" style="margin:4px 0 6px;">${snap.now}</div><div class="r-row"><span>NO REF</span><span>:</span><span class="r-b">${snap.ref}</span></div><div class="r-row"><span>TUJUAN</span><span>:</span><span class="r-b">${snap.bank}</span></div><div class="r-row"><span>REK/ID</span><span>:</span><span class="r-b">${snap.rek}</span></div><div class="r-row"><span>PENERIMA</span><span>:</span><span class="r-b">${snap.penerima}</span></div>${tokenBlock}<div class="r-hr"></div><div class="r-row"><span>JUMLAH</span><span>:</span><span class="r-b">${fmtRp(snap.jml)}</span></div><div class="r-row"><span>ADMIN</span><span>:</span><span class="r-b">${fmtRp(snap.adm)}</span></div><div class="r-dbl"></div><div class="r-row"><span>TOTAL</span><span>:</span><span class="r-b">${fmtRp(snap.total)}</span></div><div class="r-dbl"></div><div class="r-c" style="margin-top:6px;">** TRANSAKSI BERHASIL **</div><div class="r-c r-b">TID: ${snap.tid}</div>`;
+      const tokenBlock = (snap.cat === "TOKEN" && snap.token) ? `<div class="r-c r-b" style="margin-top:6px;">STROOM / TOKEN</div><div class="r-token">${snap.token}</div>` : "";
+      const footerBlock = snap.footer ? `<div class="r-footer">${snap.footer.replace(/</g, "&lt;")}</div>` : "";
+      return `<div class="r-c r-b" style="font-size:13.5px;margin-bottom:3px;">${snap.store}</div><div class="r-dbl"></div><div class="r-c r-b">${title}</div><div class="r-dbl"></div><div class="r-c" style="margin:3px 0 5px;">${snap.now}</div><div class="r-row"><span>NO REF</span><span>:</span><span class="r-b">${snap.ref}</span></div><div class="r-row"><span>TUJUAN</span><span>:</span><span class="r-b">${snap.bank}</span></div><div class="r-row"><span>REK/ID</span><span>:</span><span class="r-b">${snap.rek}</span></div><div class="r-row"><span>PENERIMA</span><span>:</span><span class="r-b">${snap.penerima}</span></div>${tokenBlock}<div class="r-hr"></div><div class="r-row"><span>JUMLAH</span><span>:</span><span class="r-b">${fmtRp(snap.jml)}</span></div><div class="r-row"><span>ADMIN</span><span>:</span><span class="r-b">${fmtRp(snap.adm)}</span></div><div class="r-dbl"></div><div class="r-row"><span>TOTAL</span><span>:</span><span class="r-b">${fmtRp(snap.total)}</span></div><div class="r-dbl"></div><div class="r-c" style="margin-top:5px;">** TRANSAKSI BERHASIL **</div><div class="r-c r-b">TID: ${snap.tid}</div>${footerBlock}`;
     }
     function buildEscPosReceiptText(snap) {
       const title = snap.cat === "TOKEN" ? "STRUK PEMBELIAN TOKEN LISTRIK" : snap.cat === "TAGIHAN" ? "STRUK PEMBAYARAN TAGIHAN" : "BUKTI TRANSAKSI";
@@ -349,7 +437,9 @@
         snap.now, `NO REF   : ${snap.ref}`, `TUJUAN   : ${snap.bank}`, `REK/ID   : ${snap.rek}`, `PENERIMA : ${snap.penerima}`
       ];
       if (snap.cat === "TOKEN" && snap.token) lines.push("--------------------------------", "STROOM / TOKEN", snap.token);
-      lines.push("--------------------------------", `JUMLAH   : ${fmtRp(snap.jml)}`, `ADMIN    : ${fmtRp(snap.adm)}`, "================================", `TOTAL    : ${fmtRp(snap.total)}`, "================================", "** TRANSAKSI BERHASIL **", `TID: ${snap.tid}`, "\n\n");
+      lines.push("--------------------------------", `JUMLAH   : ${fmtRp(snap.jml)}`, `ADMIN    : ${fmtRp(snap.adm)}`, "================================", `TOTAL    : ${fmtRp(snap.total)}`, "================================", "** TRANSAKSI BERHASIL **", `TID: ${snap.tid}`);
+      if (snap.footer) lines.push("", snap.footer);
+      lines.push("\n\n");
       return lines.join("\n");
     }
     function renderReceipt() { $("receiptView").innerHTML = buildReceiptHtml(buildReceiptSnapshot()); }
@@ -396,10 +486,6 @@
         if (jumlah === null && /(rp\s*tag\s*pln|nominal|jumlah\s*transfer|jumlah)\b/i.test(line)) jumlah = parseRupiahValue(line) ?? parseRupiahValue(next);
         if (admin === null && /(admin\s*bank|biaya\s*admin|biaya\s*transfer|admin)\b/i.test(line)) admin = /gratis/i.test(line) || /gratis/i.test(next) ? 0 : (parseRupiahValue(line) ?? parseRupiahValue(next));
         if (total === null && /(total\s*bayar|total\s*transaksi|jumlah\s*total|total)\b/i.test(line)) total = parseRupiahValue(line) ?? parseRupiahValue(next);
-        if (!bank && /^(ke|tujuan|layanan)$/i.test(line) && next) {
-          const mb = `${next} ${next2}`.match(/(pln\s*pascabayar|bank\s*nagari|shopeepay|seabank|bank\s*bri|bri|mandiri|bca|bni)/i);
-          if (mb) bank = mb[1].replace(/^bank\s+/i, "").toUpperCase();
-        }
       }
       if (!bank && category === "TOKEN") bank = "PLN TOKEN";
       if (!bank && category === "TAGIHAN") bank = "PLN PASCABAYAR";
@@ -410,20 +496,38 @@
 
     function loadHistory() {
       let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {}
-      $("historyList").innerHTML = list.length
-        ? list.slice(0, 20).map((x, idx) => `<div class="history-card"><div class="history-head"><strong>${x.cat || "TRANSFER"} • ${x.penerima || "-"}</strong><span class="mono">${fmtRp(x.total || 0)}</span></div><div class="history-meta">Tujuan: <b>${x.bank || "-"}</b> | Rek/ID: <b>${x.rek || "-"}</b><br/>Ref: ${x.ref || "-"} | ${x.now || ""}</div><div class="btn-row"><button type="button" class="icon-btn" onclick="loadHistoryToHome(${idx})">Muat</button><button type="button" class="act-btn act-orange" style="padding:8px 10px;font-size:0.78rem;" onclick="reprintHistory(${idx})">Cetak Ulang</button></div></div>`).join("")
-        : `<div class="history-card" style="color:var(--muted);">Belum ada riwayat cetak.</div>`;
+      const filterDate = $("historyDateFilter").value || "";
+      const filtered = list.map((item, idx) => ({ item, idx })).filter(({ item }) => {
+        if (!filterDate) return true;
+        if (item.dateKey) return item.dateKey === filterDate;
+        return false;
+      });
+      const totalMutasi = filtered.reduce((sum, x) => sum + (Number(x.item.total) || 0), 0);
+      $("historyCountText").textContent = `${filtered.length} transaksi${filterDate ? " (" + filterDate + ")" : ""}`;
+      $("historyTotalText").textContent = fmtRp(totalMutasi);
+      $("historyList").innerHTML = filtered.length
+        ? filtered.slice(0, 50).map(({ item: x, idx }) => `<div class="history-card"><div class="history-head"><strong>${x.cat || "TRANSFER"} • ${x.penerima || "-"}</strong><span class="mono">${fmtRp(x.total || 0)}</span></div><div class="history-meta">${x.bank || "-"} | ${x.rek || "-"}<br/>Ref: ${x.ref || "-"} | ${x.now || ""}</div><div class="btn-row"><button type="button" class="icon-btn" onclick="loadHistoryToHome(${idx})">Muat</button><button type="button" class="act-btn act-orange" style="padding:7px 10px;font-size:0.76rem;" onclick="reprintHistory(${idx})">Cetak Ulang</button></div></div>`).join("")
+        : `<div class="history-card" style="color:var(--muted);text-align:center;">Tidak ada transaksi pada tanggal ini.</div>`;
     }
-    function pushHistory(snap) { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} list.unshift(snap); localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 30))); loadHistory(); }
-    function applySnapshotToInputs(snap) { $("fKategori").value = snap.cat || "TRANSFER"; $("fRef").value = snap.ref || ""; $("fBank").value = snap.bank || ""; $("fRek").value = snap.rek || ""; $("fPenerima").value = snap.penerima || ""; $("fJumlah").value = String(snap.jml || 0); $("fAdmin").value = String(snap.adm || 0); $("fToken").value = snap.token || ""; renderReceipt(); }
+    function pushHistory(snap) { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} list.unshift(snap); localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 100))); loadHistory(); }
+    function applySnapshotToInputs(snap) { $("fKategori").value = snap.cat || "TRANSFER"; $("fRef").value = snap.ref || ""; $("fBank").value = snap.bank || ""; $("fRek").value = snap.rek || ""; $("fPenerima").value = snap.penerima || ""; $("fJumlah").value = String(snap.jml || 0); $("fAdmin").value = String(snap.adm || 0); $("fToken").value = snap.token || ""; if (typeof snap.footer === "string") $("cfgFooterNote").value = snap.footer; renderReceipt(); }
     window.loadHistoryToHome = (idx) => { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} const snap = list[idx]; if (!snap) return; applySnapshotToInputs(snap); showPage("home"); };
     window.reprintHistory = async (idx) => { let list = []; try { list = JSON.parse(localStorage.getItem(HISTORY_KEY) || "[]"); } catch (_) {} const snap = list[idx]; if (!snap) return; if (!canRunOutput("mencetak ulang struk")) return; const ok = await sendRawText(buildEscPosReceiptText(snap)); if (ok) notifyMsg("Cetak ulang dikirim."); };
+
+    function openImagePicker() {
+      if (window.NitoPrintNative && typeof window.NitoPrintNative.openGallery === "function") {
+        window.NitoPrintNative.openGallery();
+        return;
+      }
+      $("fileInput").click();
+    }
 
     async function loadBanners() { try { const res = await fetch(BANNER_API_URL + "?t=" + Date.now(), { cache: "no-store" }); if (!res.ok) return; const data = await res.json(); const first = (Array.isArray(data) ? data : (data.banners || [])).find(b => b && b.image); if (!first) return; $("bannerImg").src = first.image; if (first.link) $("bannerLink").href = first.link; else $("bannerLink").removeAttribute("href"); $("bannerBox").classList.add("show"); } catch (_) {} }
     function canRunOutput(actionLabel) { if (!requireOnlineFor(actionLabel)) return false; const isNative = Boolean(window.NitoPrintNative && window.NitoPrintNative.isNativeApp && window.NitoPrintNative.isNativeApp()); if (!isNative) return true; if (licenseState.is_pro || Number(licenseState.free_remaining ?? 0) > 0) return true; previousPage = "home"; showPage("upgrade"); notifyMsg("Kuota TRIAL habis. Silakan upgrade ke Premium."); return false; }
     async function connectPrinter() { if (window.NitoPrintNative && typeof window.NitoPrintNative.checkPrinter === "function") { window.NitoPrintNative.checkPrinter(); return; } if (!navigator.bluetooth) return notifyMsg("Gunakan aplikasi Android untuk Bluetooth printer."); const dev = await navigator.bluetooth.requestDevice({ acceptAllDevices: true, optionalServices: ["000018f0-0000-1000-8000-00805f9b34fb", "0000ffe0-0000-1000-8000-00805f9b34fb"] }); const srv = await dev.gatt.connect(); for (const s of await srv.getPrimaryServices()) { const ch = (await s.getCharacteristics()).find(c => c.properties.write || c.properties.writeWithoutResponse); if (ch) { btDevice = dev; btChar = ch; break; } } window.onNativePrinterState(Boolean(btChar), dev.name); }
     async function sendRawText(text) { if (window.NitoPrintNative && typeof window.NitoPrintNative.printEscPosBase64 === "function") { const bytes = new TextEncoder().encode(text); let bin = ""; for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]); window.NitoPrintNative.printEscPosBase64(btoa(bin)); return true; } if (!btChar) await connectPrinter(); if (!btChar) return false; const bytes = new TextEncoder().encode(text); if (btChar.properties.writeWithoutResponse) await btChar.writeValueWithoutResponse(bytes); else await btChar.writeValue(bytes); return true; }
-    async function runOcrFromSource(srcUrl) { if (!srcUrl) return; ocrCancelled = false; ocrBusy = true; window.setOcrLoading(true, "Menerima File...", "Mendefinisikan jenis & membaca struk..."); try { const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = srcUrl; }); if (ocrCancelled) return; const scale = img.width < 1200 ? 1.5 : 1; const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); const out = await Tesseract.recognize(canvas, "ind+eng"); if (ocrCancelled) return; const parsed = parseReceiptText(out.data.text || ""); if (parsed.category) $("fKategori").value = parsed.category; if (parsed.ref) $("fRef").value = parsed.ref; if (parsed.bank) $("fBank").value = parsed.bank; if (parsed.rek) $("fRek").value = parsed.rek; if (parsed.penerima) $("fPenerima").value = parsed.penerima; if (parsed.jumlah !== null) $("fJumlah").value = String(parsed.jumlah); if (parsed.admin !== null) $("fAdmin").value = String(parsed.admin); if (parsed.token) $("fToken").value = parsed.token; renderReceipt(); showPage("home"); } catch (_) { renderReceipt(); } finally { ocrBusy = false; window.setOcrLoading(false); if (window.NitoPrintNative && typeof window.NitoPrintNative.consumeSharedPayload === "function") window.NitoPrintNative.consumeSharedPayload(); } }
+    async function runOcrFromSource(srcUrl) { if (!srcUrl) return; ocrCancelled = false; ocrBusy = true; window.setOcrLoading(true, "Menerima File...", "Membaca isi struk..."); try { const img = await new Promise((res, rej) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = rej; i.src = srcUrl; }); if (ocrCancelled) return; const scale = img.width < 1200 ? 1.5 : 1; const canvas = document.createElement("canvas"); canvas.width = Math.round(img.width * scale); canvas.height = Math.round(img.height * scale); canvas.getContext("2d").drawImage(img, 0, 0, canvas.width, canvas.height); const out = await Tesseract.recognize(canvas, "ind+eng"); if (ocrCancelled) return; const parsed = parseReceiptText(out.data.text || ""); if (parsed.category) $("fKategori").value = parsed.category; if (parsed.ref) $("fRef").value = parsed.ref; if (parsed.bank) $("fBank").value = parsed.bank; if (parsed.rek) $("fRek").value = parsed.rek; if (parsed.penerima) $("fPenerima").value = parsed.penerima; if (parsed.jumlah !== null) $("fJumlah").value = String(parsed.jumlah); if (parsed.admin !== null) $("fAdmin").value = String(parsed.admin); if (parsed.token) $("fToken").value = parsed.token; renderReceipt(); showPage("home"); } catch (_) { renderReceipt(); } finally { ocrBusy = false; window.setOcrLoading(false); if (window.NitoPrintNative && typeof window.NitoPrintNative.consumeSharedPayload === "function") window.NitoPrintNative.consumeSharedPayload(); } }
+
     const handleIncomingPayload = (payload) => { if (payload && payload.image) runOcrFromSource(payload.image); };
     window.onNitoPrintImageSelected = handleIncomingPayload; window.onNitoPrintShared = handleIncomingPayload;
     window.addEventListener("nitoprint-image-selected", (e) => handleIncomingPayload(e.detail));
@@ -432,21 +536,23 @@
     $("btnScanPrinter").addEventListener("click", () => connectPrinter().catch(e => notifyMsg(e.message)));
     $("btnDisconnectPrinter").addEventListener("click", () => { if (btDevice?.gatt?.connected) btDevice.gatt.disconnect(); btDevice = null; btChar = null; window.onNativePrinterState(false, ""); });
     $("btnTestPrint").addEventListener("click", async () => { if (!canRunOutput("tes print struk")) return; const ok = await sendRawText(`${($("cfgStoreName").value || "NitoPrint").trim()}\nTES PRINT BERHASIL\n\n\n`); if (ok) notifyMsg("Tes print dikirim."); });
-    $("btnSaveStoreCfg").addEventListener("click", () => { renderReceipt(); notifyMsg("Nama toko disimpan."); });
+    $("btnSaveStoreCfg").addEventListener("click", () => {
+      localStorage.setItem(FOOTER_KEY, $("cfgFooterNote").value);
+      renderReceipt();
+      notifyMsg("Pengaturan struk disimpan.");
+    });
     $("btnCopyIdHome").addEventListener("click", () => copyValue("ID Perangkat", getDeviceId()));
     $("btnCopyIdSettings").addEventListener("click", () => copyValue("ID Perangkat", getDeviceId()));
     $("btnHomeHelp").addEventListener("click", () => { if (!requireOnlineFor("membuka WhatsApp bantuan")) return; if (window.NitoPrintNative?.openHelpWhatsApp) { window.NitoPrintNative.openHelpWhatsApp(); return; } window.open(`https://wa.me/${WA_HELP}?text=${encodeURIComponent(`Halo admin NitoPrint, saya butuh bantuan. ID Perangkat: ${getDeviceId()}`)}`, "_blank", "noopener"); });
     $("btnOpenUpgradeFromHome").addEventListener("click", () => { previousPage = "home"; showPage("upgrade"); });
-    $("btnAboutApp").addEventListener("click", () => notifyMsg($("aboutStatusText").textContent));
+    $("btnAboutApp").addEventListener("click", () => showPage("about"));
 
     $("btnProceedPay").addEventListener("click", async () => {
       if (licenseState.is_pro) { notifyMsg("Perangkat ini sudah Premium."); return; }
       if (!requireOnlineFor("membuat order upgrade")) return;
       const dev = getDeviceId();
       const { code, total } = computeCodeAndTotal(dev);
-      activeOrderCode = code;
-      activeOrderTotal = total;
-      lastOrderId = "";
+      activeOrderCode = code; activeOrderTotal = total; lastOrderId = "";
       const formatted = "Rp " + total.toLocaleString("id-ID");
       $("panelOrderIdText").textContent = "Membuat...";
       $("panelTotalText").textContent = formatted;
@@ -454,9 +560,7 @@
       $("payPanel").classList.add("open");
 
       if (orderTimer) clearTimeout(orderTimer);
-      orderTimer = setTimeout(() => {
-        if (!lastOrderId) $("panelOrderIdText").textContent = "Cek koneksi / deploy";
-      }, 6000);
+      orderTimer = setTimeout(() => { if (!lastOrderId) $("panelOrderIdText").textContent = "Cek koneksi / deploy"; }, 6000);
 
       const payload = { action: "create_order", device_id: dev, account_ref: dev, unique_code: code, amount: total, bank: "BRI", account: BRI_REK };
       if (window.NitoPrintNative && typeof window.NitoPrintNative.createOrder === "function") {
@@ -464,10 +568,7 @@
         return;
       }
       if (LICENSE_API_URL) {
-        fetch(LICENSE_API_URL, {
-          method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8" },
-          body: JSON.stringify(payload)
-        }).catch(() => {});
+        fetch(LICENSE_API_URL, { method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain;charset=UTF-8" }, body: JSON.stringify(payload) }).catch(() => {});
       }
     });
 
@@ -482,9 +583,9 @@
       window.open(`https://wa.me/${WA_PROOF}?text=${encodeURIComponent(`Konfirmasi Upgrade NitoPrint Premium 1 Tahun\nID Perangkat: ${dev}\n${info}`)}`, "_blank", "noopener");
     });
 
-    $("btnHeroTransfer").addEventListener("click", () => $("fileInput").click());
-    $("btnCatToken").addEventListener("click", () => $("fileInput").click());
-    $("btnCatTagihan").addEventListener("click", () => $("fileInput").click());
+    $("btnHeroTransfer").addEventListener("click", openImagePicker);
+    $("btnCatToken").addEventListener("click", openImagePicker);
+    $("btnCatTagihan").addEventListener("click", openImagePicker);
     $("fileInput").addEventListener("change", async (e) => { const file = e.target.files?.[0]; if (!file) return; const url = URL.createObjectURL(file); await runOcrFromSource(url); URL.revokeObjectURL(url); e.target.value = ""; });
     $("btnEditReceipt").addEventListener("click", () => $("editModal").classList.add("open"));
     $("btnCancelEdit").addEventListener("click", () => $("editModal").classList.remove("open"));
@@ -494,8 +595,12 @@
     $("btnSaveAdmin").addEventListener("click", () => { $("fAdmin").value = String(digits($("adminInput").value)); renderReceipt(); $("adminModal").classList.remove("open"); });
     $("btnShareReceipt").addEventListener("click", () => { if (!canRunOutput("membagikan struk")) return; const snap = buildReceiptSnapshot(); pushHistory(snap); if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.(); notifyMsg("Struk siap dibagikan."); });
     $("btnPrintReceipt").addEventListener("click", async () => { if (!canRunOutput("mencetak struk")) return; const snap = buildReceiptSnapshot(); const ok = await sendRawText(buildEscPosReceiptText(snap)); if (ok) { pushHistory(snap); if (window.NitoPrintNative && !licenseState.is_pro) window.NitoPrintNative.consumeTrial?.(); } });
+    $("historyDateFilter").addEventListener("change", loadHistory);
+    $("btnHistoryAll").addEventListener("click", () => { $("historyDateFilter").value = ""; loadHistory(); });
     $("btnClearHistory").addEventListener("click", () => { localStorage.removeItem(HISTORY_KEY); loadHistory(); });
 
+    $("cfgFooterNote").value = getLocalFooterNote();
+    $("historyDateFilter").value = todayIso();
     window.addEventListener("online", () => syncOnline(true));
     window.addEventListener("offline", () => syncOnline(false));
     syncOnline(navigator.onLine !== false);
