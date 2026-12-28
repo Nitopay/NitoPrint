@@ -48,6 +48,7 @@
     .q-dot { width: 9px; height: 9px; border-radius: 50%; background: #10b981; }
     .quota-cta { border: none; border-radius: 999px; padding: 10px 16px; background: var(--indigo); color: #fff; font-size: 0.8rem; font-weight: 800; cursor: pointer; }
     .hero-upload { width: 100%; border: none; border-radius: 22px; padding: 18px; background: linear-gradient(135deg, #4f46e5, var(--indigo-2)); color: #fff; text-align: left; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 12px; box-shadow: 0 12px 24px rgba(67, 56, 202, 0.24); }
+    .hero-upload:disabled { background: linear-gradient(135deg, #059669, #047857); box-shadow: none; cursor: default; }
     .hero-upload strong { display: block; font-size: 1.06rem; font-weight: 900; }
     .hero-upload span { display: block; font-size: 0.8rem; color: #e0e7ff; margin-top: 3px; }
     .hero-badge { width: 48px; height: 48px; border-radius: 14px; background: rgba(255, 255, 255, 0.16); display: grid; place-items: center; font-size: 1.35rem; flex-shrink: 0; }
@@ -252,6 +253,8 @@
       const dev = getDeviceId();
       $("deviceIdText").textContent = dev; $("settingsDeviceId").textContent = dev;
       const tag = $("planTag");
+      const btnPay = $("btnProceedPay");
+
       if (!licenseSynced && licenseState.free_remaining === null) {
         tag.textContent = "MEMUAT..."; tag.classList.remove("pro");
         $("quotaText").textContent = "Menyinkronkan kuota...";
@@ -266,12 +269,25 @@
         $("aboutStatusText").textContent = `Status ID Perangkat: Premium • ${formatExpiryOneYear(licenseState.expires_at)}`;
         $("cfgStoreName").disabled = false;
         $("cfgStoreName").value = licenseState.brand_name || $("cfgStoreName").value || "NitoPrint";
+        if (btnPay) {
+          btnPay.disabled = true;
+          btnPay.querySelector("strong").textContent = "Sudah Premium";
+          btnPay.querySelector("span").textContent = licenseState.expires_at
+            ? `Aktif s/d ${licenseState.expires_at}`
+            : "Lisensi Pro 1 tahun aktif";
+        }
+        $("payPanel").classList.remove("open");
       } else {
         tag.textContent = "TRIAL"; tag.classList.remove("pro");
         $("quotaText").textContent = `Sisa Kuota: ${rem}`;
         $("aboutStatusText").textContent = `Status ID Perangkat: TRIAL (Sisa ${rem}x)`;
         $("cfgStoreName").disabled = !licenseState.can_edit_brand;
         $("cfgStoreName").value = "NitoPrint";
+        if (btnPay) {
+          btnPay.disabled = false;
+          btnPay.querySelector("strong").textContent = "Bayar";
+          btnPay.querySelector("span").textContent = "Buat pesanan & tampilkan nominal transfer";
+        }
       }
       renderReceipt();
     }
@@ -424,6 +440,7 @@
     $("btnAboutApp").addEventListener("click", () => notifyMsg($("aboutStatusText").textContent));
 
     $("btnProceedPay").addEventListener("click", async () => {
+      if (licenseState.is_pro) { notifyMsg("Perangkat ini sudah Premium."); return; }
       if (!requireOnlineFor("membuat order upgrade")) return;
       const dev = getDeviceId();
       const { code, total } = computeCodeAndTotal(dev);
