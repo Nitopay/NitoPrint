@@ -1,17 +1,20 @@
 [
   {
-    "image": "./banner-1.jpg?v=20",
-    "alt": "Cetak struk PPOB cepat dan praktis di Nito Print",
-    "link": ""
+    "image": "./banner-1.jpeg",
+    "alt": "Banner 1",
+    "title": "Cetak struk PPOB cepat & praktis di Nito Print",
+    "sub": "Transfer, Token PLN & Tagihan"
   },
   {
-    "image": "./banner-2.jpg?v=20",
-    "alt": "Aktivasi NitoPrint Pro 1 Tahun Unlimited",
-    "link": ""
+    "image": "./banner-2.jpeg",
+    "alt": "Banner 2",
+    "title": "Aktivasi NitoPrint Pro",
+    "sub": "Cetak Unlimited 1 Tahun"
   },
   {
-    "image": "./banner-3.jpg?v=20",
-    "alt": "Dukungan OCR Transfer, Token PLN, dan Tagihan Listrik",
-    "link": ""
+    "image": "./banner-3.jpeg",
+    "alt": "Banner 3",
+    "title": "OCR Otomatis per Kategori",
+    "sub": "Rapi & siap dibagikan"
   }
 ]
