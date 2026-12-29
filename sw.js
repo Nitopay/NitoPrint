@@ -1,10 +1,10 @@
-const CACHE_NAME = "nitoprint-v14";
+const CACHE_NAME = "nitoprint-v20";
 const SHARED_CACHE = "nitoprint-shared";
 const CORE_ASSETS = [
   "./",
   "./index.html",
   "./manifest.json",
-  "./Logo.png?v=14"
+  "./Logo.png?v=20"
 ];
 
 self.addEventListener("install", (event) => {
