@@ -49,7 +49,7 @@
       flex: 1;
       display: flex;
       align-items: center;
-      height: 42px;
+      height: 44px;
       overflow: hidden;
     }
     .header-logo-wrap img {
@@ -94,6 +94,7 @@
       background: linear-gradient(180deg, #fffdf6 0%, #fbf3d5 100%);
       border: 1px solid #e9cf7b;
       border-radius: 16px;
+      box-shadow: 0 2px 10px rgba(180, 130, 15, 0.08);
     }
 
     .pro-badge {
@@ -104,27 +105,36 @@
       padding: 5px 10px;
       font-size: 11px;
       font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .banner-wrap {
+      margin-left: -12px;
+      margin-right: -12px;
     }
 
     .banner-track {
       display: flex;
-      gap: 10px;
+      gap: 12px;
       overflow-x: auto;
       scroll-snap-type: x mandatory;
       scroll-behavior: smooth;
       scrollbar-width: none;
+      padding: 2px 20px 4px;
     }
     .banner-track::-webkit-scrollbar { display: none; }
 
     .banner-slide {
-      flex: 0 0 100%;
+      flex: 0 0 88%;
       scroll-snap-align: center;
-      height: 152px;
-      border-radius: 18px;
+      height: 162px;
+      border-radius: 20px;
       overflow: hidden;
       position: relative;
       background: linear-gradient(135deg, #4f67f2 0%, #7d6ef7 100%);
-      box-shadow: 0 8px 20px rgba(79, 103, 242, 0.16);
+      box-shadow: 0 10px 22px rgba(79, 103, 242, 0.16);
     }
     .banner-slide img {
       position: relative;
@@ -150,10 +160,10 @@
       background: #ffffff;
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 14px 15px;
+      padding: 14px 16px;
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 14px;
       text-align: left;
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
       transition: transform 0.12s ease;
@@ -250,7 +260,7 @@
   <!-- HEADER -->
   <header id="mainHeader" class="header-bar">
     <div class="header-logo-wrap">
-      <img src="Logo.png?v=23" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+      <img src="./Logo.png?v=24" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
       <span id="logoFallback" style="display:none; font-size:20px; font-weight:800; color:#0f172a;">NitoPrint</span>
     </div>
 
@@ -268,30 +278,30 @@
     </div>
   </header>
 
-  <main class="max-w-md mx-auto px-3 pt-1.5 pb-3 space-y-2.5">
+  <main class="max-w-md mx-auto px-3 pt-1.5 pb-3 space-y-3">
 
     <!-- ==================== BERANDA ==================== -->
-    <section id="tab-home" class="tab-page active space-y-2.5">
+    <section id="tab-home" class="tab-page active space-y-3">
 
       <!-- ID Perangkat -->
-      <div class="card px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <div class="card px-4 py-3 flex items-center justify-between gap-2">
         <div class="min-w-0">
           <div class="text-[10px] font-bold tracking-wider uppercase text-slate-500">ID Perangkat</div>
-          <div id="deviceIdText" class="text-[13px] font-extrabold text-slate-900 truncate">Memuat...</div>
+          <div id="deviceIdText" class="text-[13.5px] font-extrabold text-slate-900 truncate">Memuat...</div>
         </div>
-        <button onclick="copyDeviceId()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
+        <button onclick="copyDeviceId()" class="px-3.5 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">
           Salin
         </button>
       </div>
 
-      <!-- Banner Carousel (5 detik) -->
-      <div class="space-y-1.5">
+      <!-- Banner Carousel (5 detik, mengintip kiri/kanan) -->
+      <div class="banner-wrap space-y-2">
         <div id="bannerTrack" class="banner-track" onscroll="syncBannerDots()"></div>
         <div id="bannerDots" class="flex items-center justify-center gap-1.5"></div>
       </div>
 
-      <!-- Status TRIAL / PRO (Upgrade Pro aktif & membuka laman pembayaran) -->
-      <div id="trialRow" class="card px-3.5 py-2.5 flex items-center justify-between gap-2">
+      <!-- Status TRIAL / PRO -->
+      <div id="trialRow" class="card px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span id="tierBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-800 shrink-0">TRIAL</span>
           <span id="quotaText" class="text-xs font-bold text-slate-800 truncate">Kuota: Sisa 5x</span>
@@ -301,9 +311,9 @@
         </button>
       </div>
 
-      <div id="proRow" class="pro-card px-3.5 py-2.5 hidden flex items-center justify-between gap-2">
+      <div id="proRow" class="pro-card px-4 py-3 hidden flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-[13px] font-extrabold text-slate-900 flex items-center gap-1.5">
+          <div class="text-[13.5px] font-extrabold text-slate-900 flex items-center gap-1.5">
             <span>Status: Akun PRO Aktif</span>
             <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-[10px]">&#10003;</span>
           </div>
@@ -313,38 +323,38 @@
       </div>
 
       <!-- 3 Tombol Kategori -->
-      <div class="space-y-2">
+      <div class="space-y-2.5">
         <button type="button" onclick="openCategoryPreview('transfer', true)" class="menu-tile">
-          <div class="w-11 h-11 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[14px] font-extrabold text-slate-900">Cetak Struk Transfer</div>
-            <div class="text-[11px] text-slate-500">Langsung pilih gambar dari galeri</div>
+            <div class="text-[14.5px] font-extrabold text-slate-900">Cetak Struk Transfer</div>
+            <div class="text-[11.5px] text-slate-500">Langsung pilih gambar dari galeri</div>
           </div>
-          <span class="text-slate-400 text-lg font-bold">&rsaquo;</span>
+          <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
 
         <button type="button" onclick="openCategoryPreview('token_pln', false)" class="menu-tile">
-          <div class="w-11 h-11 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
+          <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[14px] font-extrabold text-slate-900">Token PLN</div>
-            <div class="text-[11px] text-slate-500">Cetak struk token listrik prabayar</div>
+            <div class="text-[14.5px] font-extrabold text-slate-900">Token PLN</div>
+            <div class="text-[11.5px] text-slate-500">Cetak struk token listrik prabayar</div>
           </div>
-          <span class="text-slate-400 text-lg font-bold">&rsaquo;</span>
+          <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
 
         <button type="button" onclick="openCategoryPreview('tagihan_listrik', false)" class="menu-tile">
-          <div class="w-11 h-11 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
+          <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 flex items-center justify-center shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
           </div>
           <div class="min-w-0 flex-1">
-            <div class="text-[14px] font-extrabold text-slate-900">Tagihan / PPOB</div>
-            <div class="text-[11px] text-slate-500">Cetak struk tagihan & layanan PPOB</div>
+            <div class="text-[14.5px] font-extrabold text-slate-900">Tagihan / PPOB</div>
+            <div class="text-[11.5px] text-slate-500">Cetak struk tagihan & layanan PPOB</div>
           </div>
-          <span class="text-slate-400 text-lg font-bold">&rsaquo;</span>
+          <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
       </div>
     </section>
@@ -430,7 +440,7 @@
       <div id="printerDeviceList" class="space-y-2"></div>
     </section>
 
-    <!-- ==================== SETELAN (Minimalis & Presisi) ==================== -->
+    <!-- ==================== SETELAN ==================== -->
     <section id="tab-settings" class="tab-page space-y-2.5">
       <div class="card px-4 py-3 flex items-center justify-between gap-3">
         <div class="min-w-0">
@@ -540,7 +550,7 @@
 
   <div id="aboutModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-5 text-center space-y-3">
-      <img src="Logo.png?v=23" alt="NitoPrint" class="h-12 mx-auto object-contain" />
+      <img src="./Logo.png?v=24" alt="NitoPrint" class="h-12 mx-auto object-contain" />
       <p class="text-xs text-slate-600">Aplikasi cetak struk thermal Bluetooth untuk transaksi PPOB dan bukti transfer.</p>
       <div id="aboutStatusText" class="text-[11px] font-bold text-slate-800 bg-slate-100 rounded-lg py-2 px-3">Status ID Perangkat: TRIAL</div>
       <button onclick="closeModal('aboutModal')" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tutup</button>
@@ -654,25 +664,28 @@
     function syncBannerDots() {
       const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide');
       if (!slides.length) return;
-      const step = (slides[0].clientWidth || track.clientWidth) + 10;
+      const step = (slides[0].clientWidth || track.clientWidth) + 12;
       bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, step)), 0), slides.length - 1);
       slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-2 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-2 bg-slate-300'); });
     }
     async function loadBannersFromJson() {
       const track = document.getElementById('bannerTrack');
       let items = [
-        { image: './banner-1.jpg?v=23', title: 'Dukungan OCR Transfer, Token PLN, dan Tagihan Listrik', sub: 'Cetak struk thermal Bluetooth' },
-        { image: './banner-2.jpg?v=23', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' },
-        { image: './banner-3.jpg?v=23', title: 'Format Struk Presisi per Kategori', sub: 'Rapi & siap dibagikan' }
+        { image: './banner-1.jpeg?v=24', title: 'Cetak struk PPOB cepat & praktis di Nito Print', sub: 'Transfer, Token PLN & Tagihan' },
+        { image: './banner-2.jpeg?v=24', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' },
+        { image: './banner-3.jpeg?v=24', title: 'OCR Otomatis per Kategori', sub: 'Rapi & siap dibagikan' }
       ];
       try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) items = j; } } catch (_) {}
-      track.innerHTML = items.map(it => `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold leading-snug">${it.title || it.alt || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${it.image}" alt="${it.alt || 'Banner'}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`).join('');
+      track.innerHTML = items.map(it => {
+        const src = String(it.image || '').includes('?') ? it.image : `${it.image}?v=24`;
+        return `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold leading-snug">${it.title || it.alt || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${src}" alt="${it.alt || 'Banner'}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`;
+      }).join('');
       renderBannerDots(items.length);
       clearInterval(bannerTimer);
       bannerTimer = setInterval(() => {
         const slides = track.querySelectorAll('.banner-slide'); if (slides.length <= 1) return;
         bannerIdx = (bannerIdx + 1) % slides.length;
-        track.scrollTo({ left: bannerIdx * ((slides[0].clientWidth || track.clientWidth) + 10), behavior: 'smooth' });
+        track.scrollTo({ left: bannerIdx * ((slides[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' });
         syncBannerDots();
       }, 5000);
     }
@@ -814,6 +827,10 @@
       document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected;
       document.getElementById('btnTestPrint').disabled = !state.printerConnected;
     };
+
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.register('./sw.js?v=24').catch(() => {});
+    }
 
     document.getElementById('inputBrand').value = state.brand;
     document.getElementById('inputFooter').value = state.footer;
