@@ -96,9 +96,35 @@
       box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
     }
 
+    .banner-track {
+      display: flex;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      scroll-behavior: smooth;
+      scrollbar-width: none;
+      border-radius: 14px;
+    }
+    .banner-track::-webkit-scrollbar { display: none; }
+
+    .banner-slide {
+      flex: 0 0 100%;
+      scroll-snap-align: start;
+      border-radius: 14px;
+      min-height: 132px;
+      overflow: hidden;
+      position: relative;
+      background: linear-gradient(135deg, #0284c7 0%, #4f46e5 100%);
+    }
+    .banner-slide img {
+      width: 100%;
+      height: 132px;
+      object-fit: cover;
+      display: block;
+    }
+
     .receipt-scroll-box {
-      max-height: 500px;
-      min-height: 360px;
+      max-height: 460px;
+      min-height: 320px;
       overflow-y: auto;
       padding: 16px 10px;
       background-color: #eef2f6;
@@ -213,6 +239,28 @@
     }
     #ocrOverlay.show { display: flex; }
 
+    #webToast {
+      position: fixed;
+      left: 50%;
+      bottom: 80px;
+      transform: translateX(-50%) translateY(10px);
+      background: rgba(15, 23, 42, 0.92);
+      color: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 8px 14px;
+      border-radius: 9999px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 100;
+      white-space: nowrap;
+    }
+    #webToast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
     @keyframes spinOnce {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -247,6 +295,12 @@
 
     <!-- ==================== TAB: BERANDA ==================== -->
     <section id="tab-home" class="tab-page active space-y-2.5">
+
+      <!-- Banner Carousel Dinamis (banners.json) -->
+      <div class="space-y-1.5">
+        <div id="bannerTrack" class="banner-track card" onscroll="syncBannerDots()"></div>
+        <div id="bannerDots" class="flex justify-center gap-1.5"></div>
+      </div>
 
       <!-- Kartu Akun, Kuota TRIAL 5x / PREMIUM Unlimited 1 Tahun & ID Perangkat -->
       <div class="card px-3 py-2.5 space-y-2">
@@ -570,6 +624,30 @@
     </div>
   </div>
 
+  <!-- MODAL UPGRADE PRO -->
+  <div id="upgradeModal" class="modal-backdrop">
+    <div class="card w-full max-w-sm p-4 space-y-3">
+      <div class="text-sm font-extrabold text-slate-900">Upgrade NitoPrint Pro</div>
+      <p id="upgradeModalDesc" class="text-xs text-slate-600 leading-relaxed"></p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('upgradeModal')" class="py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Tutup</button>
+        <button onclick="copyUpgradeInfo()" class="py-2 rounded-lg brand-grad text-white text-xs font-bold">Salin Info</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL KONFIRMASI HAPUS RIWAYAT -->
+  <div id="confirmClearHistoryModal" class="modal-backdrop">
+    <div class="card w-full max-w-sm p-4 space-y-3">
+      <div class="text-sm font-extrabold text-slate-900">Hapus Riwayat</div>
+      <p class="text-xs text-slate-600">Yakin ingin menghapus semua riwayat transaksi tersimpan?</p>
+      <div class="grid grid-cols-2 gap-2">
+        <button onclick="closeModal('confirmClearHistoryModal')" class="py-2 rounded-lg bg-slate-100 text-slate-700 text-xs font-bold">Batal</button>
+        <button onclick="confirmClearHistoryNow()" class="py-2 rounded-lg bg-rose-600 text-white text-xs font-bold">Ya, Hapus</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL TENTANG -->
   <div id="aboutModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-5 text-center space-y-3">
@@ -594,11 +672,18 @@
     </div>
   </div>
 
+  <div id="webToast"></div>
+
   <script>
     const KEY_HISTORY = 'nitoprint_history_v2';
     const KEY_FOOTER = 'nitoprint_footer_note';
     const KEY_BRAND = 'nitoprint_brand_name';
     const TRIAL_MAX_UI = 5;
+
+    let bannerIdx = 0;
+    let bannerTimer = null;
+    let bannerResumeTimer = null;
+    let lastUpgradeCopyText = '';
 
     function defaultReceipt() {
       return {
@@ -612,7 +697,7 @@
       };
     }
 
-    let state = {
+    const state = {
       online: true,
       deviceId: 'Menunggu ID...',
       isPro: false,
@@ -689,11 +774,19 @@
         }));
         return;
       }
-      alert(
+      lastUpgradeCopyText =
         `Upgrade NitoPrint Pro (Unlimited 1 Tahun)\n` +
         `ID Perangkat: ${state.deviceId}\n` +
-        `Transfer ke BRI 725401027460534 sebesar Rp ${fmtRp(total)} (kode unik ${code}).`
-      );
+        `Transfer ke BRI 725401027460534 sebesar Rp ${fmtRp(total)} (kode unik ${code}).`;
+      document.getElementById('upgradeModalDesc').textContent = lastUpgradeCopyText;
+      document.getElementById('upgradeModal').classList.add('open');
+    }
+
+    function copyUpgradeInfo() {
+      if (!lastUpgradeCopyText) return;
+      navigator.clipboard?.writeText(lastUpgradeCopyText).catch(() => {});
+      closeModal('upgradeModal');
+      toast('Info transfer disalin');
     }
 
     window.onNativeOrderResult = function(res) {
@@ -716,6 +809,82 @@
       return Number(n || 0).toLocaleString('id-ID');
     }
 
+    /* ============== BANNER CAROUSEL ============== */
+    function renderBannerDots(count) {
+      const wrap = document.getElementById('bannerDots');
+      if (!wrap) return;
+      wrap.innerHTML = Array.from({ length: count }, (_, i) =>
+        `<span id="dot${i}" class="w-2 h-2 rounded-full ${i === 0 ? 'bg-blue-600' : 'bg-slate-300'}"></span>`
+      ).join('');
+    }
+
+    function syncBannerDots() {
+      const track = document.getElementById('bannerTrack');
+      if (!track) return;
+      const slides = track.querySelectorAll('.banner-slide');
+      if (!slides.length) return;
+      const active = Math.round(track.scrollLeft / Math.max(1, track.clientWidth));
+      bannerIdx = Math.min(Math.max(active, 0), slides.length - 1);
+      slides.forEach((_, i) => {
+        const dot = document.getElementById(`dot${i}`);
+        if (dot) dot.className = 'w-2 h-2 rounded-full ' + (i === bannerIdx ? 'bg-blue-600' : 'bg-slate-300');
+      });
+    }
+
+    function stopBannerAutoSlide() {
+      if (bannerTimer) {
+        clearInterval(bannerTimer);
+        bannerTimer = null;
+      }
+    }
+
+    function startBannerAutoSlide() {
+      const track = document.getElementById('bannerTrack');
+      if (!track) return;
+      stopBannerAutoSlide();
+      bannerTimer = setInterval(() => {
+        const slides = track.querySelectorAll('.banner-slide');
+        if (slides.length <= 1) return;
+        bannerIdx = (bannerIdx + 1) % slides.length;
+        track.scrollTo({ left: bannerIdx * track.clientWidth, behavior: 'smooth' });
+        syncBannerDots();
+      }, 3500);
+    }
+
+    async function loadBannersFromJson() {
+      const track = document.getElementById('bannerTrack');
+      if (!track) return;
+
+      const fallback = [
+        { image: './banner-1.jpg?v=20', alt: 'Banner NitoPrint 1', link: '' },
+        { image: './banner-2.jpg?v=20', alt: 'Banner NitoPrint 2', link: '' },
+        { image: './banner-3.jpg?v=20', alt: 'Banner NitoPrint 3', link: '' }
+      ];
+
+      let items = fallback;
+      try {
+        const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const json = await res.json();
+          if (Array.isArray(json) && json.length) items = json;
+        }
+      } catch (_) {}
+
+      track.innerHTML = items.map(item => {
+        const imgHtml = `<img src="${item.image}" alt="${item.alt || 'Banner'}" onerror="this.style.display='none'" />`;
+        const inner = item.link
+          ? `<a href="${item.link}" target="_blank" rel="noopener" class="block w-full h-full">${imgHtml}</a>`
+          : imgHtml;
+        return `<div class="banner-slide">${inner}</div>`;
+      }).join('');
+
+      renderBannerDots(items.length);
+      bannerIdx = 0;
+      track.scrollLeft = 0;
+      startBannerAutoSlide();
+    }
+
+    /* ============== STRUK ============== */
     function buildReceiptPlainText(r) {
       const item = r || state.receipt;
       const total = Number(item.amount || 0) + Number(item.admin || 0);
@@ -761,15 +930,15 @@
       renderReceipt();
     }
 
-    function refreshAppAndReset() {
+    async function refreshAppAndReset() {
       const icon = document.getElementById('refreshIcon');
       if (icon) icon.classList.add('spin-now');
       resetReceipt();
-      toast('Memperbarui tampilan & mereset struk...');
+      await loadBannersFromJson();
+      toast('Beranda & banner diperbarui');
       setTimeout(() => {
-        const cleanUrl = window.location.origin + window.location.pathname;
-        window.location.replace(`${cleanUrl}?v=${Date.now()}`);
-      }, 300);
+        if (icon) icon.classList.remove('spin-now');
+      }, 600);
     }
 
     function switchTab(tab) {
@@ -836,7 +1005,7 @@
       if (window.NitoPrintNative?.copyText) {
         window.NitoPrintNative.copyText('ID Perangkat', id);
       } else {
-        navigator.clipboard?.writeText(id);
+        navigator.clipboard?.writeText(id).catch(() => {});
         toast('ID Perangkat disalin');
       }
     }
@@ -930,8 +1099,12 @@
     }
 
     function clearAllHistory() {
-      if (!confirm('Hapus semua riwayat transaksi?')) return;
+      document.getElementById('confirmClearHistoryModal').classList.add('open');
+    }
+
+    function confirmClearHistoryNow() {
       localStorage.removeItem(KEY_HISTORY);
+      closeModal('confirmClearHistoryModal');
       renderHistory();
       toast('Riwayat dihapus');
     }
@@ -1148,7 +1321,14 @@
     function toast(msg) {
       if (window.NitoPrintNative?.showToast) {
         window.NitoPrintNative.showToast(msg);
+        return;
       }
+      const el = document.getElementById('webToast');
+      if (!el) return;
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(window.__webToastTimer);
+      window.__webToastTimer = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     window.setNitoOnlineState = function(online) {
@@ -1207,6 +1387,15 @@
       renderPrinterDevices();
     };
 
+    const bannerTrackEl = document.getElementById('bannerTrack');
+    if (bannerTrackEl) {
+      bannerTrackEl.addEventListener('touchstart', stopBannerAutoSlide, { passive: true });
+      bannerTrackEl.addEventListener('touchend', () => {
+        clearTimeout(bannerResumeTimer);
+        bannerResumeTimer = setTimeout(startBannerAutoSlide, 4000);
+      }, { passive: true });
+    }
+
     // Init
     document.getElementById('inputBrand').value = state.brand;
     document.getElementById('inputFooter').value = state.footer;
@@ -1215,6 +1404,7 @@
     applyAccountUI();
     renderReceipt();
     renderPrinterDevices();
+    loadBannersFromJson();
 
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.register('./sw.js').catch(() => {});
