@@ -2,6 +2,8 @@ const CACHE_NAME = 'nitoprint-v20';
 const CORE_ASSETS = [
   './',
   './index.html',
+  './preview-struk.html',
+  './banners.json',
   './manifest.json',
   './Logo.png',
   './banner-1.jpg',
@@ -37,7 +39,6 @@ self.addEventListener('fetch', (event) => {
   const isBannerConfig = url.pathname.endsWith('/banners.json') || url.pathname === 'banners.json';
   const isBannerImage = /\/banner-\d+\.(png|jpg|jpeg|webp)$/i.test(url.pathname);
 
-  // Network-first untuk banners.json dan gambar banner agar perubahan cepat masuk
   if (isBannerConfig || isBannerImage) {
     event.respondWith(
       fetch(req, { cache: 'no-store' })
@@ -53,7 +54,6 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Cache-first untuk aset inti aplikasi
   event.respondWith(
     caches.match(req).then((cached) => {
       if (cached) return cached;
