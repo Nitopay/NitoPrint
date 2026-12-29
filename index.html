@@ -11,38 +11,33 @@
     body {
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: #f4f5f9;
-      background-image: radial-gradient(#cbd5e1 1.25px, transparent 1.25px);
+      background-color: #f4f6fa;
+      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
       background-size: 16px 16px;
       color: #0f172a;
       min-height: 100vh;
-      padding-bottom: 92px;
+      padding-bottom: 94px;
     }
 
     .top-bar {
       position: sticky; top: 0; z-index: 30;
-      background: #ffffff; border-bottom: 1px solid #e2e8f0;
-      padding: 12px 14px; display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid #e2e8f0;
+      padding: 12px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
 
-    .pill-row {
-      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; padding: 12px 14px 6px;
-    }
-    .pill-row::-webkit-scrollbar { display: none; }
-
-    .style-pill {
-      flex: 0 0 auto; padding: 10px 18px; border-radius: 9999px;
-      font-size: 13px; font-weight: 700; background: #ffffff; color: #334155;
-      border: 1px solid #e2e8f0; box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
-    }
-    .style-pill.active { background: #4f46e5; color: #ffffff; border-color: #4f46e5; }
-
-    .paper-wrap { padding: 8px 16px 12px; }
+    .paper-wrap { padding: 18px 16px 14px; }
 
     .paper {
-      position: relative; background: #ffffff;
+      position: relative;
+      background: #ffffff;
       font-family: "Courier New", Courier, monospace;
-      padding: 24px 18px 26px; font-size: 12.5px; line-height: 1.55;
+      padding: 24px 18px 26px;
+      font-size: 12.5px;
+      line-height: 1.55;
+      border-radius: 4px;
       box-shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
     }
     .paper::before, .paper::after {
@@ -63,8 +58,10 @@
 
     .action-dock {
       position: fixed; left: 0; right: 0; bottom: 0;
-      background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(8px);
-      border-top: 1px solid #e2e8f0; padding: 10px 14px;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid #e2e8f0;
+      padding: 10px 14px;
       display: grid; grid-template-columns: 54px 1fr 1.35fr; gap: 10px; z-index: 40;
     }
 
@@ -88,11 +85,11 @@
       <button onclick="goBackHome()" class="w-10 h-10 rounded-xl bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
       <h1 id="pageTitle" class="text-lg font-extrabold text-slate-900 truncate">Preview Struk</h1>
     </div>
-    <button onclick="pickImage()" class="px-3 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">Pilih Foto</button>
+    <button onclick="pickImage()" class="px-3.5 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">
+      Scan Gambar
+    </button>
     <input id="ocrFile" type="file" accept="image/*" class="hidden" onchange="handleOcrFile(event)" />
   </header>
-
-  <div id="stylePills" class="pill-row"></div>
 
   <div class="paper-wrap">
     <div id="paperBody" class="paper"></div>
@@ -108,16 +105,11 @@
     <button id="connectOrPrintBtn" onclick="connectOrPrint()" class="rounded-2xl bg-amber-500 text-white font-extrabold text-sm tracking-wide shadow-sm">HUBUNGKAN</button>
   </div>
 
+  <!-- Modal Edit Sesuai Kategori -->
   <div id="editModal" class="modal-bg">
     <div class="bg-white rounded-2xl w-full max-w-sm p-4 space-y-2.5 border border-slate-200">
-      <div class="text-sm font-extrabold text-slate-900">Edit Data Struk</div>
-      <input id="fBrand" type="text" placeholder="Nama Toko / Brand" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fRef" type="text" placeholder="No. Ref / ID Pelanggan" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fTarget" type="text" placeholder="Bank / No. Meter / Layanan" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fName" type="text" placeholder="Nama Pelanggan / Penerima" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fToken" type="text" placeholder="Kode Token PLN (khusus Token)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fAmount" type="number" placeholder="Nominal / Tagihan (Rp)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
-      <input id="fAdmin" type="number" placeholder="Admin (Rp)" class="w-full rounded-lg border border-slate-300 px-3 py-2 text-xs" />
+      <div id="editModalTitle" class="text-sm font-extrabold text-slate-900">Edit Data Struk</div>
+      <div id="editFields" class="space-y-2 text-xs"></div>
       <div class="grid grid-cols-2 gap-2 pt-1">
         <button onclick="closeEditor()" class="py-2 rounded-lg bg-slate-100 text-xs font-bold">Batal</button>
         <button onclick="saveEditor()" class="py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold">Simpan</button>
@@ -128,7 +120,7 @@
   <div id="ocrBusy">
     <div class="bg-white rounded-2xl px-6 py-4 text-center space-y-2">
       <div class="w-7 h-7 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
-      <div class="text-xs font-extrabold text-slate-800">Membaca gambar OCR...</div>
+      <div id="ocrStatusText" class="text-xs font-extrabold text-slate-800">Membaca gambar OCR...</div>
     </div>
   </div>
 
@@ -136,14 +128,13 @@
     const params = new URLSearchParams(location.search);
     const category = (params.get('cat') || 'transfer').toLowerCase();
 
-    const CONFIGS = {
-      tagihan_listrik: { title: 'Preview Tagihan', header: 'STRUK PEMBAYARAN TAGIHAN', pills: ['1. Standar', '2. Detail PPOB', '3. Rincian Lengkap'] },
-      token_pln: { title: 'Preview Token PLN', header: 'STRUK PEMBELIAN TOKEN LISTRIK', pills: ['1. Standar', '2. Struk PPOB', '3. Rincian Lengkap'] },
-      transfer: { title: 'Preview Struk', header: 'BUKTI TRANSAKSI', pills: ['3. Modern', '4. Bank Style', '5. Compact'] }
+    const META = {
+      transfer: { title: 'Preview Struk', header: 'BUKTI TRANSAKSI' },
+      token_pln: { title: 'Preview Token PLN', header: 'STRUK PEMBELIAN TOKEN LISTRIK' },
+      tagihan_listrik: { title: 'Preview Tagihan', header: 'STRUK PEMBAYARAN TAGIHAN' }
     };
+    const meta = META[category] || META.transfer;
 
-    const cfg = CONFIGS[category] || CONFIGS.transfer;
-    let activeStyleIdx = category === 'transfer' ? 1 : 0;
     let printerConnected = false;
 
     const data = {
@@ -152,7 +143,7 @@
       time: new Date().toTimeString().slice(0, 8),
       tid: '74FFED',
       ref: params.get('ref') || '-',
-      target: category === 'token_pln' ? '-' : 'BANK',
+      bank: 'BANK',
       rek: '-',
       name: '-',
       tariff: 'R1M / 900 VA',
@@ -160,7 +151,8 @@
       token: '',
       period: 'DES26',
       amount: Number(params.get('amount') || 0),
-      admin: 0
+      admin: 0,
+      status: 'SUKSES'
     };
 
     function fmtRp(n) { return 'RP ' + Number(n || 0).toLocaleString('id-ID'); }
@@ -170,16 +162,8 @@
       else document.getElementById('ocrFile').click();
     }
 
-    function renderPills() {
-      document.getElementById('pageTitle').textContent = cfg.title;
-      document.getElementById('stylePills').innerHTML = cfg.pills.map((label, idx) =>
-        `<button class="style-pill ${idx === activeStyleIdx ? 'active' : ''}" onclick="selectStyle(${idx})">${label}</button>`
-      ).join('');
-    }
-
-    function selectStyle(idx) { activeStyleIdx = idx; renderPills(); renderPaper(); }
-
     function renderPaper() {
+      document.getElementById('pageTitle').textContent = meta.title;
       const total = Number(data.amount || 0) + Number(data.admin || 0);
       const box = document.getElementById('paperBody');
 
@@ -187,14 +171,14 @@
         box.innerHTML = `
           <div class="text-center font-extrabold text-[15px] underline">${data.brand}</div>
           <div class="eq">========================================</div>
-          <div class="text-center font-extrabold text-[12px]">${cfg.header}</div>
+          <div class="text-center font-extrabold text-[12px]">${meta.header}</div>
           <div class="eq">========================================</div>
           <div class="flex justify-between font-bold text-[11.5px]"><span>TANGGAL</span><span>${data.date}</span></div>
           <div class="flex justify-between font-bold text-[11.5px]"><span>WAKTU</span><span>${data.time}</span></div>
           <div class="dash"></div>
           <div class="font-bold text-[11.5px] space-y-1">
             <div>ID PEL     : ${data.rek}</div>
-            <div>NO METER   : ${data.target}</div>
+            <div>NO METER   : ${data.bank}</div>
             <div>NAMA       : ${data.name}</div>
             <div>TARIF/DAYA : ${data.tariff}</div>
             <div>JML KWH    : ${data.kwh}</div>
@@ -219,7 +203,7 @@
         box.innerHTML = `
           <div class="text-center font-extrabold text-[15px] underline">${data.brand}</div>
           <div class="eq">========================================</div>
-          <div class="text-center font-extrabold text-[12px]">${cfg.header}</div>
+          <div class="text-center font-extrabold text-[12px]">${meta.header}</div>
           <div class="eq">========================================</div>
           <div class="flex justify-between font-bold text-[11.5px]"><span>TANGGAL</span><span>${data.date}</span></div>
           <div class="flex justify-between font-bold text-[11.5px]"><span>WAKTU</span><span>${data.time}</span></div>
@@ -245,73 +229,188 @@
 
       box.innerHTML = `
         <div class="text-center font-extrabold text-[15px] underline">${data.brand}</div>
-        <div class="text-center font-extrabold text-[12.5px] mt-3">${cfg.header}</div>
+        <div class="text-center font-extrabold text-[12.5px] mt-3">${meta.header}</div>
         <div class="font-bold text-[11.5px] mt-1">${data.date} ${data.time.slice(0, 5)}</div>
         <div class="font-bold text-[11.5px]">TID TERMINAL: ${data.tid}</div>
         <div class="font-bold text-[11.5px] break-all">NO REF : ${data.ref}</div>
         <div class="font-bold text-[11.5px] space-y-1 mt-3">
           <div>TRANSAKSI     : TRANSFER BANK</div>
-          <div>BANK TUJUAN   : ${data.target}</div>
+          <div>BANK TUJUAN   : ${data.bank}</div>
           <div>NO REKENING   : ${data.rek}</div>
           <div>PENERIMA      : ${data.name}</div>
           <div>JUMLAH        : ${fmtRp(data.amount)}</div>
           <div>BIAYA ADMIN   : ${fmtRp(data.admin)}</div>
           <div>TOTAL         : ${fmtRp(total)}</div>
-          <div>STATUS        : SUKSES</div>
+          <div>STATUS        : ${data.status}</div>
         </div>
         <div class="text-center font-bold text-[11px] mt-4">TERIMA KASIH</div>
       `;
     }
 
-    function applyOcrText(txt) {
-      const clean = (txt || '').replace(/\r/g, '');
-      const amt = clean.match(/(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})+)/i);
-      if (amt) data.amount = Number(amt[1].replace(/[.,]/g, '')) || 0;
-      const ref = clean.match(/(?:ref|no\.?\s*ref|id\s*trx)[:\s]*([A-Z0-9-]{6,})/i);
-      if (ref) data.ref = ref[1];
-      const tok = clean.match(/\b(\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4}[\s-]?\d{4})\b/);
-      if (tok) data.token = tok[1].replace(/\s+/g, ' ');
-      const idPel = clean.match(/(?:id\s*pel|no\.?\s*meter|pelanggan)[:\s]*(\d{10,13})/i);
-      if (idPel) data.rek = idPel[1];
+    function preprocessImageForOcr(dataUrl) {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = img.width < 1200 ? 1.6 : 1;
+          const canvas = document.createElement('canvas');
+          canvas.width = Math.round(img.width * scale);
+          canvas.height = Math.round(img.height * scale);
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'grayscale(1) contrast(1.45)';
+          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    function parseRupiah(raw) {
+      const cleaned = String(raw || '').replace(/[^\d]/g, '');
+      return cleaned ? Number(cleaned) : 0;
+    }
+
+    function applyOcrByCategory(rawText) {
+      const lines = String(rawText || '')
+        .replace(/\r/g, '')
+        .split('\n')
+        .map(l => l.trim())
+        .filter(Boolean);
+      const full = lines.join('\n');
+
+      // 1. Nominal / Tagihan (ambil angka Rupiah terbesar yang wajar)
+      const rpMatches = [...full.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)];
+      if (rpMatches.length) {
+        const vals = rpMatches.map(m => parseRupiah(m[1])).filter(v => v >= 1000);
+        if (vals.length) data.amount = Math.max(...vals);
+      }
+
+      // 2. Ref / Stan / SN
+      const refMatch = full.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx)[:\s#-]*([A-Z0-9-]{6,26})/i);
+      if (refMatch) data.ref = refMatch[1].replace(/\s+/g, '');
+
+      if (category === 'token_pln') {
+        // Token 20 digit (4x5 atau 5x4)
+        const tokMatch = full.match(/\b(\d{4,5}[\s-]+\d{4,5}[\s-]+\d{4,5}[\s-]+\d{4,5}(?:[\s-]+\d{4})?)\b/);
+        if (tokMatch) {
+          const digits = tokMatch[1].replace(/\D/g, '').slice(0, 20);
+          data.token = digits.replace(/(\d{4})(?=\d)/g, '$1 ').trim();
+        }
+        const idPel = full.match(/(?:id\s*pel|idpel|pelanggan)[:\s#-]*(\d{10,13})/i);
+        if (idPel) data.rek = idPel[1];
+        const meter = full.match(/(?:no\.?\s*meter|meter)[:\s#-]*(\d{10,13})/i);
+        if (meter) data.bank = meter[1];
+        const kwh = full.match(/(\d+(?:[.,]\d+)?)\s*kwh/i);
+        if (kwh) data.kwh = kwh[1].replace(',', '.') + ' kWh';
+        const nama = full.match(/(?:nama|an\.?|atas\s*nama)[:\s]+([A-Z .'-]{3,32})/i);
+        if (nama) data.name = nama[1].trim();
+      } else if (category === 'tagihan_listrik') {
+        const idPel = full.match(/(?:id\s*pel|nomor\s*pelanggan|no\.?\s*pel|pelanggan)[:\s#-]*(\d{10,13})/i);
+        if (idPel) data.rek = idPel[1];
+        const period = full.match(/(?:periode|bl\/th|tagihan\s*bln)[:\s]*([A-Z]{3}\s*\d{2,4}|\d{4}-\d{2})/i);
+        if (period) data.period = period[1].toUpperCase();
+        const nama = full.match(/(?:nama\s*pelanggan|nama|an\.?)[:\s]+([A-Z .'-]{3,32})/i);
+        if (nama) data.name = nama[1].trim();
+      } else {
+        // Transfer bank
+        const banks = ['BCA','BRI','BNI','MANDIRI','BSI','CIMB','PERMATA','NAGARI','BTN','DANAMON','SEABANK','JAGO','DANA','OVO','GOPAY','SHOPEEPAY'];
+        const foundBank = banks.find(b => new RegExp(`\\b${b}\\b`, 'i').test(full));
+        if (foundBank) data.bank = foundBank;
+        const rek = full.match(/(?:no\.?\s*rek(?:ening)?|tujuan|rek)[:\s#-]*(\d{7,18})/i);
+        if (rek) data.rek = rek[1];
+        const nama = full.match(/(?:penerima|nama\s*penerima|ke|an\.?)[:\s]+([A-Z .'-]{3,32})/i);
+        if (nama) data.name = nama[1].trim();
+        const admin = full.match(/(?:biaya\s*admin|admin)[:\s]*(?:rp\.?\s*)?(\d{1,3}(?:[.,]\d{3})*)/i);
+        if (admin) data.admin = parseRupiah(admin[1]);
+      }
+
+      data.date = new Date().toISOString().slice(0, 10);
+      data.time = new Date().toTimeString().slice(0, 8);
       renderPaper();
     }
 
-    async function handleOcrFile(e) {
+    async function runOcrFromDataUrl(dataUrl) {
+      ocrBusy.classList.add('show');
+      ocrStatusText.textContent = `Membaca OCR ${meta.title}...`;
+      try {
+        const cleanImg = await preprocessImageForOcr(dataUrl);
+        const res = await Tesseract.recognize(cleanImg, 'ind+eng');
+        applyOcrByCategory(res?.data?.text || '');
+      } finally {
+        ocrBusy.classList.remove('show');
+      }
+    }
+
+    function handleOcrFile(e) {
       const file = e.target.files?.[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = async () => {
-        ocrBusy.classList.add('show');
-        try {
-          const res = await Tesseract.recognize(reader.result, 'ind+eng');
-          applyOcrText(res?.data?.text || '');
-        } finally {
-          ocrBusy.classList.remove('show');
-        }
-      };
+      reader.onload = () => runOcrFromDataUrl(reader.result);
       reader.readAsDataURL(file);
     }
 
     function openEditor() {
-      fBrand.value = data.brand;
-      fRef.value = data.ref === '-' ? '' : data.ref;
-      fTarget.value = data.target === '-' ? '' : data.target;
-      fName.value = data.name === '-' ? '' : data.name;
-      fToken.value = data.token;
-      fAmount.value = data.amount || '';
-      fAdmin.value = data.admin || '';
+      editModalTitle.textContent = `Edit ${meta.title}`;
+      const fields = category === 'token_pln'
+        ? [
+            ['brand', 'Nama Toko', data.brand],
+            ['rek', 'ID Pelanggan', data.rek],
+            ['bank', 'No. Meter', data.bank],
+            ['name', 'Nama', data.name],
+            ['tariff', 'Tarif / Daya', data.tariff],
+            ['kwh', 'Jumlah kWh', data.kwh],
+            ['token', 'Token 20 Digit', data.token],
+            ['amount', 'Nominal (Rp)', data.amount],
+            ['admin', 'Admin (Rp)', data.admin],
+            ['ref', 'No. Ref', data.ref]
+          ]
+        : category === 'tagihan_listrik'
+          ? [
+              ['brand', 'Nama Toko', data.brand],
+              ['rek', 'Nomor Pelanggan', data.rek],
+              ['name', 'Nama Pelanggan', data.name],
+              ['period', 'Periode', data.period],
+              ['amount', 'Tagihan (Rp)', data.amount],
+              ['admin', 'Admin (Rp)', data.admin],
+              ['ref', 'No. Ref', data.ref]
+            ]
+          : [
+              ['brand', 'Nama Toko', data.brand],
+              ['bank', 'Bank Tujuan', data.bank],
+              ['rek', 'No. Rekening', data.rek],
+              ['name', 'Penerima', data.name],
+              ['amount', 'Jumlah (Rp)', data.amount],
+              ['admin', 'Biaya Admin (Rp)', data.admin],
+              ['ref', 'No. Ref', data.ref],
+              ['tid', 'TID Terminal', data.tid]
+            ];
+
+      editFields.innerHTML = fields.map(([k, lbl, val]) =>
+        `<input id="ed_${k}" type="${k === 'amount' || k === 'admin' ? 'number' : 'text'}" placeholder="${lbl}" value="${String(val === '-' ? '' : val).replace(/"/g, '&quot;')}" class="w-full rounded-lg border border-slate-300 px-3 py-2" />`
+      ).join('');
       editModal.classList.add('open');
     }
 
     function closeEditor() { editModal.classList.remove('open'); }
     function saveEditor() {
-      data.brand = fBrand.value.trim() || 'NITOPRINT CELL';
-      data.ref = fRef.value.trim() || '-';
-      data.target = fTarget.value.trim() || '-';
-      data.name = fName.value.trim() || '-';
-      data.token = fToken.value.trim();
-      data.amount = Number(fAmount.value || 0);
-      data.admin = Number(fAdmin.value || 0);
+      const setIf = (k, fallback) => {
+        const el = document.getElementById(`ed_${k}`);
+        if (!el) return;
+        const v = el.value.trim();
+        data[k] = v || fallback;
+      };
+      setIf('brand', 'NITOPRINT CELL');
+      setIf('bank', category === 'token_pln' ? '-' : 'BANK');
+      setIf('rek', '-');
+      setIf('name', '-');
+      setIf('tariff', 'R1M / 900 VA');
+      setIf('kwh', '-');
+      setIf('token', '');
+      setIf('period', 'DES26');
+      setIf('ref', '-');
+      setIf('tid', '74FFED');
+      data.amount = Number(document.getElementById('ed_amount')?.value || 0);
+      data.admin = Number(document.getElementById('ed_admin')?.value || 0);
       renderPaper();
       closeEditor();
     }
@@ -325,7 +424,7 @@
         date: data.date,
         time: `${data.date} ${data.time.slice(0, 5)}`,
         ref: data.ref,
-        bank: data.target,
+        bank: data.bank,
         name: data.name,
         total
       });
@@ -335,8 +434,8 @@
     async function shareCurrent() {
       saveHistorySnapshot();
       const text = document.getElementById('paperBody').innerText.trim();
-      if (window.NitoPrintNative?.shareText) { window.NitoPrintNative.shareText(cfg.title, text); return; }
-      if (navigator.share) { try { await navigator.share({ title: cfg.title, text }); return; } catch (_) {} }
+      if (window.NitoPrintNative?.shareText) { window.NitoPrintNative.shareText(meta.title, text); return; }
+      if (navigator.share) { try { await navigator.share({ title: meta.title, text }); return; } catch (_) {} }
       navigator.clipboard?.writeText(text).catch(() => {});
     }
 
@@ -358,14 +457,9 @@
     };
 
     window.onNitoPrintImageSelected = function(p) {
-      if (!p?.image) return;
-      ocrBusy.classList.add('show');
-      Tesseract.recognize(p.image, 'ind+eng')
-        .then(res => applyOcrText(res?.data?.text || ''))
-        .finally(() => ocrBusy.classList.remove('show'));
+      if (p?.image) runOcrFromDataUrl(p.image);
     };
 
-    renderPills();
     renderPaper();
     if (params.get('autopick') === '1') setTimeout(pickImage, 250);
   </script>
