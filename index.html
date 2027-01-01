@@ -59,9 +59,9 @@
     .banner-wrap { margin-left: -14px; margin-right: -14px; }
     .banner-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 4px 20px 6px; }
     .banner-track::-webkit-scrollbar { display: none; }
-    .banner-slide { flex: 0 0 88%; scroll-snap-align: center; height: 164px; border-radius: 22px; overflow: hidden; position: relative; background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%); box-shadow: 0 12px 24px rgba(67, 97, 238, 0.18); }
+    .banner-slide { flex: 0 0 88%; scroll-snap-align: center; height: 164px; border-radius: 22px; overflow: hidden; position: relative; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); box-shadow: 0 12px 24px rgba(67, 97, 238, 0.14); }
     .banner-slide img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .banner-fallback { position: absolute; inset: 0; z-index: 1; padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
+    .banner-fallback { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); transition: opacity 0.2s ease; }
 
     .menu-tile { width: 100%; background: #fff; border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; padding: 15px 16px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038); transition: transform 0.14s ease; }
     .menu-tile:active { transform: scale(0.985); }
@@ -287,12 +287,12 @@
         <div class="space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Perangkat</span><span id="upgDeviceId" class="font-mono font-bold text-slate-900 truncate">-</span></div>
           <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Pesanan</span><span id="upgOrderId" class="font-mono font-bold text-slate-900">-</span></div>
-          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">Rekening Manual</span><span id="upgBankInfo" class="font-mono font-bold text-slate-900">BRI 725401027460534</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">Metode</span><span class="font-mono font-bold text-slate-900">QRIS Payment Gateway</span></div>
         </div>
         <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center space-y-2">
-          <div class="text-xs font-extrabold text-slate-800">Pembayaran QRIS / Transfer</div>
+          <div class="text-xs font-extrabold text-slate-800">Pembayaran QRIS</div>
           <img id="upgQrImage" src="" alt="QRIS NitoPrint Pro" class="w-48 h-48 mx-auto rounded-xl border border-slate-200 bg-white object-contain hidden" />
-          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500">Klik <b>Buat Tagihan</b> untuk memunculkan nominal unik &amp; QRIS gateway (atau transfer manual BRI).</div>
+          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500">Klik <b>Buat Tagihan</b> untuk memunculkan QRIS Payment Gateway.</div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="createUpgradeOrder()" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Buat Tagihan</button>
@@ -492,6 +492,8 @@
     const KEY_BRAND = 'nitoprint_brand_name';
     const KEY_DEVICE_ID = 'nitoprint_device_id';
     const KEY_GEMINI_KEY = 'nitoprint_gemini_api_key';
+    const KEY_LICENSE_CACHE = 'nitoprint_license_cache_v1';
+    const KEY_BANNER_CACHE = 'nitoprint_banners_cache_v1';
     const DEFAULT_FOOTER = 'Simpan struk ini sebagai bukti yang sah.';
     const GAS_LICENSE_URL = 'https://script.google.com/macros/s/AKfycbzktAbcju1O5vGltXwJfi7KjFx9w9DuJrwJ9MIYRjcbtpSs4uiU_kM9jf1nVF1VJgXuzw/exec';
     const COLS = 32;
@@ -501,13 +503,20 @@
     let selectedCategory = 'transfer';
     let lockCategoryOnOcr = true;
 
-    function resolveDeviceId() {
-      if (window.NitoPrintNative?.getDeviceId) {
-        const nativeId = String(window.NitoPrintNative.getDeviceId() || '').trim();
-        if (nativeId) {
-          localStorage.setItem(KEY_DEVICE_ID, nativeId);
-          return nativeId;
+    function getNativeDeviceId() {
+      try {
+        if (window.NitoPrintNative?.getDeviceId) {
+          return String(window.NitoPrintNative.getDeviceId() || '').trim();
         }
+      } catch (_) {}
+      return '';
+    }
+
+    function resolveDeviceId() {
+      const nativeId = getNativeDeviceId();
+      if (nativeId) {
+        localStorage.setItem(KEY_DEVICE_ID, nativeId);
+        return nativeId;
       }
       let stored = String(localStorage.getItem(KEY_DEVICE_ID) || '').trim();
       if (!stored) {
@@ -515,6 +524,15 @@
         localStorage.setItem(KEY_DEVICE_ID, stored);
       }
       return stored;
+    }
+
+    function readCachedLicense() {
+      try {
+        const raw = localStorage.getItem(KEY_LICENSE_CACHE);
+        return raw ? JSON.parse(raw) : null;
+      } catch (_) {
+        return null;
+      }
     }
 
     function defaultReceipt(cat = 'transfer') {
@@ -535,12 +553,15 @@
       };
     }
 
+    const lockedDeviceId = resolveDeviceId();
+    const cachedLic = readCachedLicense();
+
     let state = {
       online: true,
-      deviceId: resolveDeviceId(),
-      isPro: false,
-      remaining: 5,
-      expiresAt: '',
+      deviceId: lockedDeviceId,
+      isPro: cachedLic?.device_id === lockedDeviceId ? !!cachedLic.is_pro : false,
+      remaining: cachedLic?.device_id === lockedDeviceId ? (cachedLic.free_remaining ?? 5) : 5,
+      expiresAt: cachedLic?.device_id === lockedDeviceId ? (cachedLic.expires_at || '') : '',
       brand: localStorage.getItem(KEY_BRAND) || 'NitoPrint',
       footer: localStorage.getItem(KEY_FOOTER) || DEFAULT_FOOTER,
       geminiKey: localStorage.getItem(KEY_GEMINI_KEY) || '',
@@ -968,12 +989,13 @@
 
     /* ========== LISENSI & UPGRADE APPS SCRIPT ========== */
     async function syncLicenseFromServer(action = 'check_license') {
-      if (!GAS_LICENSE_URL || !state.deviceId) return null;
-      const url = `${GAS_LICENSE_URL}?action=${encodeURIComponent(action)}&device_id=${encodeURIComponent(state.deviceId)}&account_ref=${encodeURIComponent(state.deviceId)}`;
+      const devId = resolveDeviceId();
+      if (!GAS_LICENSE_URL || !devId) return null;
+      const url = `${GAS_LICENSE_URL}?action=${encodeURIComponent(action)}&device_id=${encodeURIComponent(devId)}&account_ref=${encodeURIComponent(devId)}`;
       const res = await fetch(url, { cache: 'no-store' });
       const data = await res.json();
       if (data && data.ok) {
-        window.onNitoLicenseReady(data);
+        applyLicenseUi(data, true);
         return data;
       }
       return null;
@@ -998,7 +1020,7 @@
       stopLicensePolling();
       document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
       document.getElementById('tab-upgrade').classList.add('active');
-      document.getElementById('upgDeviceId').textContent = state.deviceId;
+      document.getElementById('upgDeviceId').textContent = resolveDeviceId();
       if (GAS_LICENSE_URL) {
         if (!activeOrderId) createUpgradeOrder();
         startLicensePolling();
@@ -1017,18 +1039,23 @@
     }
     async function createUpgradeOrder() {
       if (!GAS_LICENSE_URL) return toast('URL lisensi belum diset');
+      const devId = resolveDeviceId();
       try {
         const res = await fetch(GAS_LICENSE_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'create_order', device_id: state.deviceId, account_ref: state.deviceId })
+          body: JSON.stringify({
+            action: 'create_order',
+            device_id: devId,
+            account_ref: devId,
+            payment_method: 'QRIS'
+          })
         });
         const d = await res.json();
         if (d.ok) {
           activeOrderId = d.order_id || '';
           document.getElementById('upgOrderId').textContent = activeOrderId;
           document.getElementById('upgAmount').textContent = `Rp ${fmtRp(d.total_amount || 50000)}`;
-          document.getElementById('upgBankInfo').textContent = `${d.bank || 'BRI'} ${d.account || '725401027460534'}`;
           if (d.qr_url) {
             const img = document.getElementById('upgQrImage');
             img.src = d.qr_url;
@@ -1036,7 +1063,7 @@
             document.getElementById('upgQrPlaceholder').classList.add('hidden');
           }
           setOrderBadge(d.status || 'PENDING');
-          toast('Tagihan dibuat');
+          toast('Tagihan QRIS dibuat');
         }
       } catch (_) {
         toast('Gagal membuat tagihan');
@@ -1068,15 +1095,45 @@
       triggerGallery();
     }
 
+    const DEFAULT_BANNERS = [
+      { image: './banner-1.jpeg?v=27' },
+      { image: './banner-2.jpeg?v=27' },
+      { image: './banner-3.jpeg?v=27' }
+    ];
+
     function renderBannerDots(c) { document.getElementById('bannerDots').innerHTML = Array.from({ length: c }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
     function syncBannerDots() { const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide'); if (!slides.length) return; bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, (slides[0].clientWidth || track.clientWidth) + 12)), 0), slides.length - 1); slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-1.5 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'); }); }
-    async function loadBannersFromJson() {
+    function renderBannerSlides(items) {
       const track = document.getElementById('bannerTrack');
-      let items = [{ image: './banner-1.jpeg?v=27', title: 'Cetak struk PPOB cepat & praktis', sub: 'Semua bank, e-wallet & PLN' }, { image: './banner-2.jpeg?v=27', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' }, { image: './banner-3.jpeg?v=27', title: 'OCR Multi-Tahap', sub: 'Preview 1:1 dengan hasil cetak' }];
-      try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) items = j; } } catch (_) {}
-      track.innerHTML = items.map(it => `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold">${it.title || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${it.image}" alt="Banner" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`).join('');
-      renderBannerDots(items.length); clearInterval(bannerTimer);
-      bannerTimer = setInterval(() => { const s = track.querySelectorAll('.banner-slide'); if (s.length <= 1) return; bannerIdx = (bannerIdx + 1) % s.length; track.scrollTo({ left: bannerIdx * ((s[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' }); syncBannerDots(); }, 5000);
+      if (!track || !Array.isArray(items) || !items.length) return;
+      track.innerHTML = items.map(it => {
+        const src = String(it?.image || '').trim();
+        return `<div class="banner-slide"><div class="banner-fallback"></div><img src="${src}" alt="Banner" loading="eager" decoding="async" onload="this.previousElementSibling.style.opacity='0'" onerror="this.style.display='none'" /></div>`;
+      }).join('');
+      renderBannerDots(items.length);
+      clearInterval(bannerTimer);
+      bannerTimer = setInterval(() => {
+        const s = track.querySelectorAll('.banner-slide');
+        if (s.length <= 1) return;
+        bannerIdx = (bannerIdx + 1) % s.length;
+        track.scrollTo({ left: bannerIdx * ((s[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' });
+        syncBannerDots();
+      }, 5000);
+    }
+    async function loadBannersFromJson() {
+      let cached = null;
+      try { cached = JSON.parse(localStorage.getItem(KEY_BANNER_CACHE) || 'null'); } catch (_) {}
+      renderBannerSlides(Array.isArray(cached) && cached.length ? cached : DEFAULT_BANNERS);
+      try {
+        const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' });
+        if (res.ok) {
+          const j = await res.json();
+          if (Array.isArray(j) && j.length) {
+            localStorage.setItem(KEY_BANNER_CACHE, JSON.stringify(j));
+            renderBannerSlides(j);
+          }
+        }
+      } catch (_) {}
     }
 
     function switchTab(tab) { stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add('active'); if (tab === 'history') renderHistory(); if (tab === 'printer') { requestRealBluetoothDevices(); renderPrinterDevices(); } }
@@ -1162,21 +1219,43 @@
     function copyDeviceId() { if (window.NitoPrintNative?.copyText) window.NitoPrintNative.copyText('ID Perangkat', state.deviceId); else { navigator.clipboard?.writeText(state.deviceId).catch(()=>{}); toast('ID disalin'); } }
     function openHelpWA() { window.NitoPrintNative?.openHelpWhatsApp?.(); }
 
-    window.setNitoOnlineState = online => { state.online = !!online; document.getElementById('onlineText').textContent = state.online ? 'Online' : 'Offline'; };
-    window.onNitoLicenseReady = info => {
+    function applyLicenseUi(info, persist = true) {
       if (!info) return;
-      state.deviceId = info.device_id || state.deviceId;
-      state.isPro = !!info.is_pro;
-      state.remaining = info.free_remaining ?? state.remaining;
-      state.expiresAt = info.expires_at || '';
-      document.getElementById('deviceIdText').textContent = state.deviceId;
-      document.getElementById('upgDeviceId').textContent = state.deviceId;
+      const nativeId = getNativeDeviceId();
+      const finalId = nativeId || state.deviceId || info.device_id || resolveDeviceId();
+      state.deviceId = finalId;
+      localStorage.setItem(KEY_DEVICE_ID, finalId);
+
+      if (typeof info.is_pro === 'boolean') state.isPro = info.is_pro;
+      if (info.free_remaining !== undefined && info.free_remaining !== null) {
+        state.remaining = Number(info.free_remaining);
+      }
+      if (info.expires_at) state.expiresAt = info.expires_at;
+
+      if (persist) {
+        try {
+          localStorage.setItem(KEY_LICENSE_CACHE, JSON.stringify({
+            device_id: finalId,
+            is_pro: state.isPro,
+            free_remaining: state.remaining,
+            expires_at: state.expiresAt,
+            about_status: info.about_status || ''
+          }));
+        } catch (_) {}
+      }
+
+      document.getElementById('deviceIdText').textContent = finalId;
+      document.getElementById('upgDeviceId').textContent = finalId;
       document.getElementById('trialRow').classList.toggle('hidden', state.isPro);
       document.getElementById('proRow').classList.toggle('hidden', !state.isPro);
       document.getElementById('quotaText').textContent = `Kuota: Sisa ${state.remaining}x`;
       if (state.expiresAt) document.getElementById('proExpiryText').textContent = `s/d ${state.expiresAt}`;
-      document.getElementById('aboutStatusText').textContent = info.about_status || `Status ID Perangkat: ${state.isPro ? 'PRO' : 'TRIAL'}`;
-    };
+      document.getElementById('aboutStatusText').textContent =
+        info.about_status || `ID: ${finalId} • ${state.isPro ? 'PRO' : 'TRIAL'}`;
+    }
+
+    window.setNitoOnlineState = online => { state.online = !!online; document.getElementById('onlineText').textContent = state.online ? 'Online' : 'Offline'; };
+    window.onNitoLicenseReady = info => applyLicenseUi(info, true);
     window.onNativePrinterState = (connected, name, address) => { state.printerConnected = !!connected; state.printerName = connected ? (name || 'Printer Bluetooth') : ''; state.printerAddress = connected ? (address || '') : ''; document.getElementById('printerTitleText').textContent = state.printerConnected ? state.printerName : 'Belum ada printer'; document.getElementById('printerMacText').textContent = state.printerAddress || '-'; const dot = document.getElementById('printerDot'), btn = document.getElementById('printerStatusBtn'); if (state.printerConnected) { dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500'; btn.textContent = 'Terhubung'; btn.className = 'text-xs font-extrabold text-emerald-600 cursor-default'; } else { dot.className = 'radar-dot bg-rose-500 text-rose-500'; btn.textContent = 'Hubungkan'; btn.className = 'text-xs font-extrabold text-rose-600 hover:underline'; } document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected; document.getElementById('btnTestPrint').disabled = !state.printerConnected; };
 
     if ('serviceWorker' in navigator) {
@@ -1188,7 +1267,13 @@
     document.getElementById('inputGeminiKey').value = state.geminiKey;
     document.getElementById('inputBrand').value = state.brand;
     document.getElementById('inputFooter').value = state.footer;
-    document.getElementById('deviceIdText').textContent = state.deviceId;
+    applyLicenseUi({
+      device_id: state.deviceId,
+      is_pro: state.isPro,
+      free_remaining: state.remaining,
+      expires_at: state.expiresAt,
+      about_status: cachedLic?.about_status || ''
+    }, false);
     window.setNitoOnlineState(navigator.onLine);
     window.onNativePrinterState(false, '', '');
     renderReceipt();
