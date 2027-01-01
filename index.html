@@ -13,7 +13,7 @@
     :root {
       --bg-app: #edf2f8;
       --surface: #ffffff;
-      --text-main: #0f172a;
+      --text-main: #000000;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -22,7 +22,7 @@
       margin: 0;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: linear-gradient(180deg, #e8eef7 0%, #f5f7fb 40%, #edf2f8 100%);
-      color: var(--text-main);
+      color: #0f172a;
       padding-bottom: 84px;
       min-height: 100vh;
     }
@@ -66,19 +66,36 @@
     .menu-tile { width: 100%; background: #fff; border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; padding: 15px 16px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038); transition: transform 0.14s ease; }
     .menu-tile:active { transform: scale(0.985); }
 
+    /* Kotak preview seragam agar tombol bawah selalu di posisi yang sama */
     .receipt-scroll-box {
-      max-height: 540px; min-height: 360px; overflow-y: auto; padding: 18px 12px;
-      background-color: #eef2f6; background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
-      background-size: 16px 16px; border-radius: 16px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch;
+      height: 430px;
+      overflow-y: auto;
+      padding: 16px 12px;
+      background-color: #e2e8f0;
+      background-image: radial-gradient(#94a3b8 1px, transparent 1px);
+      background-size: 16px 16px;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      -webkit-overflow-scrolling: touch;
     }
 
     .receipt-thermal {
-      position: relative; background: #ffffff; color: #0f172a;
+      position: relative;
+      background: #ffffff;
+      color: #000000;
       font-family: "Courier New", Courier, monospace;
-      padding: 20px 14px 22px; font-size: 12px; line-height: 1.45;
-      margin: 8px auto 12px; max-width: 320px; width: 100%;
-      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
-      white-space: pre; overflow-x: auto;
+      font-weight: 700;
+      padding: 18px 12px 20px;
+      font-size: 12px;
+      line-height: 1.42;
+      margin: 8px auto 12px;
+      max-width: 316px;
+      width: 100%;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14);
+      white-space: pre;
+      overflow-x: auto;
+      -webkit-font-smoothing: none;
+      text-rendering: geometricPrecision;
     }
     .receipt-thermal::before, .receipt-thermal::after {
       content: ""; position: absolute; left: 0; right: 0; height: 10px;
@@ -87,10 +104,49 @@
     .receipt-thermal::before { top: -10px; background-image: linear-gradient(135deg, transparent 50%, #ffffff 50%), linear-gradient(225deg, transparent 50%, #ffffff 50%); }
     .receipt-thermal::after { bottom: -10px; background-image: linear-gradient(315deg, transparent 50%, #ffffff 50%), linear-gradient(45deg, transparent 50%, #ffffff 50%); }
 
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50; }
-    .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: #64748b; background: transparent; border: none; }
+    .receipt-token-hero {
+      display: block;
+      text-align: center;
+      font-size: 16.5px;
+      font-weight: 900;
+      letter-spacing: 0.6px;
+      color: #000000;
+      margin: 4px 0;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .receipt-footer-box {
+      display: block;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+      color: #000000;
+      margin-top: 6px;
+      padding-top: 6px;
+      border-top: 1px dashed #000000;
+      white-space: normal;
+      word-break: break-word;
+    }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255, 255, 255, 0.98); border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50; }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: #64748b; background: transparent; border: none; }
     .nav-btn svg { width: 22px; height: 22px; }
     .nav-btn.active { color: #2563eb; font-weight: 700; }
+
+    .action-btn {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      border-radius: 12px;
+      padding: 8px 4px;
+      font-size: 11px;
+      font-weight: 800;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08);
+    }
+    .action-btn svg { width: 16px; height: 16px; }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
@@ -113,7 +169,7 @@
   <!-- HEADER -->
   <header id="mainHeader" class="header-bar">
     <div class="header-logo-wrap">
-      <img src="./Logo.png?v=26" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+      <img src="./Logo.png?v=27" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
       <span id="logoFallback" style="display:none; font-size:20px; font-weight:800; color:#0f172a;">NitoPrint</span>
     </div>
 
@@ -170,7 +226,7 @@
       </div>
 
       <div class="space-y-2.5 pt-0.5">
-        <button type="button" onclick="openCategoryPreview('transfer', true)" class="menu-tile">
+        <button type="button" onclick="openCategoryWithGallery('transfer')" class="menu-tile">
           <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" /></svg>
           </div>
@@ -181,24 +237,24 @@
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
 
-        <button type="button" onclick="openCategoryPreview('token_pln', false)" class="menu-tile">
+        <button type="button" onclick="openCategoryWithGallery('token_pln')" class="menu-tile">
           <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-500 border border-amber-100 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z" /></svg>
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Token PLN</div>
-            <div class="text-[11.5px] text-slate-500">Template token prabayar siap cetak/edit</div>
+            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR token 20 digit</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
 
-        <button type="button" onclick="openCategoryPreview('tagihan_listrik', false)" class="menu-tile">
+        <button type="button" onclick="openCategoryWithGallery('tagihan_listrik')" class="menu-tile">
           <div class="w-12 h-12 rounded-2xl bg-sky-50 text-sky-600 border border-sky-100 flex items-center justify-center shrink-0">
             <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 14l6-6m-5.5.5h.01m4.99 5h.01M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16l3.5-2 3.5 2 3.5-2 3.5 2z" /></svg>
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Tagihan / PPOB</div>
-            <div class="text-[11.5px] text-slate-500">Template tagihan &amp; PPOB siap cetak/edit</div>
+            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR tagihan/PPOB</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -246,11 +302,14 @@
       </div>
     </section>
 
-    <!-- PREVIEW STRUK (1:1 DENGAN CETAK, TANPA TOMBOL PILIH GAMBAR) -->
+    <!-- PREVIEW STRUK (UKURAN SERAGAM + IKON) -->
     <section id="tab-preview" class="tab-page space-y-2.5">
-      <div class="card px-3 py-2 flex items-center gap-2">
-        <button type="button" onclick="switchTab('home')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
-        <span id="previewTitleText" class="text-sm font-extrabold text-slate-900 truncate">Preview Struk</span>
+      <div class="card px-3 py-2 flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <button type="button" onclick="switchTab('home')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
+          <span id="previewTitleText" class="text-sm font-extrabold text-slate-900 truncate">Preview Struk</span>
+        </div>
+        <button type="button" onclick="openCategoryWithGallery(state.receipt.category)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold shrink-0">Ganti Foto</button>
       </div>
       <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
 
@@ -259,10 +318,22 @@
       </div>
 
       <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-        <button type="button" onclick="openAdminOnlyModal()" class="bg-white text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Admin</button>
-        <button type="button" onclick="openEditAdminModal()" class="bg-white text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Edit</button>
-        <button type="button" onclick="shareReceipt()" class="brand-grad-warm text-white rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Bagikan</button>
-        <button type="button" onclick="printReceipt()" class="brand-grad text-white rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Cetak</button>
+        <button type="button" onclick="openAdminOnlyModal()" class="action-btn bg-white text-slate-900 border border-slate-200">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" /></svg>
+          <span>Admin</span>
+        </button>
+        <button type="button" onclick="openEditAdminModal()" class="action-btn bg-white text-slate-900 border border-slate-200">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+          <span>Edit</span>
+        </button>
+        <button type="button" onclick="shareReceipt()" class="action-btn brand-grad-warm text-white">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.684 13.342C8.886 12.938 9 12.482 9 12c0-.482-.114-.938-.316-1.342m0 2.684a3 3 0 110-2.684m0 2.684l6.632 3.316m-6.632-6l6.632-3.316m0 0a3 3 0 105.367-2.684 3 3 0 00-5.367 2.684zm0 9.316a3 3 0 105.368 2.684 3 3 0 00-5.368-2.684z" /></svg>
+          <span>Bagikan</span>
+        </button>
+        <button type="button" onclick="printReceipt()" class="action-btn brand-grad text-white">
+          <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+          <span>Cetak</span>
+        </button>
       </div>
     </section>
 
@@ -292,7 +363,9 @@
       </div>
       <div class="card p-4 space-y-3.5">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">P</div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+          </div>
           <div class="min-w-0 flex-1">
             <div id="printerTitleText" class="text-[15px] font-extrabold text-slate-900 truncate">Belum ada printer</div>
             <div class="flex items-center gap-2 mt-0.5">
@@ -338,11 +411,24 @@
 
   </main>
 
+  <!-- NAVIGASI BAWAH DENGAN IKON -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>Beranda</span></button>
-    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')"><span>Riwayat</span></button>
-    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')"><span>Printer</span></button>
-    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>Setelan</span></button>
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" /></svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Riwayat</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 17h2a2 2 0 002-2v-4a2 2 0 00-2-2H5a2 2 0 00-2 2v4a2 2 0 002 2h2m2 4h6a2 2 0 002-2v-4a2 2 0 00-2-2H9a2 2 0 00-2 2v4a2 2 0 002 2zm8-12V5a2 2 0 00-2-2H9a2 2 0 00-2 2v4h10z" /></svg>
+      <span>Printer</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      <span>Setelan</span>
+    </button>
   </nav>
 
   <!-- MODALS -->
@@ -378,7 +464,7 @@
 
   <div id="aboutModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-5 text-center space-y-3">
-      <img src="./Logo.png?v=26" alt="NitoPrint" class="h-12 mx-auto object-contain" />
+      <img src="./Logo.png?v=27" alt="NitoPrint" class="h-12 mx-auto object-contain" />
       <p class="text-xs text-slate-600">Aplikasi cetak struk thermal Bluetooth untuk transaksi PPOB dan bukti transfer.</p>
       <div id="aboutStatusText" class="text-[11px] font-bold text-slate-800 bg-slate-100 rounded-lg py-2 px-3">Status ID Perangkat: TRIAL</div>
       <button type="button" onclick="closeModal('aboutModal')" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tutup</button>
@@ -399,24 +485,37 @@
     const KEY_HISTORY = 'nitoprint_history_v2';
     const KEY_FOOTER = 'nitoprint_footer_note';
     const KEY_BRAND = 'nitoprint_brand_name';
+    const DEFAULT_FOOTER = 'Simpan struk ini sebagai bukti yang sah.';
     const GAS_LICENSE_URL = '';
-    const COLS = 32; // Pas thermal 58mm -> 1:1 dengan Preview
+    const COLS = 32;
 
     let swRegistration = null, isManualRefreshing = false, bannerIdx = 0, bannerTimer = null;
-    let activeOrderId = '', licensePollTimer = null, pendingCategoryAfterPick = null;
+    let activeOrderId = '', licensePollTimer = null;
+    let selectedCategory = 'transfer';
+    let lockCategoryOnOcr = true;
 
     function defaultReceipt(cat = 'transfer') {
       return {
-        category: cat, ref: '-', bank: cat === 'token_pln' ? 'PLN' : (cat === 'tagihan_listrik' ? 'PPOB' : 'BANK'),
-        rek: '-', name: '-', tariff: 'R1M / 900 VA', kwh: '-', token: '', period: 'DES26',
-        amount: 0, admin: 0, status: 'SUKSES', dateStr: formatNow()
+        category: cat,
+        ref: '-',
+        bank: cat === 'token_pln' ? 'PLN' : (cat === 'tagihan_listrik' ? 'PPOB' : 'BANK'),
+        rek: '-',
+        name: '-',
+        tariff: 'R1M / 900 VA',
+        kwh: '-',
+        token: '',
+        period: 'DES26',
+        amount: 0,
+        admin: 0,
+        status: cat === 'tagihan_listrik' ? 'LUNAS' : 'SUKSES',
+        dateStr: formatNow()
       };
     }
 
     let state = {
       online: true, deviceId: 'Menunggu ID...', isPro: false, remaining: 5, expiresAt: '',
       brand: localStorage.getItem(KEY_BRAND) || 'NitoPrint',
-      footer: localStorage.getItem(KEY_FOOTER) || 'Simpan struk ini sebagai bukti sah.',
+      footer: localStorage.getItem(KEY_FOOTER) || DEFAULT_FOOTER,
       receipt: defaultReceipt('transfer'),
       printerConnected: false, printerName: '', printerAddress: '', pairedDevices: []
     };
@@ -433,8 +532,8 @@
     }
     const fmtRp = n => Number(n || 0).toLocaleString('id-ID');
     const parseRp = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? Number(d) : 0; };
+    const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-    /* ========== PARITAS 1:1 PREVIEW <-> CETAK ========== */
     function lr(left, right, width = COLS) {
       const l = String(left || ''), r = String(right || '');
       const space = Math.max(1, width - l.length - r.length);
@@ -454,13 +553,20 @@
       return out;
     }
 
-    function buildReceiptLines(r = state.receipt) {
+    function formatTokenSpaced(rawToken) {
+      const digits = String(rawToken || '').replace(/\D/g, '').slice(0, 20);
+      if (digits.length < 16) return '-';
+      return digits.match(/.{1,4}/g)?.join(' ') || '-';
+    }
+
+    function buildReceiptPlainText(r = state.receipt) {
       const total = Number(r.amount || 0) + Number(r.admin || 0);
       const brand = (state.brand || 'NitoPrint').toUpperCase();
       const eq = '='.repeat(COLS), dash = '-'.repeat(COLS);
+      const footerLines = wrapLines(state.footer || DEFAULT_FOOTER);
 
       if (r.category === 'token_pln') {
-        const tok = (r.token || '-').match(/.{1,4}/g)?.join(' ') || '-';
+        const tok = formatTokenSpaced(r.token);
         return [
           center(brand), eq, center('STRUK TOKEN PLN'), eq,
           lr('TGL', r.dateStr), dash,
@@ -469,13 +575,13 @@
           ...wrapLines(`NAMA    : ${r.name}`),
           ...wrapLines(`TARIF   : ${r.tariff}`),
           ...wrapLines(`KWH     : ${r.kwh}`),
-          dash, center('TOKEN / STROOM'), center(tok), dash,
+          dash, center('STROOM / TOKEN'), center(tok), dash,
           lr('NOMINAL', `Rp ${fmtRp(r.amount)}`),
           lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
           eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
           ...wrapLines(`REF     : ${r.ref}`),
-          center(r.status || 'BERHASIL'), '', ...wrapLines(state.footer)
-        ];
+          center(r.status || 'BERHASIL'), ...footerLines
+        ].join('\n');
       }
 
       if (r.category === 'tagihan_listrik') {
@@ -491,8 +597,8 @@
           lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
           eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
           ...wrapLines(`REF     : ${r.ref}`),
-          center(r.status || 'LUNAS'), '', ...wrapLines(state.footer)
-        ];
+          center(r.status || 'LUNAS'), ...footerLines
+        ].join('\n');
       }
 
       return [
@@ -506,17 +612,109 @@
         lr('JUMLAH', `Rp ${fmtRp(r.amount)}`),
         lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
         eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
-        center(r.status || 'SUKSES'), '', ...wrapLines(state.footer)
-      ];
+        center(r.status || 'SUKSES'), ...footerLines
+      ].join('\n');
     }
 
-    function buildReceiptPlainText(r = state.receipt) { return buildReceiptLines(r).join('\n'); }
     function renderReceipt() {
       const box = document.getElementById('receiptPreview');
-      if (box) box.textContent = buildReceiptPlainText(state.receipt);
+      if (!box) return;
+      const r = state.receipt;
+      const total = Number(r.amount || 0) + Number(r.admin || 0);
+      const brand = (state.brand || 'NitoPrint').toUpperCase();
+      const eq = '='.repeat(COLS), dash = '-'.repeat(COLS);
+      const footerHtml = `<span class="receipt-footer-box">${escHtml(state.footer || DEFAULT_FOOTER)}</span>`;
+
+      if (r.category === 'token_pln') {
+        const tok = formatTokenSpaced(r.token);
+        const body = [
+          center(brand), eq, center('STRUK TOKEN PLN'), eq,
+          lr('TGL', r.dateStr), dash,
+          ...wrapLines(`ID PEL  : ${r.rek}`),
+          ...wrapLines(`METER   : ${r.bank}`),
+          ...wrapLines(`NAMA    : ${r.name}`),
+          ...wrapLines(`TARIF   : ${r.tariff}`),
+          ...wrapLines(`KWH     : ${r.kwh}`),
+          dash, center('STROOM / TOKEN')
+        ].map(escHtml).join('\n');
+
+        const tail = [
+          dash,
+          lr('NOMINAL', `Rp ${fmtRp(r.amount)}`),
+          lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+          eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+          ...wrapLines(`REF     : ${r.ref}`),
+          center(r.status || 'BERHASIL')
+        ].map(escHtml).join('\n');
+
+        box.innerHTML = `${body}\n<span class="receipt-token-hero">${escHtml(tok)}</span>\n${tail}${footerHtml}`;
+        return;
+      }
+
+      if (r.category === 'tagihan_listrik') {
+        const body = [
+          center(brand), eq, center('STRUK TAGIHAN / PPOB'), eq,
+          lr('TGL', r.dateStr), dash,
+          ...wrapLines(`LAYANAN : ${r.bank || 'PPOB'}`),
+          ...wrapLines(`ID PEL  : ${r.rek}`),
+          ...wrapLines(`NAMA    : ${r.name}`),
+          ...wrapLines(`PERIODE : ${r.period}`),
+          dash,
+          lr('TAGIHAN', `Rp ${fmtRp(r.amount)}`),
+          lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+          eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+          ...wrapLines(`REF     : ${r.ref}`),
+          center(r.status || 'LUNAS')
+        ].map(escHtml).join('\n');
+        box.innerHTML = `${body}${footerHtml}`;
+        return;
+      }
+
+      const body = [
+        center(brand), eq, center('BUKTI TRANSAKSI'), eq,
+        lr('TGL', r.dateStr), dash,
+        ...wrapLines(`NO REF  : ${r.ref}`),
+        ...wrapLines(`BANK/EW : ${r.bank}`),
+        ...wrapLines(`REK/ID  : ${r.rek}`),
+        ...wrapLines(`PENERIMA: ${r.name}`),
+        dash,
+        lr('JUMLAH', `Rp ${fmtRp(r.amount)}`),
+        lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+        eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+        center(r.status || 'SUKSES')
+      ].map(escHtml).join('\n');
+      box.innerHTML = `${body}${footerHtml}`;
     }
 
-    /* ========== OCR MENYELURUH (PRA-PROSES + KAMUS) ========== */
+    function buildEscPosBase64ForReceipt(r = state.receipt) {
+      const plain = buildReceiptPlainText(r);
+      if (r.category !== 'token_pln') return null;
+      const tok = formatTokenSpaced(r.token);
+      if (tok === '-') return null;
+
+      const parts = plain.split(`\n${center(tok)}\n`);
+      if (parts.length !== 2) return null;
+
+      const enc = s => new TextEncoder().encode(s.replace(/[^\x20-\x7E\n]/g, '-'));
+      const init = new Uint8Array([0x1B, 0x40]);
+      const doubleSizeOn = new Uint8Array([0x1B, 0x61, 0x01, 0x1D, 0x21, 0x11]); // center + 2x bold
+      const doubleSizeOff = new Uint8Array([0x1D, 0x21, 0x00, 0x1B, 0x61, 0x00]);
+      const feed = new Uint8Array([0x0A, 0x0A, 0x0A]);
+
+      const a = enc(parts[0] + '\n');
+      const b = enc(tok + '\n');
+      const c = enc(parts[1]);
+
+      const merged = new Uint8Array(init.length + a.length + doubleSizeOn.length + b.length + doubleSizeOff.length + c.length + feed.length);
+      let pos = 0;
+      for (const arr of [init, a, doubleSizeOn, b, doubleSizeOff, c, feed]) { merged.set(arr, pos); pos += arr.length; }
+
+      let bin = '';
+      for (let i = 0; i < merged.length; i++) bin += String.fromCharCode(merged[i]);
+      return btoa(bin);
+    }
+
+    /* ========== OCR MENYELURUH ========== */
     function preprocessImageForOcr(dataUrl, mode = 'high_contrast') {
       return new Promise((resolve) => {
         const img = new Image();
@@ -556,11 +754,10 @@
       ['CIMB', /\b(cimb|octo|niaga)\b/i],
       ['PERMATA', /\b(permata|permatame)\b/i],
       ['NAGARI', /\b(nagari|bank\s*nagari|ollie)\b/i],
-      ['BTN', /\b(btn|balé|bale\s*by\s*btn)\b/i],
+      ['BTN', /\b(btn|bale\s*by\s*btn)\b/i],
       ['DANAMON', /\b(danamon|d-bank)\b/i],
       ['SEABANK', /\b(seabank)\b/i],
       ['JAGO', /\b(bank\s*jago|jago)\b/i],
-      ['ALLO', /\b(allo\s*bank)\b/i],
       ['DANA', /\b(dana)\b/i],
       ['OVO', /\b(ovo)\b/i],
       ['GOPAY', /\b(gopay|gojek)\b/i],
@@ -569,7 +766,7 @@
       ['PLN', /\b(pln|token\s*listrik|stroom|prabayar|pascabayar)\b/i],
       ['PDAM', /\b(pdam|air\s*bersih|tirta)\b/i],
       ['BPJS', /\b(bpjs|kesehatan|ketenagakerjaan)\b/i],
-      ['INDIHOME', /\b(indihome|telkom| IndiHome)\b/i]
+      ['INDIHOME', /\b(indihome|telkom)\b/i]
     ];
 
     function detectInstitution(text, fallback = 'BANK') {
@@ -579,25 +776,27 @@
       return fallback;
     }
 
-    function parseOcrComprehensive(rawText) {
+    function parseOcrComprehensive(rawText, allowAutoSwitch = false) {
       const text = String(rawText || '').replace(/\r/g, '');
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
       const r = state.receipt;
 
-      // Deteksi otomatis kategori bila belum dikunci
-      const token20 = text.replace(/[^\d]/g, '').match(/(\d{20})/) || text.match(/\b(\d{4}[\s-]*\d{4}[\s-]*\d{4}[\s-]*\d{4}[\s-]*\d{4})\b/);
-      if (token20) {
-        r.category = 'token_pln';
-        r.token = token20[1].replace(/\D/g, '').slice(0, 20);
-      } else if (/(tagihan|pascabayar|pdam|bpjs|periode|bl\/th)/i.test(text) && r.category !== 'transfer') {
+      // Deteksi token PLN hanya bila ada konteks token/stroom/pln + 20 digit (atau 5 blok 4 digit)
+      const groupedToken = text.match(/\b(\d{4}[\s-]+\d{4}[\s-]+\d{4}[\s-]+\d{4}[\s-]+\d{4})\b/);
+      const hasTokenContext = /(token|stroom|pln\s*prabayar|kwh)/i.test(text);
+      if (groupedToken || (hasTokenContext && /\d{20}/.test(text.replace(/\D/g, '')))) {
+        const digits = (groupedToken ? groupedToken[1] : text).replace(/\D/g, '').slice(0, 20);
+        if (digits.length === 20) {
+          r.token = digits;
+          if (allowAutoSwitch) r.category = 'token_pln';
+        }
+      } else if (allowAutoSwitch && /(tagihan|pascabayar|pdam|bpjs|periode|bl\/th)/i.test(text)) {
         r.category = 'tagihan_listrik';
       }
 
-      // Nomor referensi
       const refMatch = text.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx|transaksi\s*id|kode\s*trx)[:\s#=-]*([A-Z0-9-]{6,28})/i);
       if (refMatch) r.ref = refMatch[1].replace(/\s+/g, '').toUpperCase();
 
-      // Nominal & biaya admin
       const amounts = [];
       for (const line of lines) {
         const matches = [...line.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)];
@@ -614,10 +813,8 @@
         amounts.filter(x => x.val !== r.admin).sort((a, b) => b.val - a.val)[0];
       if (mainItem) r.amount = mainItem.val;
 
-      // Institusi / bank / e-wallet / PPOB
       r.bank = detectInstitution(text, r.bank);
 
-      // ID Pelanggan / No Meter / No Rekening
       const idPel = text.match(/(?:id\s*pel(?:anggan)?|no\.?\s*pel|pelanggan)[:\s#=-]*(\d{8,14})/i);
       const noMeter = text.match(/(?:no\.?\s*meter|meter|serial\s*number)[:\s#=-]*(\d{10,14})/i);
       const noRek = text.match(/(?:no\.?\s*rek(?:ening)?|tujuan|akun|no\.?\s*hp|nomor)[:\s#=-]*(\d{7,18})/i);
@@ -625,38 +822,36 @@
       else if (noRek) r.rek = noRek[1];
       if (noMeter && r.category === 'token_pln') r.bank = noMeter[1];
 
-      // Nama penerima / pelanggan
       const nameMatch = text.match(/(?:penerima|nama\s*pel(?:anggan)?|atas\s*nama|a\.n\.?|nama)[:\s#=-]*([A-Z][A-Z0-9 .'/&-]{2,32})/i);
       if (nameMatch) r.name = nameMatch[1].trim();
 
-      // Tarif/daya & kWh (Token PLN)
       const tariffMatch = text.match(/(?:tarif\/daya|tarif|daya)[:\s#=-]*([A-Z0-9]+\s*\/?\s*\d+\s*VA)/i);
       if (tariffMatch) r.tariff = tariffMatch[1].toUpperCase();
       const kwhMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kwh/i);
       if (kwhMatch) r.kwh = `${kwhMatch[1].replace(',', '.')} kWh`;
 
-      // Periode (Tagihan/PPOB)
       const periodMatch = text.match(/(?:periode|bl\/th|tagihan\s*bln)[:\s#=-]*([A-Z]{3,9}\s*\d{2,4}|\d{4}-\d{2})/i);
       if (periodMatch) r.period = periodMatch[1].toUpperCase();
 
-      // Status
       if (/(gagal|failed|batal)/i.test(text)) r.status = 'GAGAL';
       else if (/(pending|menunggu)/i.test(text)) r.status = 'PENDING';
       else if (/(berhasil|sukses|lunas|success)/i.test(text)) r.status = r.category === 'tagihan_listrik' ? 'LUNAS' : 'SUKSES';
 
       r.dateStr = formatNow();
-      document.getElementById('previewTitleText').textContent =
-        r.category === 'token_pln' ? 'Preview Token PLN' :
-        r.category === 'tagihan_listrik' ? 'Preview Tagihan / PPOB' : 'Preview Struk Transfer';
+      syncPreviewTitle();
       renderReceipt();
     }
 
-    async function runOcr(dataUrl) {
-      if (pendingCategoryAfterPick === 'transfer') {
-        state.receipt.category = 'transfer';
-        document.getElementById('previewTitleText').textContent = 'Preview Struk Transfer';
-        switchTab('preview');
-      }
+    function syncPreviewTitle() {
+      const cat = state.receipt.category;
+      document.getElementById('previewTitleText').textContent =
+        cat === 'token_pln' ? 'Preview Token PLN' :
+        cat === 'tagihan_listrik' ? 'Preview Tagihan / PPOB' : 'Preview Struk Transfer';
+    }
+
+    async function runOcr(dataUrl, allowAutoSwitch = false) {
+      syncPreviewTitle();
+      switchTab('preview');
       window.setOcrLoading(true, 'Membaca Struk...', 'Pra-proses kontras & OCR...');
       try {
         const pre1 = await preprocessImageForOcr(dataUrl, 'high_contrast');
@@ -667,9 +862,9 @@
           res = await Tesseract.recognize(pre2, 'ind+eng');
           txt = (res?.data?.text || '').trim();
         }
-        parseOcrComprehensive(txt);
+        parseOcrComprehensive(txt, allowAutoSwitch);
       } finally {
-        pendingCategoryAfterPick = null;
+        lockCategoryOnOcr = true;
         window.setOcrLoading(false);
         window.NitoPrintNative?.consumeSharedPayload?.();
       }
@@ -685,7 +880,7 @@
       try { if (window.NitoPrintNative?.reloadApp) { window.NitoPrintNative.reloadApp(); return; } } catch (_) {}
       try {
         if (swRegistration) { await swRegistration.update().catch(() => {}); if (swRegistration.waiting) swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' }); }
-        if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.filter(k => k !== 'nitoprint-v26').map(k => caches.delete(k))); }
+        if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.filter(k => k !== 'nitoprint-v27').map(k => caches.delete(k))); }
       } catch (_) {}
       setTimeout(() => { const u = new URL(location.href); u.searchParams.set('_r', Date.now()); location.replace(u.toString()); }, 250);
     };
@@ -699,20 +894,20 @@
     async function createUpgradeOrder() { if (!GAS_LICENSE_URL) return toast('Payment gateway belum disambungkan'); const res = await fetch(`${GAS_LICENSE_URL}?action=create_order&device_id=${encodeURIComponent(state.deviceId)}`, { cache: 'no-store' }); const d = await res.json(); if (d.ok) { activeOrderId = d.order_id || ''; document.getElementById('upgOrderId').textContent = activeOrderId; if (d.qr_url) { const img = document.getElementById('upgQrImage'); img.src = d.qr_url; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); } setOrderBadge(d.status || 'PENDING'); } }
     async function pollLicenseOnce(fb) { if (!GAS_LICENSE_URL) return fb && toast('Menunggu koneksi payment gateway'); const res = await fetch(`${GAS_LICENSE_URL}?action=check_status&device_id=${encodeURIComponent(state.deviceId)}&order_id=${encodeURIComponent(activeOrderId)}`, { cache: 'no-store' }); const d = await res.json(); if (d.ok && d.is_pro) { stopLicensePolling(); window.onNitoLicenseReady({ device_id: state.deviceId, is_pro: true, free_remaining: state.remaining, expires_at: d.expires_at || '' }); toast('Akun PRO aktif'); closeUpgradePage(); } else if (fb) toast('Belum ada pembayaran masuk'); }
 
-    function openCategoryPreview(cat, useGalleryFirst) {
-      const titles = { transfer: 'Preview Struk Transfer', token_pln: 'Preview Token PLN', tagihan_listrik: 'Preview Tagihan / PPOB' };
-      state.receipt = defaultReceipt(cat);
-      document.getElementById('previewTitleText').textContent = titles[cat] || 'Preview Struk';
+    function openCategoryWithGallery(cat) {
+      selectedCategory = cat || 'transfer';
+      lockCategoryOnOcr = true;
+      state.receipt = defaultReceipt(selectedCategory);
+      syncPreviewTitle();
       renderReceipt();
-      if (cat === 'transfer' && useGalleryFirst) { pendingCategoryAfterPick = 'transfer'; triggerGallery(); return; }
-      pendingCategoryAfterPick = null; switchTab('preview');
+      triggerGallery();
     }
 
     function renderBannerDots(c) { document.getElementById('bannerDots').innerHTML = Array.from({ length: c }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
     function syncBannerDots() { const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide'); if (!slides.length) return; bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, (slides[0].clientWidth || track.clientWidth) + 12)), 0), slides.length - 1); slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-1.5 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'); }); }
     async function loadBannersFromJson() {
       const track = document.getElementById('bannerTrack');
-      let items = [{ image: './banner-1.jpeg?v=26', title: 'Cetak struk PPOB cepat & praktis', sub: 'Semua bank, e-wallet & PLN' }, { image: './banner-2.jpeg?v=26', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' }, { image: './banner-3.jpeg?v=26', title: 'OCR Multi-Tahap', sub: 'Preview 1:1 dengan hasil cetak' }];
+      let items = [{ image: './banner-1.jpeg?v=27', title: 'Cetak struk PPOB cepat & praktis', sub: 'Semua bank, e-wallet & PLN' }, { image: './banner-2.jpeg?v=27', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' }, { image: './banner-3.jpeg?v=27', title: 'OCR Multi-Tahap', sub: 'Preview 1:1 dengan hasil cetak' }];
       try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) items = j; } } catch (_) {}
       track.innerHTML = items.map(it => `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold">${it.title || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${it.image}" alt="Banner" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`).join('');
       renderBannerDots(items.length); clearInterval(bannerTimer);
@@ -746,20 +941,32 @@
     }
 
     function triggerGallery() { const i = document.getElementById('fileInput'); if (i) i.value = ''; if (window.NitoPrintNative?.openGallery) window.NitoPrintNative.openGallery(); else i?.click(); }
-    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) { pendingCategoryAfterPick = null; return; } const rd = new FileReader(); rd.onload = () => runOcr(rd.result); rd.readAsDataURL(f); }
+    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => runOcr(rd.result, false); rd.readAsDataURL(f); }
     window.setOcrLoading = (show, title, sub) => { const el = document.getElementById('ocrOverlay'); if (title) document.getElementById('ocrTitle').textContent = title; if (sub) document.getElementById('ocrSub').textContent = sub; el.classList.toggle('show', !!show); };
-    window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image); };
-    window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image); };
+    window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image, false); };
+    window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image, p?.category === 'auto'); };
 
     function getHistoryList() { try { return JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]'); } catch { return []; } }
     function saveHistoryItem() { const list = getHistoryList(), d = new Date(), r = state.receipt, total = Number(r.amount||0)+Number(r.admin||0); if (total <= 0 && r.ref === '-') return; list.unshift({ id: Date.now(), category: r.category, date: d.toISOString().slice(0,10), time: r.dateStr, ref: r.ref, bank: r.bank, rek: r.rek, name: r.name, amount: r.amount, admin: r.admin, total }); localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, 300))); }
     function clearHistoryFilter() { document.getElementById('historyDateFilter').value = ''; renderHistory(); }
     function clearAllHistory() { localStorage.removeItem(KEY_HISTORY); renderHistory(); }
-    function loadHistoryToReceipt(id) { const item = getHistoryList().find(x => x.id === id); if (!item) return; state.receipt = { ...defaultReceipt(item.category||'transfer'), ...item, dateStr: item.time||formatNow() }; renderReceipt(); switchTab('preview'); }
+    function loadHistoryToReceipt(id) { const item = getHistoryList().find(x => x.id === id); if (!item) return; state.receipt = { ...defaultReceipt(item.category||'transfer'), ...item, dateStr: item.time||formatNow() }; syncPreviewTitle(); renderReceipt(); switchTab('preview'); }
     function renderHistory() { const f = document.getElementById('historyDateFilter').value, list = f ? getHistoryList().filter(i => i.date===f) : getHistoryList(); document.getElementById('historyTotalText').textContent = `Rp ${fmtRp(list.reduce((a,c)=>a+Number(c.total||0),0))}`; document.getElementById('historyList').innerHTML = list.length ? list.map(i => `<div class="card p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-extrabold truncate">${i.bank} • ${i.name}</div><div class="text-[11px] text-slate-500">Ref: ${i.ref} • Rp ${fmtRp(i.total)}</div></div><button type="button" onclick="loadHistoryToReceipt(${i.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold">Muat</button></div>`).join('') : `<div class="card p-5 text-center text-xs text-slate-400">Belum ada riwayat transaksi tersimpan.</div>`; }
 
     async function shareReceipt() { saveHistoryItem(); const text = buildReceiptPlainText(state.receipt); if (window.NitoPrintNative?.shareText) { window.NitoPrintNative.shareText('Struk NitoPrint', text); return; } if (navigator.share) { try { await navigator.share({ title: 'Struk NitoPrint', text }); return; } catch (_) {} } navigator.clipboard?.writeText(text).catch(()=>{}); }
-    function printReceipt() { if (!state.printerConnected) { switchTab('printer'); return; } saveHistoryItem(); const text = buildReceiptPlainText(state.receipt); if (window.NitoPrintNative?.printReceipt) { window.NitoPrintNative.printReceipt(text); window.NitoPrintNative.consumeTrial?.(); } else window.print(); }
+    function printReceipt() {
+      if (!state.printerConnected) { switchTab('printer'); return; }
+      saveHistoryItem();
+      const b64 = buildEscPosBase64ForReceipt(state.receipt);
+      if (b64 && window.NitoPrintNative?.printEscPosBase64) {
+        window.NitoPrintNative.printEscPosBase64(b64);
+      } else if (window.NitoPrintNative?.printReceipt) {
+        window.NitoPrintNative.printReceipt(buildReceiptPlainText(state.receipt));
+      } else {
+        window.print();
+      }
+      window.NitoPrintNative?.consumeTrial?.();
+    }
 
     function requestRealBluetoothDevices() { if (window.NitoPrintNative?.getPairedPrinters) { try { const raw = window.NitoPrintNative.getPairedPrinters(); if (typeof raw === 'string') window.onNitoPairedPrinters(JSON.parse(raw)); } catch (_) {} } window.NitoPrintNative?.checkPrinter?.(); }
     window.onNitoPairedPrinters = d => { state.pairedDevices = Array.isArray(d) ? d : []; renderPrinterDevices(); };
@@ -770,7 +977,7 @@
     function testPrint() { if (state.printerConnected) window.NitoPrintNative?.printReceipt?.(buildReceiptPlainText(defaultReceipt('transfer'))); }
 
     function saveBrandSetting() { state.brand = document.getElementById('inputBrand').value.trim() || 'NitoPrint'; localStorage.setItem(KEY_BRAND, state.brand); renderReceipt(); toast('Nama toko disimpan'); }
-    function saveFooterSetting() { state.footer = document.getElementById('inputFooter').value.trim() || 'Simpan struk ini sebagai bukti sah.'; localStorage.setItem(KEY_FOOTER, state.footer); renderReceipt(); toast('Catatan footer disimpan'); }
+    function saveFooterSetting() { state.footer = document.getElementById('inputFooter').value.trim() || DEFAULT_FOOTER; localStorage.setItem(KEY_FOOTER, state.footer); renderReceipt(); toast('Catatan footer disimpan'); }
     function copyDeviceId() { if (window.NitoPrintNative?.copyText) window.NitoPrintNative.copyText('ID Perangkat', state.deviceId); else { navigator.clipboard?.writeText(state.deviceId).catch(()=>{}); toast('ID disalin'); } }
     function openHelpWA() { window.NitoPrintNative?.openHelpWhatsApp?.(); }
 
@@ -779,7 +986,7 @@
     window.onNativePrinterState = (connected, name, address) => { state.printerConnected = !!connected; state.printerName = connected ? (name || 'Printer Bluetooth') : ''; state.printerAddress = connected ? (address || '') : ''; document.getElementById('printerTitleText').textContent = state.printerConnected ? state.printerName : 'Belum ada printer'; document.getElementById('printerMacText').textContent = state.printerAddress || '-'; const dot = document.getElementById('printerDot'), btn = document.getElementById('printerStatusBtn'); if (state.printerConnected) { dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500'; btn.textContent = 'Terhubung'; btn.className = 'text-xs font-extrabold text-emerald-600 cursor-default'; } else { dot.className = 'radar-dot bg-rose-500 text-rose-500'; btn.textContent = 'Hubungkan'; btn.className = 'text-xs font-extrabold text-rose-600 hover:underline'; } document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected; document.getElementById('btnTestPrint').disabled = !state.printerConnected; };
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=26').then(reg => { swRegistration = reg; if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=27').then(reg => { swRegistration = reg; if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }).catch(() => {});
       let refreshingBySw = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshingBySw || isManualRefreshing) return; refreshingBySw = true; window.location.reload(); });
     }
