@@ -13,9 +13,7 @@
     :root {
       --bg-app: #edf2f8;
       --surface: #ffffff;
-      --border: #e2e8f0;
       --text-main: #0f172a;
-      --text-muted: #64748b;
     }
 
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -44,207 +42,66 @@
       z-index: 40;
     }
 
-    .header-logo-wrap {
-      flex: 1;
-      display: flex;
-      align-items: center;
-      height: 44px;
-      overflow: hidden;
-    }
-    .header-logo-wrap img {
-      height: 100%;
-      width: auto;
-      max-width: 100%;
-      object-fit: contain;
-      object-position: left center;
-      display: block;
-    }
+    .header-logo-wrap { flex: 1; display: flex; align-items: center; height: 44px; overflow: hidden; }
+    .header-logo-wrap img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left center; display: block; }
 
-    .radar-dot {
-      position: relative;
-      display: inline-block;
-      width: 9px;
-      height: 9px;
-      border-radius: 9999px;
-      flex-shrink: 0;
-    }
+    .radar-dot { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 9999px; flex-shrink: 0; }
     .radar-dot.radar-active::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-      border-radius: 9999px;
-      border: 2px solid currentColor;
-      opacity: 0;
-      animation: radarPing 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
+      content: ""; position: absolute; inset: -4px; border-radius: 9999px;
+      border: 2px solid currentColor; opacity: 0; animation: radarPing 1.7s cubic-bezier(0, 0, 0.2, 1) infinite;
     }
-    @keyframes radarPing {
-      0% { transform: scale(0.55); opacity: 0.9; }
-      75%, 100% { transform: scale(1.9); opacity: 0; }
-    }
+    @keyframes radarPing { 0% { transform: scale(0.55); opacity: 0.9; } 75%, 100% { transform: scale(1.9); opacity: 0; } }
 
-    .card {
-      background: var(--surface);
-      border: 1px solid rgba(226, 232, 240, 0.95);
-      border-radius: 18px;
-      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045);
-    }
-
-    .pro-card {
-      background: linear-gradient(135deg, #fffdf5 0%, #fbf0c4 100%);
-      border: 1px solid #e7ca6c;
-      border-radius: 18px;
-      box-shadow: 0 4px 14px rgba(180, 130, 15, 0.1);
-    }
-
-    .pro-badge {
-      background: linear-gradient(135deg, #f8e08a 0%, #e4b83f 100%);
-      color: #3b2800;
-      border: 1px solid #d4a62a;
-      border-radius: 10px;
-      padding: 5px 11px;
-      font-size: 11px;
-      font-weight: 800;
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      box-shadow: 0 2px 6px rgba(180, 130, 15, 0.15);
-    }
+    .card { background: var(--surface); border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; box-shadow: 0 4px 14px rgba(15, 23, 42, 0.045); }
+    .pro-card { background: linear-gradient(135deg, #fffdf5 0%, #fbf0c4 100%); border: 1px solid #e7ca6c; border-radius: 18px; box-shadow: 0 4px 14px rgba(180, 130, 15, 0.1); }
+    .pro-badge { background: linear-gradient(135deg, #f8e08a 0%, #e4b83f 100%); color: #3b2800; border: 1px solid #d4a62a; border-radius: 10px; padding: 5px 11px; font-size: 11px; font-weight: 800; display: inline-flex; align-items: center; gap: 4px; }
 
     .banner-wrap { margin-left: -14px; margin-right: -14px; }
-    .banner-track {
-      display: flex;
-      gap: 12px;
-      overflow-x: auto;
-      scroll-snap-type: x mandatory;
-      scroll-behavior: smooth;
-      scrollbar-width: none;
-      padding: 4px 20px 6px;
-    }
+    .banner-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 4px 20px 6px; }
     .banner-track::-webkit-scrollbar { display: none; }
+    .banner-slide { flex: 0 0 88%; scroll-snap-align: center; height: 164px; border-radius: 22px; overflow: hidden; position: relative; background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%); box-shadow: 0 12px 24px rgba(67, 97, 238, 0.18); }
+    .banner-slide img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
+    .banner-fallback { position: absolute; inset: 0; z-index: 1; padding: 20px 22px; display: flex; flex-direction: column; justify-content: center; color: #fff; }
 
-    .banner-slide {
-      flex: 0 0 88%;
-      scroll-snap-align: center;
-      height: 164px;
-      border-radius: 22px;
-      overflow: hidden;
-      position: relative;
-      background: linear-gradient(135deg, #4361ee 0%, #7209b7 100%);
-      box-shadow: 0 12px 24px rgba(67, 97, 238, 0.18);
-    }
-    .banner-slide img {
-      position: relative;
-      z-index: 2;
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-    .banner-fallback {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-      padding: 20px 22px;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      color: #ffffff;
-    }
-
-    .menu-tile {
-      width: 100%;
-      background: #ffffff;
-      border: 1px solid rgba(226, 232, 240, 0.95);
-      border-radius: 18px;
-      padding: 15px 16px;
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      text-align: left;
-      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038);
-      transition: transform 0.14s ease, box-shadow 0.14s ease;
-    }
+    .menu-tile { width: 100%; background: #fff; border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; padding: 15px 16px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038); transition: transform 0.14s ease; }
     .menu-tile:active { transform: scale(0.985); }
 
     .receipt-scroll-box {
-      max-height: 520px;
-      min-height: 360px;
-      overflow-y: auto;
-      padding: 18px 12px;
-      background-color: #eef2f6;
-      background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
-      background-size: 16px 16px;
-      border-radius: 16px;
-      border: 1px solid #cbd5e1;
-      -webkit-overflow-scrolling: touch;
+      max-height: 540px; min-height: 360px; overflow-y: auto; padding: 18px 12px;
+      background-color: #eef2f6; background-image: radial-gradient(#cbd5e1 1.15px, transparent 1.15px);
+      background-size: 16px 16px; border-radius: 16px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch;
     }
 
     .receipt-thermal {
-      position: relative;
-      background: #ffffff;
-      color: #0f172a;
+      position: relative; background: #ffffff; color: #0f172a;
       font-family: "Courier New", Courier, monospace;
-      padding: 22px 16px 24px;
-      font-size: 12.5px;
-      line-height: 1.52;
-      margin: 8px 2px 12px;
+      padding: 20px 14px 22px; font-size: 12px; line-height: 1.45;
+      margin: 8px auto 12px; max-width: 320px; width: 100%;
       box-shadow: 0 6px 18px rgba(15, 23, 42, 0.09);
+      white-space: pre; overflow-x: auto;
     }
-    .receipt-thermal::before,
-    .receipt-thermal::after {
-      content: "";
-      position: absolute;
-      left: 0; right: 0; height: 10px;
+    .receipt-thermal::before, .receipt-thermal::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 10px;
       background-repeat: repeat-x; background-size: 14px 10px;
     }
     .receipt-thermal::before { top: -10px; background-image: linear-gradient(135deg, transparent 50%, #ffffff 50%), linear-gradient(225deg, transparent 50%, #ffffff 50%); }
     .receipt-thermal::after { bottom: -10px; background-image: linear-gradient(315deg, transparent 50%, #ffffff 50%), linear-gradient(45deg, transparent 50%, #ffffff 50%); }
-    .receipt-eq { font-size: 11.5px; color: #0f172a; overflow: hidden; white-space: nowrap; margin: 5px 0; }
-    .receipt-dash { border-top: 1.5px dashed #334155; margin: 8px 0; }
 
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0;
-      height: 68px; background: rgba(255, 255, 255, 0.96);
-      border-top: 1px solid #e2e8f0;
-      display: grid; grid-template-columns: repeat(4, 1fr);
-      z-index: 50;
-    }
-    .nav-btn {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      gap: 3px; font-size: 11.5px; font-weight: 600; color: #64748b;
-      background: transparent; border: none;
-    }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255, 255, 255, 0.96); border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50; }
+    .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11.5px; font-weight: 600; color: #64748b; background: transparent; border: none; }
     .nav-btn svg { width: 22px; height: 22px; }
     .nav-btn.active { color: #2563eb; font-weight: 700; }
 
     .tab-page { display: none; }
     .tab-page.active { display: block; }
 
-    .modal-backdrop {
-      position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.55);
-      display: none; align-items: center; justify-content: center;
-      padding: 16px; z-index: 85;
-    }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 85; }
     .modal-backdrop.open { display: flex; }
 
-    #ocrOverlay {
-      position: fixed; inset: 0;
-      background: rgba(15, 23, 42, 0.58);
-      display: none; align-items: center; justify-content: center;
-      z-index: 95; padding: 20px;
-    }
+    #ocrOverlay { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.58); display: none; align-items: center; justify-content: center; z-index: 95; padding: 20px; }
     #ocrOverlay.show { display: flex; }
 
-    #miniToast {
-      position: fixed; left: 50%; bottom: 82px;
-      transform: translateX(-50%);
-      background: rgba(15, 23, 42, 0.92);
-      color: #fff; font-size: 12px; font-weight: 700;
-      padding: 8px 14px; border-radius: 9999px;
-      opacity: 0; pointer-events: none; transition: opacity 0.2s ease;
-      z-index: 100; white-space: nowrap;
-    }
+    #miniToast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 9999px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; white-space: nowrap; }
     #miniToast.show { opacity: 1; }
 
     @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
@@ -276,31 +133,23 @@
 
   <main class="max-w-md mx-auto px-3.5 pt-1.5 pb-4 space-y-3">
 
-    <!-- ==================== BERANDA ==================== -->
+    <!-- BERANDA -->
     <section id="tab-home" class="tab-page active space-y-3">
-
-      <!-- ID Perangkat -->
       <div class="card px-4 py-3.5 flex items-center justify-between gap-2.5">
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500">
-            <svg class="w-3.5 h-3.5 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z" /></svg>
             <span>ID Perangkat</span>
           </div>
           <div id="deviceIdText" class="text-[13px] font-extrabold font-mono text-slate-900 truncate mt-0.5">Memuat...</div>
         </div>
-        <button type="button" onclick="copyDeviceId()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0 active:scale-95 transition">
-          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" /></svg>
-          <span>Salin</span>
-        </button>
+        <button type="button" onclick="copyDeviceId()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">Salin</button>
       </div>
 
-      <!-- Banner Carousel -->
       <div class="banner-wrap space-y-2">
         <div id="bannerTrack" class="banner-track" onscroll="syncBannerDots()"></div>
         <div id="bannerDots" class="flex items-center justify-center gap-1.5"></div>
       </div>
 
-      <!-- Status TRIAL / PRO -->
       <div id="trialRow" class="card px-4 py-3 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2.5 min-w-0">
           <span id="tierBadge" class="px-2.5 py-0.5 rounded-lg text-[11px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200 shrink-0">TRIAL</span>
@@ -309,23 +158,17 @@
             <div class="text-[10.5px] text-slate-500 truncate">Upgrade untuk cetak tanpa batas</div>
           </div>
         </div>
-        <button id="btnUpgradeHome" type="button" onclick="openUpgradePage()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 brand-grad text-white shadow-sm active:scale-95 transition">
-          Upgrade Pro
-        </button>
+        <button id="btnUpgradeHome" type="button" onclick="openUpgradePage()" class="px-3.5 py-2 rounded-xl text-xs font-extrabold shrink-0 brand-grad text-white shadow-sm">Upgrade Pro</button>
       </div>
 
       <div id="proRow" class="pro-card px-4 py-3.5 hidden flex items-center justify-between gap-2">
         <div class="min-w-0">
-          <div class="text-[13.5px] font-extrabold text-slate-900 flex items-center gap-1.5">
-            <span>Status: Akun PRO Aktif</span>
-            <span class="w-4 h-4 rounded-full bg-emerald-500 text-white inline-flex items-center justify-center text-[10px]">&#10003;</span>
-          </div>
+          <div class="text-[13.5px] font-extrabold text-slate-900">Status: Akun PRO Aktif</div>
           <div id="proExpiryText" class="text-[11px] text-amber-900/80 mt-0.5">Satu Tahun Penuh</div>
         </div>
         <span class="pro-badge shrink-0">&#9813; PRO</span>
       </div>
 
-      <!-- 3 Tombol Kategori -->
       <div class="space-y-2.5 pt-0.5">
         <button type="button" onclick="openCategoryPreview('transfer', true)" class="menu-tile">
           <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 border border-indigo-100 flex items-center justify-center shrink-0">
@@ -333,7 +176,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Cetak Struk Transfer</div>
-            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; baca otomatis</div>
+            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR semua bank/e-wallet</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -344,7 +187,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Token PLN</div>
-            <div class="text-[11.5px] text-slate-500">Cetak struk token listrik prabayar</div>
+            <div class="text-[11.5px] text-slate-500">Template token prabayar siap cetak/edit</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -355,14 +198,14 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Tagihan / PPOB</div>
-            <div class="text-[11.5px] text-slate-500">Cetak struk tagihan &amp; layanan PPOB</div>
+            <div class="text-[11.5px] text-slate-500">Template tagihan &amp; PPOB siap cetak/edit</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
       </div>
     </section>
 
-    <!-- ==================== LAMAN UPGRADE PRO ==================== -->
+    <!-- UPGRADE PRO -->
     <section id="tab-upgrade" class="tab-page space-y-3">
       <div class="card px-3.5 py-2.5 flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
@@ -383,47 +226,27 @@
             <div class="text-[10px] font-bold text-slate-500">/ tahun</div>
           </div>
         </div>
-        <div class="pt-2 border-t border-amber-200/80 space-y-1 text-[11.5px] text-slate-700 font-medium">
-          <div>&#10003; Tanpa batas kuota cetak &amp; OCR</div>
-          <div>&#10003; Bebas ubah nama toko &amp; catatan footer struk</div>
-          <div>&#10003; Aktivasi otomatis setelah pembayaran terverifikasi</div>
-        </div>
       </div>
 
       <div class="card p-4 space-y-3">
         <div class="space-y-1.5 text-xs">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500">ID Perangkat</span>
-            <span id="upgDeviceId" class="font-mono font-bold text-slate-900 truncate">-</span>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-slate-500">ID Pesanan</span>
-            <span id="upgOrderId" class="font-mono font-bold text-slate-900">-</span>
-          </div>
+          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Perangkat</span><span id="upgDeviceId" class="font-mono font-bold text-slate-900 truncate">-</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Pesanan</span><span id="upgOrderId" class="font-mono font-bold text-slate-900">-</span></div>
         </div>
-
         <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center space-y-2">
           <div class="text-xs font-extrabold text-slate-800">Pembayaran QRIS</div>
           <img id="upgQrImage" src="" alt="QRIS NitoPrint Pro" class="w-48 h-48 mx-auto rounded-xl border border-slate-200 bg-white object-contain hidden" />
-          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500 space-y-1">
-            <div class="font-bold text-slate-700">Slot QRIS Payment Gateway Siap</div>
-            <div>Setelah gateway &amp; Apps Script terhubung, kode QRIS dinamis akan muncul otomatis di sini.</div>
-          </div>
-          <div class="text-[10.5px] text-slate-500">Mendukung GoPay, OVO, DANA, ShopeePay, LinkAja &amp; semua Mobile Banking</div>
+          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500">Slot QRIS Payment Gateway Siap</div>
         </div>
-
-        <div class="grid grid-cols-2 gap-2 pt-1">
-          <button type="button" onclick="createUpgradeOrder()" class="py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-bold active:scale-95 transition">Buat Tagihan</button>
-          <button type="button" onclick="pollLicenseOnce(true)" class="py-2.5 rounded-xl brand-grad text-white text-xs font-bold shadow-sm active:scale-95 transition">Cek Status</button>
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" onclick="createUpgradeOrder()" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Buat Tagihan</button>
+          <button type="button" onclick="pollLicenseOnce(true)" class="py-2.5 rounded-xl brand-grad text-white text-xs font-bold">Cek Status</button>
         </div>
-
-        <button type="button" onclick="openHelpWA()" class="w-full py-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs font-bold">
-          Butuh Bantuan? Hubungi Admin
-        </button>
+        <button type="button" onclick="openHelpWA()" class="w-full py-2.5 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-bold">Butuh Bantuan? Hubungi Admin</button>
       </div>
     </section>
 
-    <!-- ==================== PREVIEW STRUK (TANPA TOMBOL PILIH GAMBAR) ==================== -->
+    <!-- PREVIEW STRUK (1:1 DENGAN CETAK, TANPA TOMBOL PILIH GAMBAR) -->
     <section id="tab-preview" class="tab-page space-y-2.5">
       <div class="card px-3 py-2 flex items-center gap-2">
         <button type="button" onclick="switchTab('home')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
@@ -436,14 +259,14 @@
       </div>
 
       <div class="grid grid-cols-4 gap-1.5 pt-0.5">
-        <button type="button" onclick="openAdminOnlyModal()" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Admin</button>
-        <button type="button" onclick="openEditAdminModal()" class="bg-white hover:bg-slate-50 text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Edit</button>
+        <button type="button" onclick="openAdminOnlyModal()" class="bg-white text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Admin</button>
+        <button type="button" onclick="openEditAdminModal()" class="bg-white text-slate-900 border border-slate-200 rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Edit</button>
         <button type="button" onclick="shareReceipt()" class="brand-grad-warm text-white rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Bagikan</button>
         <button type="button" onclick="printReceipt()" class="brand-grad text-white rounded-xl py-2.5 px-1 text-[11px] font-bold shadow-sm">Cetak</button>
       </div>
     </section>
 
-    <!-- ==================== RIWAYAT ==================== -->
+    <!-- RIWAYAT -->
     <section id="tab-history" class="tab-page space-y-2.5">
       <div class="card p-3.5 space-y-2">
         <div class="flex items-center justify-between gap-2">
@@ -455,27 +278,21 @@
         </div>
         <div class="flex items-center gap-2">
           <input type="date" id="historyDateFilter" onchange="renderHistory()" class="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs bg-slate-50 font-medium" />
-          <div class="text-right">
-            <div class="text-[10px] text-slate-500 font-bold">TOTAL</div>
-            <div id="historyTotalText" class="text-xs font-extrabold text-slate-900">Rp 0</div>
-          </div>
+          <div class="text-right"><div class="text-[10px] text-slate-500 font-bold">TOTAL</div><div id="historyTotalText" class="text-xs font-extrabold text-slate-900">Rp 0</div></div>
         </div>
       </div>
       <div id="historyList" class="space-y-2"></div>
     </section>
 
-    <!-- ==================== PRINTER ==================== -->
+    <!-- PRINTER -->
     <section id="tab-printer" class="tab-page space-y-3">
       <div class="flex items-center gap-2.5 pt-0.5">
         <button type="button" onclick="switchTab('home')" class="w-9 h-9 rounded-xl border border-slate-200 bg-white flex items-center justify-center text-slate-800">&lsaquo;</button>
         <h2 class="text-base font-extrabold text-slate-900">Koneksi Printer</h2>
       </div>
-
       <div class="card p-4 space-y-3.5">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
-            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.5V4.75c0-.414.336-.75.75-.75h9c.414 0 .75.336.75.75V8.5M6.75 17.5h-1.5A2.25 2.25 0 013 15.25v-4.5A2.25 2.25 0 015.25 8.5h13.5A2.25 2.25 0 0121 10.75v4.5a2.25 2.25 0 01-2.25 2.25h-1.5M6.75 14h10.5v5.25a.75.75 0 01-.75.75h-9a.75.75 0 01-.75-.75V14z" /></svg>
-          </div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">P</div>
           <div class="min-w-0 flex-1">
             <div id="printerTitleText" class="text-[15px] font-extrabold text-slate-900 truncate">Belum ada printer</div>
             <div class="flex items-center gap-2 mt-0.5">
@@ -485,13 +302,11 @@
             <div id="printerMacText" class="text-[11px] font-mono text-slate-400 mt-0.5">-</div>
           </div>
         </div>
-
         <div class="grid grid-cols-2 gap-2.5 pt-2.5 border-t border-slate-100">
           <button id="btnDisconnectPrinter" type="button" onclick="disconnectPrinter()" disabled class="py-2.5 rounded-xl bg-rose-50 text-rose-600 border border-rose-200 text-xs font-bold disabled:opacity-45">Hapus</button>
           <button id="btnTestPrint" type="button" onclick="testPrint()" disabled class="py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold disabled:opacity-45">Test Print</button>
         </div>
       </div>
-
       <div class="flex items-center justify-between px-1">
         <span class="text-xs font-bold tracking-wider uppercase text-slate-500">Perangkat Tersedia</span>
         <button type="button" onclick="scanPrinters()" class="text-xs font-bold text-indigo-600">Cari Ulang</button>
@@ -499,57 +314,35 @@
       <div id="printerDeviceList" class="space-y-2"></div>
     </section>
 
-    <!-- ==================== SETELAN ==================== -->
+    <!-- SETELAN -->
     <section id="tab-settings" class="tab-page space-y-2.5">
       <div class="card px-4 py-3 flex items-center justify-between gap-3">
-        <div class="min-w-0">
-          <div class="text-sm font-extrabold text-slate-900">Pusat Bantuan</div>
-          <div class="text-xs text-slate-500">Hubungi admin via WhatsApp</div>
-        </div>
-        <button type="button" onclick="openHelpWA()" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 hover:bg-indigo-100 text-xs font-bold shrink-0">Bantuan</button>
+        <div><div class="text-sm font-extrabold text-slate-900">Pusat Bantuan</div><div class="text-xs text-slate-500">Hubungi admin via WhatsApp</div></div>
+        <button type="button" onclick="openHelpWA()" class="px-4 py-2 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-bold">Bantuan</button>
       </div>
-
       <div class="card p-4 space-y-2.5">
         <div class="text-xs font-bold text-slate-700">Nama Brand / Toko di Struk</div>
-        <input id="inputBrand" type="text" placeholder="NitoPrint" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 font-medium focus:outline-none focus:border-indigo-500" />
-        <button type="button" onclick="saveBrandSetting()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Nama Toko</button>
+        <input id="inputBrand" type="text" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 font-medium" />
+        <button type="button" onclick="saveBrandSetting()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Nama Toko</button>
       </div>
-
       <div class="card p-4 space-y-2.5">
         <div class="text-xs font-bold text-slate-700">Catatan Bawah Struk (Footer)</div>
-        <textarea id="inputFooter" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 font-medium focus:outline-none focus:border-indigo-500"></textarea>
-        <button type="button" onclick="saveFooterSetting()" class="w-full py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">Simpan Catatan Footer</button>
+        <textarea id="inputFooter" rows="2" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-slate-50/70 font-medium"></textarea>
+        <button type="button" onclick="saveFooterSetting()" class="w-full py-2.5 rounded-xl bg-indigo-600 text-white text-xs font-bold">Simpan Catatan Footer</button>
       </div>
-
       <button type="button" onclick="openAboutModal()" class="w-full card px-4 py-3.5 flex items-center justify-between text-left">
-        <div>
-          <div class="text-sm font-extrabold text-slate-900">Tentang NitoPrint</div>
-          <div class="text-xs text-slate-500">Informasi aplikasi &amp; lisensi perangkat</div>
-        </div>
+        <div><div class="text-sm font-extrabold text-slate-900">Tentang NitoPrint</div><div class="text-xs text-slate-500">Informasi aplikasi &amp; lisensi perangkat</div></div>
         <span class="text-slate-400 text-lg font-bold">&rsaquo;</span>
       </button>
     </section>
 
   </main>
 
-  <!-- BOTTOM NAV -->
   <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5L12 3l9 7.5V20.25A.75.75 0 0120.25 21H15v-5.25a.75.75 0 00-.75-.75h-4.5a.75.75 0 00-.75.75V21H3.75A.75.75 0 013 20.25V10.5z" /></svg>
-      <span>Beranda</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 6v6l4 2.25m5.25-2.25a9.25 9.25 0 11-2.708-6.542" /></svg>
-      <span>Riwayat</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6.75 8.5V4.75c0-.414.336-.75.75-.75h9c.414 0 .75.336.75.75V8.5M6.75 17.5h-1.5A2.25 2.25 0 013 15.25v-4.5A2.25 2.25 0 015.25 8.5h13.5A2.25 2.25 0 0121 10.75v4.5a2.25 2.25 0 01-2.25 2.25h-1.5M6.75 14h10.5v5.25a.75.75 0 01-.75.75h-9a.75.75 0 01-.75-.75V14z" /></svg>
-      <span>Printer</span>
-    </button>
-    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
-      <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87l.22.127c.325.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c.008.378.137.75.43.991l1.004.827c.424.35.534.955.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124l-.22.128c-.331.183-.581.495-.644.869l-.213 1.281c-.09.543-.56.94-1.11.94h-2.594c-.55 0-1.019-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87l-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.991a6.932 6.932 0 010-.255c.007-.38-.138-.751-.43-.992l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124l.22-.128c.332-.183.582-.495.644-.869l.214-1.28z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
-      <span>Setelan</span>
-    </button>
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>Beranda</span></button>
+    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')"><span>Riwayat</span></button>
+    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')"><span>Printer</span></button>
+    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>Setelan</span></button>
   </nav>
 
   <!-- MODALS -->
@@ -596,7 +389,7 @@
     <div class="card px-6 py-4 text-center space-y-2 max-w-xs w-full">
       <div class="w-7 h-7 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto"></div>
       <div id="ocrTitle" class="text-sm font-extrabold text-slate-900">Membaca Struk...</div>
-      <div id="ocrSub" class="text-xs text-slate-500">Menyesuaikan kategori...</div>
+      <div id="ocrSub" class="text-xs text-slate-500">Pra-proses gambar &amp; OCR...</div>
     </div>
   </div>
 
@@ -607,268 +400,256 @@
     const KEY_FOOTER = 'nitoprint_footer_note';
     const KEY_BRAND = 'nitoprint_brand_name';
     const GAS_LICENSE_URL = '';
+    const COLS = 32; // Pas thermal 58mm -> 1:1 dengan Preview
 
-    let swRegistration = null;
-    let isManualRefreshing = false;
-    let bannerIdx = 0;
-    let bannerTimer = null;
-    let activeOrderId = '';
-    let licensePollTimer = null;
-    let pendingCategoryAfterPick = null;
+    let swRegistration = null, isManualRefreshing = false, bannerIdx = 0, bannerTimer = null;
+    let activeOrderId = '', licensePollTimer = null, pendingCategoryAfterPick = null;
 
     function defaultReceipt(cat = 'transfer') {
       return {
-        category: cat, ref: '-', bank: cat === 'token_pln' ? '-' : 'BANK', rek: '-', name: '-',
-        tariff: 'R1M / 900 VA', kwh: '-', token: '', period: 'DES26', amount: 0, admin: 0, dateStr: formatNow()
+        category: cat, ref: '-', bank: cat === 'token_pln' ? 'PLN' : (cat === 'tagihan_listrik' ? 'PPOB' : 'BANK'),
+        rek: '-', name: '-', tariff: 'R1M / 900 VA', kwh: '-', token: '', period: 'DES26',
+        amount: 0, admin: 0, status: 'SUKSES', dateStr: formatNow()
       };
     }
 
     let state = {
       online: true, deviceId: 'Menunggu ID...', isPro: false, remaining: 5, expiresAt: '',
       brand: localStorage.getItem(KEY_BRAND) || 'NitoPrint',
-      footer: localStorage.getItem(KEY_FOOTER) || 'Simpan struk ini sebagai bukti pembayaran yang sah.',
+      footer: localStorage.getItem(KEY_FOOTER) || 'Simpan struk ini sebagai bukti sah.',
       receipt: defaultReceipt('transfer'),
       printerConnected: false, printerName: '', printerAddress: '', pairedDevices: []
     };
 
     function toast(msg) {
-      const el = document.getElementById('miniToast');
-      if (!el) return;
-      el.textContent = msg;
-      el.classList.add('show');
-      clearTimeout(window.__toastT);
-      window.__toastT = setTimeout(() => el.classList.remove('show'), 2200);
+      const el = document.getElementById('miniToast'); if (!el) return;
+      el.textContent = msg; el.classList.add('show');
+      clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 2200);
     }
 
     function formatNow() {
       const d = new Date(), p = n => String(n).padStart(2, '0');
-      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)}, ${p(d.getHours())}:${p(d.getMinutes())}`;
+      return `${p(d.getDate())}/${p(d.getMonth() + 1)}/${String(d.getFullYear()).slice(-2)} ${p(d.getHours())}:${p(d.getMinutes())}`;
     }
     const fmtRp = n => Number(n || 0).toLocaleString('id-ID');
     const parseRp = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? Number(d) : 0; };
 
-    /* ========== REFRESH TERSAMBUNG ========== */
-    window.__forceRefreshApp = async function (ev) {
-      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
-      if (isManualRefreshing) return;
-      isManualRefreshing = true;
-
-      const icon = document.getElementById('refreshIcon');
-      if (icon) icon.classList.add('spin-now');
-      toast('Memuat ulang aplikasi...');
-
-      try {
-        if (window.NitoPrintNative?.reloadApp) {
-          window.NitoPrintNative.reloadApp();
-          return;
-        }
-      } catch (_) {}
-
-      try {
-        state.receipt = defaultReceipt(state.receipt.category || 'transfer');
-        renderReceipt();
-        window.setNitoOnlineState(navigator.onLine);
-        requestRealBluetoothDevices();
-        await loadBannersFromJson();
-
-        if (swRegistration) {
-          await swRegistration.update().catch(() => {});
-          if (swRegistration.waiting) swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' });
-        }
-        if ('caches' in window) {
-          const keys = await caches.keys();
-          await Promise.all(keys.filter(k => k !== 'nitoprint-v26').map(k => caches.delete(k)));
-        }
-      } catch (_) {}
-
-      setTimeout(() => {
-        const nextUrl = new URL(window.location.href);
-        nextUrl.searchParams.set('_r', String(Date.now()));
-        window.location.replace(nextUrl.toString());
-      }, 300);
-    };
-
-    document.getElementById('btnRefreshApp')?.addEventListener('click', window.__forceRefreshApp);
-
-    /* ========== LAMAN UPGRADE PRO ========== */
-    function openUpgradePage() {
-      stopLicensePolling();
-      document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
-      document.getElementById('tab-upgrade').classList.add('active');
-      document.getElementById('upgDeviceId').textContent = state.deviceId;
-      if (GAS_LICENSE_URL && !activeOrderId) createUpgradeOrder();
-      if (GAS_LICENSE_URL) startLicensePolling();
+    /* ========== PARITAS 1:1 PREVIEW <-> CETAK ========== */
+    function lr(left, right, width = COLS) {
+      const l = String(left || ''), r = String(right || '');
+      const space = Math.max(1, width - l.length - r.length);
+      return (l + ' '.repeat(space) + r).slice(0, width);
     }
-
-    function closeUpgradePage() { stopLicensePolling(); switchTab('home'); }
-    function stopLicensePolling() { clearInterval(licensePollTimer); licensePollTimer = null; }
-    function startLicensePolling() { stopLicensePolling(); if (GAS_LICENSE_URL) licensePollTimer = setInterval(() => pollLicenseOnce(false), 5000); }
-
-    function setOrderBadge(status) {
-      const el = document.getElementById('orderStatusBadge');
-      if (!el) return;
-      const paid = String(status).toUpperCase() === 'PAID';
-      el.textContent = paid ? 'LUNAS' : 'MENUNGGU';
-      el.className = paid
-        ? 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200'
-        : 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200';
+    function center(txt, width = COLS) {
+      const t = String(txt || '').slice(0, width);
+      const pad = Math.max(0, Math.floor((width - t.length) / 2));
+      return ' '.repeat(pad) + t;
     }
-
-    async function createUpgradeOrder() {
-      if (!GAS_LICENSE_URL) { toast('Payment gateway belum disambungkan'); return; }
-      try {
-        const res = await fetch(`${GAS_LICENSE_URL}?action=create_order&device_id=${encodeURIComponent(state.deviceId)}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (!data.ok) throw new Error(data.error || 'Gagal');
-        activeOrderId = data.order_id || '';
-        document.getElementById('upgOrderId').textContent = activeOrderId || '-';
-        if (data.amount) document.getElementById('upgAmount').textContent = `Rp ${fmtRp(data.amount)}`;
-        const qrImg = document.getElementById('upgQrImage'), qrPh = document.getElementById('upgQrPlaceholder');
-        if (data.qr_url) { qrImg.src = data.qr_url; qrImg.classList.remove('hidden'); qrPh.classList.add('hidden'); }
-        else { qrImg.classList.add('hidden'); qrPh.classList.remove('hidden'); }
-        setOrderBadge(data.status || 'PENDING');
-      } catch (_) { toast('Gagal menghubungi server pembayaran'); }
-    }
-
-    async function pollLicenseOnce(showFeedback) {
-      if (!GAS_LICENSE_URL) { if (showFeedback) toast('Menunggu koneksi payment gateway'); return; }
-      try {
-        const res = await fetch(`${GAS_LICENSE_URL}?action=check_status&device_id=${encodeURIComponent(state.deviceId)}&order_id=${encodeURIComponent(activeOrderId)}`, { cache: 'no-store' });
-        const data = await res.json();
-        if (!data.ok) return;
-        if (data.order_status) setOrderBadge(data.order_status);
-        if (data.is_pro) {
-          stopLicensePolling();
-          window.onNitoLicenseReady({ device_id: state.deviceId, is_pro: true, free_remaining: state.remaining, expires_at: data.expires_at || '' });
-          toast('Pembayaran lunas, Akun PRO aktif');
-          closeUpgradePage();
-        } else if (showFeedback) toast('Belum ada pembayaran masuk');
-      } catch (_) { if (showFeedback) toast('Gagal memeriksa status'); }
-    }
-
-    /* ========== KATEGORI & PREVIEW ========== */
-    function openCategoryPreview(cat, useGalleryFirst) {
-      const titles = {
-        transfer: 'Preview Struk Transfer',
-        token_pln: 'Preview Token PLN',
-        tagihan_listrik: 'Preview Tagihan / PPOB'
-      };
-      state.receipt = defaultReceipt(cat);
-      document.getElementById('previewTitleText').textContent = titles[cat] || 'Preview Struk';
-      renderReceipt();
-
-      if (cat === 'transfer' && useGalleryFirst) {
-        pendingCategoryAfterPick = 'transfer';
-        triggerGallery();
-        return;
+    function wrapLines(txt, width = COLS) {
+      const out = [];
+      for (const raw of String(txt || '').split('\n')) {
+        if (!raw) { out.push(''); continue; }
+        for (let i = 0; i < raw.length; i += width) out.push(raw.slice(i, i + width));
       }
-
-      pendingCategoryAfterPick = null;
-      switchTab('preview');
+      return out;
     }
 
-    function buildReceiptPlainText(r) {
-      const item = r || state.receipt, total = Number(item.amount || 0) + Number(item.admin || 0), brand = (state.brand || 'NitoPrint').toUpperCase();
-      if (item.category === 'token_pln') return [brand,'================================','STRUK PEMBELIAN TOKEN LISTRIK','================================',`TANGGAL    : ${item.dateStr}`,`ID PEL     : ${item.rek}`,`NO METER   : ${item.bank}`,`NAMA       : ${item.name}`,`TARIF/DAYA : ${item.tariff}`,`JML KWH    : ${item.kwh}`,'--------------------------------',`TOKEN      : ${item.token || '-'}`,'--------------------------------',`NOMINAL    : RP ${fmtRp(item.amount)}`,`ADMIN      : RP ${fmtRp(item.admin)}`,`TOTAL      : RP ${fmtRp(total)}`,`REF        : ${item.ref}`,'** TRANSAKSI BERHASIL **'].join('\n');
-      if (item.category === 'tagihan_listrik') return [brand,'================================','STRUK PEMBAYARAN TAGIHAN','================================',`TANGGAL  : ${item.dateStr}`,'LAYANAN  : PLN TAGIHAN LISTRIK',`NO PEL   : ${item.rek}`,`NAMA     : ${item.name}`,`PERIODE  : ${item.period}`,'--------------------------------',`TAGIHAN  : RP ${fmtRp(item.amount)}`,`ADMIN    : RP ${fmtRp(item.admin)}`,`TOTAL    : RP ${fmtRp(total)}`,`REF      : ${item.ref}`,'** TRANSAKSI BERHASIL **'].join('\n');
-      return [brand,'================================','BUKTI TRANSAKSI','================================',`TANGGAL  : ${item.dateStr}`,`NO REF   : ${item.ref}`,`TUJUAN   : ${item.bank}`,`REK/ID   : ${item.rek}`,`PENERIMA : ${item.name}`,'--------------------------------',`JUMLAH   : RP ${fmtRp(item.amount)}`,`ADMIN    : RP ${fmtRp(item.admin)}`,`TOTAL    : RP ${fmtRp(total)}`,'STATUS   : SUKSES',state.footer].join('\n');
-    }
+    function buildReceiptLines(r = state.receipt) {
+      const total = Number(r.amount || 0) + Number(r.admin || 0);
+      const brand = (state.brand || 'NitoPrint').toUpperCase();
+      const eq = '='.repeat(COLS), dash = '-'.repeat(COLS);
 
-    function renderReceipt() {
-      const r = state.receipt, total = Number(r.amount || 0) + Number(r.admin || 0), box = document.getElementById('receiptPreview');
-      if (!box) return;
       if (r.category === 'token_pln') {
-        box.innerHTML = `<div class="text-center font-extrabold text-[15px] underline">${state.brand}</div><div class="receipt-eq">========================================</div><div class="text-center font-extrabold text-[12px]">STRUK PEMBELIAN TOKEN LISTRIK</div><div class="receipt-eq">========================================</div><div class="flex justify-between text-[11.5px] font-bold"><span>TANGGAL</span><span>${r.dateStr}</span></div><div class="receipt-dash"></div><div class="space-y-1 text-[11.5px] font-bold"><div>ID PEL     : ${r.rek}</div><div>NO METER   : ${r.bank}</div><div>NAMA       : ${r.name}</div><div>TARIF/DAYA : ${r.tariff}</div><div>JML KWH    : ${r.kwh}</div></div><div class="receipt-dash"></div><div class="text-center text-[11px] font-extrabold">STROOM / TOKEN</div><div class="text-center font-extrabold text-[15px] tracking-wider bg-slate-100 py-1.5 my-1 rounded">${r.token || '-'}</div><div class="receipt-dash"></div><div class="flex justify-between text-[12px] font-bold"><span>NOMINAL</span><span>RP ${fmtRp(r.amount)}</span></div><div class="flex justify-between text-[12px] font-bold"><span>ADMIN</span><span>RP ${fmtRp(r.admin)}</span></div><div class="receipt-eq">========================================</div><div class="flex justify-between text-[13px] font-extrabold"><span>TOTAL</span><span>RP ${fmtRp(total)}</span></div><div class="receipt-eq">========================================</div><div class="text-[11.5px] font-bold">REF : ${r.ref}</div><div class="text-center text-[11px] font-extrabold mt-3">** TRANSAKSI BERHASIL **</div>`;
-        return;
+        const tok = (r.token || '-').match(/.{1,4}/g)?.join(' ') || '-';
+        return [
+          center(brand), eq, center('STRUK TOKEN PLN'), eq,
+          lr('TGL', r.dateStr), dash,
+          ...wrapLines(`ID PEL  : ${r.rek}`),
+          ...wrapLines(`METER   : ${r.bank}`),
+          ...wrapLines(`NAMA    : ${r.name}`),
+          ...wrapLines(`TARIF   : ${r.tariff}`),
+          ...wrapLines(`KWH     : ${r.kwh}`),
+          dash, center('TOKEN / STROOM'), center(tok), dash,
+          lr('NOMINAL', `Rp ${fmtRp(r.amount)}`),
+          lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+          eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+          ...wrapLines(`REF     : ${r.ref}`),
+          center(r.status || 'BERHASIL'), '', ...wrapLines(state.footer)
+        ];
       }
+
       if (r.category === 'tagihan_listrik') {
-        box.innerHTML = `<div class="text-center font-extrabold text-[15px] underline">${state.brand}</div><div class="receipt-eq">========================================</div><div class="text-center font-extrabold text-[12px]">STRUK PEMBAYARAN TAGIHAN</div><div class="receipt-eq">========================================</div><div class="flex justify-between text-[11.5px] font-bold"><span>TANGGAL</span><span>${r.dateStr}</span></div><div class="receipt-dash"></div><div class="space-y-1 text-[11.5px] font-bold"><div>LAYANAN  : PLN TAGIHAN LISTRIK</div><div>NO PEL   : ${r.rek}</div><div>NAMA     : ${r.name}</div><div>PERIODE  : ${r.period}</div></div><div class="receipt-dash"></div><div class="flex justify-between text-[12px] font-bold"><span>TAGIHAN</span><span>RP ${fmtRp(r.amount)}</span></div><div class="flex justify-between text-[12px] font-bold"><span>ADMIN</span><span>RP ${fmtRp(r.admin)}</span></div><div class="receipt-eq">========================================</div><div class="flex justify-between text-[13px] font-extrabold"><span>TOTAL</span><span>RP ${fmtRp(total)}</span></div><div class="receipt-eq">========================================</div><div class="text-[11.5px] font-bold">REF : ${r.ref}</div><div class="text-center text-[11px] font-extrabold mt-3">** TRANSAKSI BERHASIL **</div>`;
-        return;
+        return [
+          center(brand), eq, center('STRUK TAGIHAN / PPOB'), eq,
+          lr('TGL', r.dateStr), dash,
+          ...wrapLines(`LAYANAN : ${r.bank || 'PPOB'}`),
+          ...wrapLines(`ID PEL  : ${r.rek}`),
+          ...wrapLines(`NAMA    : ${r.name}`),
+          ...wrapLines(`PERIODE : ${r.period}`),
+          dash,
+          lr('TAGIHAN', `Rp ${fmtRp(r.amount)}`),
+          lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+          eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+          ...wrapLines(`REF     : ${r.ref}`),
+          center(r.status || 'LUNAS'), '', ...wrapLines(state.footer)
+        ];
       }
-      box.innerHTML = `<div class="text-center font-extrabold text-[15px] underline">${state.brand}</div><div class="text-center font-extrabold text-[12.5px] mt-2">BUKTI TRANSAKSI</div><div class="text-[11.5px] font-bold mt-1">${r.dateStr}</div><div class="text-[11.5px] font-bold break-all">NO REF : ${r.ref}</div><div class="space-y-1 text-[11.5px] font-bold mt-3"><div>TRANSAKSI     : TRANSFER BANK</div><div>BANK TUJUAN   : ${r.bank}</div><div>NO REKENING   : ${r.rek}</div><div>PENERIMA      : ${r.name}</div><div>JUMLAH        : RP ${fmtRp(r.amount)}</div><div>BIAYA ADMIN   : RP ${fmtRp(r.admin)}</div><div>TOTAL         : RP ${fmtRp(total)}</div><div>STATUS        : SUKSES</div></div><div class="text-center text-[11px] font-bold mt-4">TERIMA KASIH</div>`;
-    }
 
-    function renderBannerDots(count) { document.getElementById('bannerDots').innerHTML = Array.from({ length: count }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
-    function syncBannerDots() {
-      const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide'); if (!slides.length) return;
-      const step = (slides[0].clientWidth || track.clientWidth) + 12;
-      bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, step)), 0), slides.length - 1);
-      slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-1.5 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'); });
-    }
-    async function loadBannersFromJson() {
-      const track = document.getElementById('bannerTrack');
-      let items = [
-        { image: './banner-1.jpeg?v=26', title: 'Cetak struk PPOB cepat & praktis di Nito Print', sub: 'Transfer, Token PLN & Tagihan' },
-        { image: './banner-2.jpeg?v=26', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' },
-        { image: './banner-3.jpeg?v=26', title: 'OCR Otomatis per Kategori', sub: 'Rapi & siap dibagikan' }
+      return [
+        center(brand), eq, center('BUKTI TRANSAKSI'), eq,
+        lr('TGL', r.dateStr), dash,
+        ...wrapLines(`NO REF  : ${r.ref}`),
+        ...wrapLines(`BANK/EW : ${r.bank}`),
+        ...wrapLines(`REK/ID  : ${r.rek}`),
+        ...wrapLines(`PENERIMA: ${r.name}`),
+        dash,
+        lr('JUMLAH', `Rp ${fmtRp(r.amount)}`),
+        lr('ADMIN', `Rp ${fmtRp(r.admin)}`),
+        eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq,
+        center(r.status || 'SUKSES'), '', ...wrapLines(state.footer)
       ];
-      try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) items = j; } } catch (_) {}
-      track.innerHTML = items.map(it => {
-        const src = String(it.image || '').includes('?') ? it.image : `${it.image}?v=26`;
-        return `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold leading-snug">${it.title || it.alt || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${src}" alt="${it.alt || 'Banner'}" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`;
-      }).join('');
-      renderBannerDots(items.length);
-      clearInterval(bannerTimer);
-      bannerTimer = setInterval(() => {
-        const slides = track.querySelectorAll('.banner-slide'); if (slides.length <= 1) return;
-        bannerIdx = (bannerIdx + 1) % slides.length;
-        track.scrollTo({ left: bannerIdx * ((slides[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' });
-        syncBannerDots();
-      }, 5000);
     }
 
-    function switchTab(tab) {
-      stopLicensePolling();
-      document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
-      document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
-      document.getElementById(`tab-${tab}`).classList.add('active');
-      document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add('active');
-      if (tab === 'history') renderHistory();
-      if (tab === 'printer') { requestRealBluetoothDevices(); renderPrinterDevices(); }
+    function buildReceiptPlainText(r = state.receipt) { return buildReceiptLines(r).join('\n'); }
+    function renderReceipt() {
+      const box = document.getElementById('receiptPreview');
+      if (box) box.textContent = buildReceiptPlainText(state.receipt);
     }
 
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
-    function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
-    function openAdminOnlyModal() { document.getElementById('quickAdminInput').value = state.receipt.admin || ''; document.getElementById('adminOnlyModal').classList.add('open'); }
-    function setQuickAdmin(v) { document.getElementById('quickAdminInput').value = v; applyQuickAdmin(); }
-    function applyQuickAdmin() { state.receipt.admin = Number(document.getElementById('quickAdminInput').value || 0); renderReceipt(); closeModal('adminOnlyModal'); }
+    /* ========== OCR MENYELURUH (PRA-PROSES + KAMUS) ========== */
+    function preprocessImageForOcr(dataUrl, mode = 'high_contrast') {
+      return new Promise((resolve) => {
+        const img = new Image();
+        img.onload = () => {
+          const scale = Math.max(1, Math.min(2.5, 1600 / Math.max(img.width || 1, img.height || 1)));
+          const w = Math.max(1, Math.round(img.width * scale));
+          const h = Math.max(1, Math.round(img.height * scale));
+          const canvas = document.createElement('canvas');
+          canvas.width = w; canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
 
-    function openEditAdminModal() {
+          const imgData = ctx.getImageData(0, 0, w, h);
+          const d = imgData.data;
+          const contrast = mode === 'threshold' ? 1.85 : 1.45;
+          for (let i = 0; i < d.length; i += 4) {
+            let gray = 0.299 * d[i] + 0.587 * d[i + 1] + 0.114 * d[i + 2];
+            gray = ((gray - 128) * contrast) + 128;
+            if (mode === 'threshold') gray = gray > 155 ? 255 : 0;
+            gray = Math.max(0, Math.min(255, gray));
+            d[i] = d[i + 1] = d[i + 2] = gray;
+          }
+          ctx.putImageData(imgData, 0, 0);
+          resolve(canvas.toDataURL('image/png'));
+        };
+        img.onerror = () => resolve(dataUrl);
+        img.src = dataUrl;
+      });
+    }
+
+    const INSTITUTION_MAP = [
+      ['BCA', /\b(bca|blu\s*bca|bank\s*central\s*asia)\b/i],
+      ['BRI', /\b(bri|brimo|bank\s*rakyat)\b/i],
+      ['BNI', /\b(bni|wondr|bank\s*negara\s*indonesia)\b/i],
+      ['MANDIRI', /\b(mandiri|livin|bank\s*mandiri)\b/i],
+      ['BSI', /\b(bsi|byond|bank\s*syariah\s*indonesia)\b/i],
+      ['CIMB', /\b(cimb|octo|niaga)\b/i],
+      ['PERMATA', /\b(permata|permatame)\b/i],
+      ['NAGARI', /\b(nagari|bank\s*nagari|ollie)\b/i],
+      ['BTN', /\b(btn|balé|bale\s*by\s*btn)\b/i],
+      ['DANAMON', /\b(danamon|d-bank)\b/i],
+      ['SEABANK', /\b(seabank)\b/i],
+      ['JAGO', /\b(bank\s*jago|jago)\b/i],
+      ['ALLO', /\b(allo\s*bank)\b/i],
+      ['DANA', /\b(dana)\b/i],
+      ['OVO', /\b(ovo)\b/i],
+      ['GOPAY', /\b(gopay|gojek)\b/i],
+      ['SHOPEEPAY', /\b(shopeepay|spay|shopee)\b/i],
+      ['LINKAJA', /\b(linkaja)\b/i],
+      ['PLN', /\b(pln|token\s*listrik|stroom|prabayar|pascabayar)\b/i],
+      ['PDAM', /\b(pdam|air\s*bersih|tirta)\b/i],
+      ['BPJS', /\b(bpjs|kesehatan|ketenagakerjaan)\b/i],
+      ['INDIHOME', /\b(indihome|telkom| IndiHome)\b/i]
+    ];
+
+    function detectInstitution(text, fallback = 'BANK') {
+      for (const [label, rx] of INSTITUTION_MAP) {
+        if (rx.test(text)) return label;
+      }
+      return fallback;
+    }
+
+    function parseOcrComprehensive(rawText) {
+      const text = String(rawText || '').replace(/\r/g, '');
+      const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
       const r = state.receipt;
-      const rows = r.category === 'token_pln' ? [['rek','ID Pel',r.rek],['bank','No Meter',r.bank],['name','Nama',r.name],['kwh','kWh',r.kwh],['token','Token',r.token],['amount','Nominal',r.amount],['admin','Admin',r.admin],['ref','Ref',r.ref]]
-        : r.category === 'tagihan_listrik' ? [['rek','No Pelanggan',r.rek],['name','Nama',r.name],['period','Periode',r.period],['amount','Tagihan',r.amount],['admin','Admin',r.admin],['ref','Ref',r.ref]]
-        : [['ref','No Ref',r.ref],['bank','Bank',r.bank],['rek','No Rekening',r.rek],['name','Penerima',r.name],['amount','Jumlah',r.amount],['admin','Admin',r.admin]];
-      document.getElementById('editFields').innerHTML = rows.map(([k,p,v]) => `<input id="ed_${k}" type="${k==='amount'||k==='admin'?'number':'text'}" placeholder="${p}" value="${String(v==='-'?'':v).replace(/"/g,'&quot;')}" class="w-full rounded-lg border border-slate-200 px-3 py-2" />`).join('');
-      document.getElementById('editAdminModal').classList.add('open');
-    }
-    function applyEditAdmin() {
-      const g = (k,fb) => (document.getElementById(`ed_${k}`)?.value.trim() || fb), r = state.receipt;
-      if (r.category === 'token_pln') { r.rek=g('rek','-'); r.bank=g('bank','-'); r.name=g('name','-'); r.kwh=g('kwh',r.kwh); r.token=g('token',''); r.ref=g('ref','-'); }
-      else if (r.category === 'tagihan_listrik') { r.rek=g('rek','-'); r.name=g('name','-'); r.period=g('period',r.period); r.ref=g('ref','-'); }
-      else { r.ref=g('ref','-'); r.bank=g('bank','BANK'); r.rek=g('rek','-'); r.name=g('name','-'); }
-      r.amount = Number(document.getElementById('ed_amount')?.value || 0);
-      r.admin = Number(document.getElementById('ed_admin')?.value || 0);
-      r.dateStr = formatNow(); renderReceipt(); closeModal('editAdminModal');
-    }
 
-    function triggerGallery() {
-      const input = document.getElementById('fileInput');
-      if (input) input.value = '';
-      if (window.NitoPrintNative?.openGallery) window.NitoPrintNative.openGallery();
-      else input?.click();
-    }
+      // Deteksi otomatis kategori bila belum dikunci
+      const token20 = text.replace(/[^\d]/g, '').match(/(\d{20})/) || text.match(/\b(\d{4}[\s-]*\d{4}[\s-]*\d{4}[\s-]*\d{4}[\s-]*\d{4})\b/);
+      if (token20) {
+        r.category = 'token_pln';
+        r.token = token20[1].replace(/\D/g, '').slice(0, 20);
+      } else if (/(tagihan|pascabayar|pdam|bpjs|periode|bl\/th)/i.test(text) && r.category !== 'transfer') {
+        r.category = 'tagihan_listrik';
+      }
 
-    function handleFileInput(e) {
-      const f = e.target.files?.[0];
-      if (!f) { pendingCategoryAfterPick = null; return; }
-      const reader = new FileReader();
-      reader.onload = () => runOcr(reader.result);
-      reader.readAsDataURL(f);
-    }
+      // Nomor referensi
+      const refMatch = text.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx|transaksi\s*id|kode\s*trx)[:\s#=-]*([A-Z0-9-]{6,28})/i);
+      if (refMatch) r.ref = refMatch[1].replace(/\s+/g, '').toUpperCase();
 
-    window.setOcrLoading = (show, title, sub) => { const el = document.getElementById('ocrOverlay'); if (title) document.getElementById('ocrTitle').textContent=title; if (sub) document.getElementById('ocrSub').textContent=sub; el.classList.toggle('show', !!show); };
-    window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image); };
-    window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image); };
+      // Nominal & biaya admin
+      const amounts = [];
+      for (const line of lines) {
+        const matches = [...line.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)];
+        for (const m of matches) {
+          const val = parseRp(m[1]);
+          if (val >= 1000) amounts.push({ line, val });
+        }
+      }
+      const adminItem = amounts.find(x => /(admin|biaya\s*adm|fee)/i.test(x.line));
+      if (adminItem) r.admin = adminItem.val;
+
+      const mainItem =
+        amounts.find(x => /(total|jumlah\s*bayar|nominal\s*transfer|bayar)/i.test(x.line) && !/admin/i.test(x.line)) ||
+        amounts.filter(x => x.val !== r.admin).sort((a, b) => b.val - a.val)[0];
+      if (mainItem) r.amount = mainItem.val;
+
+      // Institusi / bank / e-wallet / PPOB
+      r.bank = detectInstitution(text, r.bank);
+
+      // ID Pelanggan / No Meter / No Rekening
+      const idPel = text.match(/(?:id\s*pel(?:anggan)?|no\.?\s*pel|pelanggan)[:\s#=-]*(\d{8,14})/i);
+      const noMeter = text.match(/(?:no\.?\s*meter|meter|serial\s*number)[:\s#=-]*(\d{10,14})/i);
+      const noRek = text.match(/(?:no\.?\s*rek(?:ening)?|tujuan|akun|no\.?\s*hp|nomor)[:\s#=-]*(\d{7,18})/i);
+      if (idPel) r.rek = idPel[1];
+      else if (noRek) r.rek = noRek[1];
+      if (noMeter && r.category === 'token_pln') r.bank = noMeter[1];
+
+      // Nama penerima / pelanggan
+      const nameMatch = text.match(/(?:penerima|nama\s*pel(?:anggan)?|atas\s*nama|a\.n\.?|nama)[:\s#=-]*([A-Z][A-Z0-9 .'/&-]{2,32})/i);
+      if (nameMatch) r.name = nameMatch[1].trim();
+
+      // Tarif/daya & kWh (Token PLN)
+      const tariffMatch = text.match(/(?:tarif\/daya|tarif|daya)[:\s#=-]*([A-Z0-9]+\s*\/?\s*\d+\s*VA)/i);
+      if (tariffMatch) r.tariff = tariffMatch[1].toUpperCase();
+      const kwhMatch = text.match(/(\d+(?:[.,]\d+)?)\s*kwh/i);
+      if (kwhMatch) r.kwh = `${kwhMatch[1].replace(',', '.')} kWh`;
+
+      // Periode (Tagihan/PPOB)
+      const periodMatch = text.match(/(?:periode|bl\/th|tagihan\s*bln)[:\s#=-]*([A-Z]{3,9}\s*\d{2,4}|\d{4}-\d{2})/i);
+      if (periodMatch) r.period = periodMatch[1].toUpperCase();
+
+      // Status
+      if (/(gagal|failed|batal)/i.test(text)) r.status = 'GAGAL';
+      else if (/(pending|menunggu)/i.test(text)) r.status = 'PENDING';
+      else if (/(berhasil|sukses|lunas|success)/i.test(text)) r.status = r.category === 'tagihan_listrik' ? 'LUNAS' : 'SUKSES';
+
+      r.dateStr = formatNow();
+      document.getElementById('previewTitleText').textContent =
+        r.category === 'token_pln' ? 'Preview Token PLN' :
+        r.category === 'tagihan_listrik' ? 'Preview Tagihan / PPOB' : 'Preview Struk Transfer';
+      renderReceipt();
+    }
 
     async function runOcr(dataUrl) {
       if (pendingCategoryAfterPick === 'transfer') {
@@ -876,10 +657,17 @@
         document.getElementById('previewTitleText').textContent = 'Preview Struk Transfer';
         switchTab('preview');
       }
-      window.setOcrLoading(true, 'Membaca Struk...', 'Menyesuaikan kategori...');
+      window.setOcrLoading(true, 'Membaca Struk...', 'Pra-proses kontras & OCR...');
       try {
-        const res = await Tesseract.recognize(dataUrl, 'ind+eng');
-        parseOcrByCategory((res?.data?.text || '').replace(/\r/g, ''));
+        const pre1 = await preprocessImageForOcr(dataUrl, 'high_contrast');
+        let res = await Tesseract.recognize(pre1, 'ind+eng');
+        let txt = (res?.data?.text || '').trim();
+        if (txt.length < 25) {
+          const pre2 = await preprocessImageForOcr(dataUrl, 'threshold');
+          res = await Tesseract.recognize(pre2, 'ind+eng');
+          txt = (res?.data?.text || '').trim();
+        }
+        parseOcrComprehensive(txt);
       } finally {
         pendingCategoryAfterPick = null;
         window.setOcrLoading(false);
@@ -887,104 +675,113 @@
       }
     }
 
-    function parseOcrByCategory(text) {
-      const r = state.receipt;
-      const refM = text.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx)[:\s#-]*([A-Z0-9-]{6,26})/i); if (refM) r.ref = refM[1].replace(/\s+/g, '');
-      const rpList = [...text.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)].map(m => parseRp(m[1])).filter(v => v >= 1000);
-      if (rpList.length) r.amount = Math.max(...rpList);
-      if (r.category === 'token_pln') {
-        const tokM = text.match(/\b(\d{4,5}[\s-]+\d{4,5}[\s-]+\d{4,5}[\s-]+\d{4,5}(?:[\s-]+\d{4})?)\b/); if (tokM) r.token = tokM[1].replace(/\D/g,'').slice(0,20).replace(/(\d{4})(?=\d)/g,'$1 ').trim();
-        const idM = text.match(/(?:id\s*pel|pelanggan)[:\s#-]*(\d{10,13})/i); if (idM) r.rek = idM[1];
-        const mtrM = text.match(/(?:no\.?\s*meter|meter)[:\s#-]*(\d{10,13})/i); if (mtrM) r.bank = mtrM[1];
-      } else if (r.category === 'tagihan_listrik') {
-        const idM = text.match(/(?:id\s*pel|nomor\s*pelanggan|pelanggan)[:\s#-]*(\d{10,13})/i); if (idM) r.rek = idM[1];
-        const perM = text.match(/(?:periode|bl\/th)[:\s]*([A-Z]{3}\s*\d{2,4}|\d{4}-\d{2})/i); if (perM) r.period = perM[1].toUpperCase();
-      } else {
-        const banks = ['BCA','BRI','BNI','MANDIRI','BSI','CIMB','PERMATA','NAGARI','BTN','DANAMON','DANA','OVO','GOPAY'];
-        const b = banks.find(x => new RegExp(`\\b${x}\\b`, 'i').test(text)); if (b) r.bank = b;
-        const rekM = text.match(/(?:no\.?\s*rek(?:ening)?|tujuan|rek)[:\s#-]*(\d{7,18})/i); if (rekM) r.rek = rekM[1];
-      }
-      r.dateStr = formatNow(); renderReceipt();
+    /* ========== REFRESH, NAVIGASI, UPGRADE, RIWAYAT, PRINTER ========== */
+    window.__forceRefreshApp = async function (ev) {
+      if (ev) { ev.preventDefault(); ev.stopPropagation(); }
+      if (isManualRefreshing) return;
+      isManualRefreshing = true;
+      document.getElementById('refreshIcon')?.classList.add('spin-now');
+      toast('Memuat ulang aplikasi...');
+      try { if (window.NitoPrintNative?.reloadApp) { window.NitoPrintNative.reloadApp(); return; } } catch (_) {}
+      try {
+        if (swRegistration) { await swRegistration.update().catch(() => {}); if (swRegistration.waiting) swRegistration.waiting.postMessage({ type: 'SKIP_WAITING' }); }
+        if ('caches' in window) { const keys = await caches.keys(); await Promise.all(keys.filter(k => k !== 'nitoprint-v26').map(k => caches.delete(k))); }
+      } catch (_) {}
+      setTimeout(() => { const u = new URL(location.href); u.searchParams.set('_r', Date.now()); location.replace(u.toString()); }, 250);
+    };
+    document.getElementById('btnRefreshApp')?.addEventListener('click', window.__forceRefreshApp);
+
+    function openUpgradePage() { stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active')); document.getElementById('tab-upgrade').classList.add('active'); document.getElementById('upgDeviceId').textContent = state.deviceId; if (GAS_LICENSE_URL) { if (!activeOrderId) createUpgradeOrder(); startLicensePolling(); } }
+    function closeUpgradePage() { stopLicensePolling(); switchTab('home'); }
+    function stopLicensePolling() { clearInterval(licensePollTimer); licensePollTimer = null; }
+    function startLicensePolling() { stopLicensePolling(); if (GAS_LICENSE_URL) licensePollTimer = setInterval(() => pollLicenseOnce(false), 5000); }
+    function setOrderBadge(s) { const el = document.getElementById('orderStatusBadge'); const paid = String(s).toUpperCase() === 'PAID'; el.textContent = paid ? 'LUNAS' : 'MENUNGGU'; el.className = paid ? 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200' : 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200'; }
+    async function createUpgradeOrder() { if (!GAS_LICENSE_URL) return toast('Payment gateway belum disambungkan'); const res = await fetch(`${GAS_LICENSE_URL}?action=create_order&device_id=${encodeURIComponent(state.deviceId)}`, { cache: 'no-store' }); const d = await res.json(); if (d.ok) { activeOrderId = d.order_id || ''; document.getElementById('upgOrderId').textContent = activeOrderId; if (d.qr_url) { const img = document.getElementById('upgQrImage'); img.src = d.qr_url; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); } setOrderBadge(d.status || 'PENDING'); } }
+    async function pollLicenseOnce(fb) { if (!GAS_LICENSE_URL) return fb && toast('Menunggu koneksi payment gateway'); const res = await fetch(`${GAS_LICENSE_URL}?action=check_status&device_id=${encodeURIComponent(state.deviceId)}&order_id=${encodeURIComponent(activeOrderId)}`, { cache: 'no-store' }); const d = await res.json(); if (d.ok && d.is_pro) { stopLicensePolling(); window.onNitoLicenseReady({ device_id: state.deviceId, is_pro: true, free_remaining: state.remaining, expires_at: d.expires_at || '' }); toast('Akun PRO aktif'); closeUpgradePage(); } else if (fb) toast('Belum ada pembayaran masuk'); }
+
+    function openCategoryPreview(cat, useGalleryFirst) {
+      const titles = { transfer: 'Preview Struk Transfer', token_pln: 'Preview Token PLN', tagihan_listrik: 'Preview Tagihan / PPOB' };
+      state.receipt = defaultReceipt(cat);
+      document.getElementById('previewTitleText').textContent = titles[cat] || 'Preview Struk';
+      renderReceipt();
+      if (cat === 'transfer' && useGalleryFirst) { pendingCategoryAfterPick = 'transfer'; triggerGallery(); return; }
+      pendingCategoryAfterPick = null; switchTab('preview');
     }
 
-    function getHistoryList() { try { return JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]'); } catch { return []; } }
-    function saveHistoryItem() {
-      const list = getHistoryList(), d = new Date(), r = state.receipt, total = Number(r.amount||0)+Number(r.admin||0);
-      if (total <= 0 && r.ref === '-') return;
-      list.unshift({ id: Date.now(), category: r.category, date: d.toISOString().slice(0,10), time: r.dateStr, ref: r.ref, bank: r.bank, rek: r.rek, name: r.name, amount: r.amount, admin: r.admin, total });
-      localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, 300)));
+    function renderBannerDots(c) { document.getElementById('bannerDots').innerHTML = Array.from({ length: c }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
+    function syncBannerDots() { const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide'); if (!slides.length) return; bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, (slides[0].clientWidth || track.clientWidth) + 12)), 0), slides.length - 1); slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-1.5 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'); }); }
+    async function loadBannersFromJson() {
+      const track = document.getElementById('bannerTrack');
+      let items = [{ image: './banner-1.jpeg?v=26', title: 'Cetak struk PPOB cepat & praktis', sub: 'Semua bank, e-wallet & PLN' }, { image: './banner-2.jpeg?v=26', title: 'Aktivasi NitoPrint Pro', sub: 'Cetak Unlimited 1 Tahun' }, { image: './banner-3.jpeg?v=26', title: 'OCR Multi-Tahap', sub: 'Preview 1:1 dengan hasil cetak' }];
+      try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) items = j; } } catch (_) {}
+      track.innerHTML = items.map(it => `<div class="banner-slide"><div class="banner-fallback"><div class="text-base font-extrabold">${it.title || 'NitoPrint'}</div><div class="text-xs text-white/85 mt-1">${it.sub || ''}</div></div><img src="${it.image}" alt="Banner" onload="this.previousElementSibling.style.display='none'" onerror="this.remove()" /></div>`).join('');
+      renderBannerDots(items.length); clearInterval(bannerTimer);
+      bannerTimer = setInterval(() => { const s = track.querySelectorAll('.banner-slide'); if (s.length <= 1) return; bannerIdx = (bannerIdx + 1) % s.length; track.scrollTo({ left: bannerIdx * ((s[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' }); syncBannerDots(); }, 5000);
     }
+
+    function switchTab(tab) { stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add('active'); if (tab === 'history') renderHistory(); if (tab === 'printer') { requestRealBluetoothDevices(); renderPrinterDevices(); } }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function openAboutModal() { document.getElementById('aboutModal').classList.add('open'); }
+    function openAdminOnlyModal() { document.getElementById('quickAdminInput').value = state.receipt.admin || ''; document.getElementById('adminOnlyModal').classList.add('open'); }
+    function setQuickAdmin(v) { state.receipt.admin = Number(v || 0); renderReceipt(); closeModal('adminOnlyModal'); }
+    function applyQuickAdmin() { setQuickAdmin(document.getElementById('quickAdminInput').value); }
+
+    function openEditAdminModal() {
+      const r = state.receipt;
+      const rows = r.category === 'token_pln'
+        ? [['rek','ID Pel',r.rek],['bank','No Meter',r.bank],['name','Nama',r.name],['tariff','Tarif/Daya',r.tariff],['kwh','kWh',r.kwh],['token','Token 20 Digit',r.token],['amount','Nominal',r.amount],['admin','Admin',r.admin],['ref','Ref',r.ref]]
+        : r.category === 'tagihan_listrik'
+        ? [['bank','Layanan',r.bank],['rek','ID Pel',r.rek],['name','Nama',r.name],['period','Periode',r.period],['amount','Tagihan',r.amount],['admin','Admin',r.admin],['ref','Ref',r.ref]]
+        : [['ref','No Ref',r.ref],['bank','Bank/E-Wallet',r.bank],['rek','No Rek/ID',r.rek],['name','Penerima',r.name],['amount','Jumlah',r.amount],['admin','Admin',r.admin]];
+      document.getElementById('editFields').innerHTML = rows.map(([k,p,v]) => `<input id="ed_${k}" type="${k==='amount'||k==='admin'?'number':'text'}" placeholder="${p}" value="${String(v==='-'?'':v).replace(/"/g,'&quot;')}" class="w-full rounded-lg border border-slate-200 px-3 py-2" />`).join('');
+      document.getElementById('editAdminModal').classList.add('open');
+    }
+    function applyEditAdmin() {
+      const g = (k,fb) => document.getElementById(`ed_${k}`)?.value.trim() || fb, r = state.receipt;
+      if (r.category === 'token_pln') { r.rek=g('rek','-'); r.bank=g('bank','PLN'); r.name=g('name','-'); r.tariff=g('tariff',r.tariff); r.kwh=g('kwh',r.kwh); r.token=g('token',''); r.ref=g('ref','-'); }
+      else if (r.category === 'tagihan_listrik') { r.bank=g('bank','PPOB'); r.rek=g('rek','-'); r.name=g('name','-'); r.period=g('period',r.period); r.ref=g('ref','-'); }
+      else { r.ref=g('ref','-'); r.bank=g('bank','BANK'); r.rek=g('rek','-'); r.name=g('name','-'); }
+      r.amount = Number(document.getElementById('ed_amount')?.value || 0); r.admin = Number(document.getElementById('ed_admin')?.value || 0); r.dateStr = formatNow();
+      renderReceipt(); closeModal('editAdminModal');
+    }
+
+    function triggerGallery() { const i = document.getElementById('fileInput'); if (i) i.value = ''; if (window.NitoPrintNative?.openGallery) window.NitoPrintNative.openGallery(); else i?.click(); }
+    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) { pendingCategoryAfterPick = null; return; } const rd = new FileReader(); rd.onload = () => runOcr(rd.result); rd.readAsDataURL(f); }
+    window.setOcrLoading = (show, title, sub) => { const el = document.getElementById('ocrOverlay'); if (title) document.getElementById('ocrTitle').textContent = title; if (sub) document.getElementById('ocrSub').textContent = sub; el.classList.toggle('show', !!show); };
+    window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image); };
+    window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image); };
+
+    function getHistoryList() { try { return JSON.parse(localStorage.getItem(KEY_HISTORY) || '[]'); } catch { return []; } }
+    function saveHistoryItem() { const list = getHistoryList(), d = new Date(), r = state.receipt, total = Number(r.amount||0)+Number(r.admin||0); if (total <= 0 && r.ref === '-') return; list.unshift({ id: Date.now(), category: r.category, date: d.toISOString().slice(0,10), time: r.dateStr, ref: r.ref, bank: r.bank, rek: r.rek, name: r.name, amount: r.amount, admin: r.admin, total }); localStorage.setItem(KEY_HISTORY, JSON.stringify(list.slice(0, 300))); }
     function clearHistoryFilter() { document.getElementById('historyDateFilter').value = ''; renderHistory(); }
     function clearAllHistory() { localStorage.removeItem(KEY_HISTORY); renderHistory(); }
     function loadHistoryToReceipt(id) { const item = getHistoryList().find(x => x.id === id); if (!item) return; state.receipt = { ...defaultReceipt(item.category||'transfer'), ...item, dateStr: item.time||formatNow() }; renderReceipt(); switchTab('preview'); }
-    function renderHistory() {
-      const filter = document.getElementById('historyDateFilter').value, filtered = filter ? getHistoryList().filter(i => i.date===filter) : getHistoryList();
-      document.getElementById('historyTotalText').textContent = `Rp ${fmtRp(filtered.reduce((a,c)=>a+Number(c.total||0),0))}`;
-      document.getElementById('historyList').innerHTML = filtered.length ? filtered.map(i => `<div class="card p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-extrabold truncate">${i.bank} • ${i.name}</div><div class="text-[11px] text-slate-500">Ref: ${i.ref} • Rp ${fmtRp(i.total)}</div></div><button type="button" onclick="loadHistoryToReceipt(${i.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold">Muat</button></div>`).join('') : `<div class="card p-5 text-center text-xs text-slate-400">Belum ada riwayat transaksi tersimpan.</div>`;
-    }
+    function renderHistory() { const f = document.getElementById('historyDateFilter').value, list = f ? getHistoryList().filter(i => i.date===f) : getHistoryList(); document.getElementById('historyTotalText').textContent = `Rp ${fmtRp(list.reduce((a,c)=>a+Number(c.total||0),0))}`; document.getElementById('historyList').innerHTML = list.length ? list.map(i => `<div class="card p-3 flex items-center justify-between gap-2"><div class="min-w-0 flex-1"><div class="text-xs font-extrabold truncate">${i.bank} • ${i.name}</div><div class="text-[11px] text-slate-500">Ref: ${i.ref} • Rp ${fmtRp(i.total)}</div></div><button type="button" onclick="loadHistoryToReceipt(${i.id})" class="px-3 py-1.5 rounded-lg bg-slate-100 border border-slate-200 text-[11px] font-bold">Muat</button></div>`).join('') : `<div class="card p-5 text-center text-xs text-slate-400">Belum ada riwayat transaksi tersimpan.</div>`; }
 
-    async function shareReceipt() { saveHistoryItem(); const text = buildReceiptPlainText(state.receipt); if (window.NitoPrintNative?.shareText) { window.NitoPrintNative.shareText('Struk NitoPrint', text); return; } if (navigator.share) { try { await navigator.share({ title:'Struk NitoPrint', text }); return; } catch (_) {} } navigator.clipboard?.writeText(text).catch(()=>{}); }
+    async function shareReceipt() { saveHistoryItem(); const text = buildReceiptPlainText(state.receipt); if (window.NitoPrintNative?.shareText) { window.NitoPrintNative.shareText('Struk NitoPrint', text); return; } if (navigator.share) { try { await navigator.share({ title: 'Struk NitoPrint', text }); return; } catch (_) {} } navigator.clipboard?.writeText(text).catch(()=>{}); }
     function printReceipt() { if (!state.printerConnected) { switchTab('printer'); return; } saveHistoryItem(); const text = buildReceiptPlainText(state.receipt); if (window.NitoPrintNative?.printReceipt) { window.NitoPrintNative.printReceipt(text); window.NitoPrintNative.consumeTrial?.(); } else window.print(); }
 
     function requestRealBluetoothDevices() { if (window.NitoPrintNative?.getPairedPrinters) { try { const raw = window.NitoPrintNative.getPairedPrinters(); if (typeof raw === 'string') window.onNitoPairedPrinters(JSON.parse(raw)); } catch (_) {} } window.NitoPrintNative?.checkPrinter?.(); }
     window.onNitoPairedPrinters = d => { state.pairedDevices = Array.isArray(d) ? d : []; renderPrinterDevices(); };
-    function renderPrinterDevices() {
-      const wrap = document.getElementById('printerDeviceList');
-      wrap.innerHTML = state.pairedDevices.length ? state.pairedDevices.map(d => `<button type="button" onclick="connectPrinter('${(d.name||'Printer').replace(/'/g,"\\'")}','${d.address||d.mac||''}')" class="w-full card p-3.5 flex items-center justify-between text-left"><div><div class="text-sm font-extrabold">${d.name||'Bluetooth Printer'}</div><div class="text-xs font-mono text-slate-500">${d.address||d.mac||''}</div></div><span class="text-xs font-bold text-indigo-600">Pilih</span></button>`).join('') : `<div class="card p-4 text-center text-xs text-slate-500">Belum ada perangkat Bluetooth terdeteksi.</div>`;
-    }
+    function renderPrinterDevices() { const wrap = document.getElementById('printerDeviceList'); wrap.innerHTML = state.pairedDevices.length ? state.pairedDevices.map(d => `<button type="button" onclick="connectPrinter('${(d.name||'Printer').replace(/'/g,"\\'")}','${d.address||d.mac||''}')" class="w-full card p-3.5 flex items-center justify-between text-left"><div><div class="text-sm font-extrabold">${d.name||'Bluetooth Printer'}</div><div class="text-xs font-mono text-slate-500">${d.address||d.mac||''}</div></div><span class="text-xs font-bold text-indigo-600">Pilih</span></button>`).join('') : `<div class="card p-4 text-center text-xs text-slate-500">Belum ada perangkat Bluetooth terdeteksi.</div>`; }
     function connectPrinter(name, addr) { if (addr && window.NitoPrintNative?.connectPrinter) { window.NitoPrintNative.connectPrinter(addr); toast(`Menghubungkan ke ${name}...`); } }
     function disconnectPrinter() { if (window.NitoPrintNative?.disconnectPrinter) window.NitoPrintNative.disconnectPrinter(); else window.onNativePrinterState(false,'',''); }
     function scanPrinters() { window.NitoPrintNative?.scanPrinters?.(); requestRealBluetoothDevices(); toast('Memindai Bluetooth...'); }
-    function testPrint() { if (state.printerConnected) window.NitoPrintNative?.printReceipt?.('TEST PRINT NITOPRINT\n'); }
+    function testPrint() { if (state.printerConnected) window.NitoPrintNative?.printReceipt?.(buildReceiptPlainText(defaultReceipt('transfer'))); }
 
     function saveBrandSetting() { state.brand = document.getElementById('inputBrand').value.trim() || 'NitoPrint'; localStorage.setItem(KEY_BRAND, state.brand); renderReceipt(); toast('Nama toko disimpan'); }
-    function saveFooterSetting() { state.footer = document.getElementById('inputFooter').value.trim() || 'Simpan struk ini sebagai bukti pembayaran yang sah.'; localStorage.setItem(KEY_FOOTER, state.footer); renderReceipt(); toast('Catatan footer disimpan'); }
+    function saveFooterSetting() { state.footer = document.getElementById('inputFooter').value.trim() || 'Simpan struk ini sebagai bukti sah.'; localStorage.setItem(KEY_FOOTER, state.footer); renderReceipt(); toast('Catatan footer disimpan'); }
     function copyDeviceId() { if (window.NitoPrintNative?.copyText) window.NitoPrintNative.copyText('ID Perangkat', state.deviceId); else { navigator.clipboard?.writeText(state.deviceId).catch(()=>{}); toast('ID disalin'); } }
     function openHelpWA() { window.NitoPrintNative?.openHelpWhatsApp?.(); }
 
     window.setNitoOnlineState = online => { state.online = !!online; document.getElementById('onlineText').textContent = state.online ? 'Online' : 'Offline'; };
-    window.onNitoLicenseReady = info => {
-      if (!info) return;
-      state.deviceId = info.device_id || state.deviceId; state.isPro = !!info.is_pro; state.remaining = info.free_remaining ?? state.remaining; state.expiresAt = info.expires_at || '';
-      document.getElementById('deviceIdText').textContent = state.deviceId;
-      document.getElementById('trialRow').classList.toggle('hidden', state.isPro);
-      document.getElementById('proRow').classList.toggle('hidden', !state.isPro);
-      document.getElementById('quotaText').textContent = `Kuota: Sisa ${state.remaining}x`;
-      if (state.expiresAt) document.getElementById('proExpiryText').textContent = `s/d ${state.expiresAt}`;
-      document.getElementById('aboutStatusText').textContent = `Status ID Perangkat: ${state.isPro ? 'PRO' : 'TRIAL'}`;
-    };
-
-    window.onNativePrinterState = (connected, name, address) => {
-      state.printerConnected = !!connected;
-      state.printerName = connected ? (name || 'Printer Bluetooth') : '';
-      state.printerAddress = connected ? (address || '') : '';
-      document.getElementById('printerTitleText').textContent = state.printerConnected ? state.printerName : 'Belum ada printer';
-      document.getElementById('printerMacText').textContent = state.printerAddress || '-';
-      const dot = document.getElementById('printerDot'), btn = document.getElementById('printerStatusBtn');
-      if (state.printerConnected) {
-        dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500';
-        btn.textContent = 'Terhubung';
-        btn.className = 'text-xs font-extrabold text-emerald-600 cursor-default';
-      } else {
-        dot.className = 'radar-dot bg-rose-500 text-rose-500';
-        btn.textContent = 'Hubungkan';
-        btn.className = 'text-xs font-extrabold text-rose-600 hover:underline';
-      }
-      document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected;
-      document.getElementById('btnTestPrint').disabled = !state.printerConnected;
-    };
+    window.onNitoLicenseReady = info => { if (!info) return; state.deviceId = info.device_id || state.deviceId; state.isPro = !!info.is_pro; state.remaining = info.free_remaining ?? state.remaining; state.expiresAt = info.expires_at || ''; document.getElementById('deviceIdText').textContent = state.deviceId; document.getElementById('trialRow').classList.toggle('hidden', state.isPro); document.getElementById('proRow').classList.toggle('hidden', !state.isPro); document.getElementById('quotaText').textContent = `Kuota: Sisa ${state.remaining}x`; if (state.expiresAt) document.getElementById('proExpiryText').textContent = `s/d ${state.expiresAt}`; document.getElementById('aboutStatusText').textContent = `Status ID Perangkat: ${state.isPro ? 'PRO' : 'TRIAL'}`; };
+    window.onNativePrinterState = (connected, name, address) => { state.printerConnected = !!connected; state.printerName = connected ? (name || 'Printer Bluetooth') : ''; state.printerAddress = connected ? (address || '') : ''; document.getElementById('printerTitleText').textContent = state.printerConnected ? state.printerName : 'Belum ada printer'; document.getElementById('printerMacText').textContent = state.printerAddress || '-'; const dot = document.getElementById('printerDot'), btn = document.getElementById('printerStatusBtn'); if (state.printerConnected) { dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500'; btn.textContent = 'Terhubung'; btn.className = 'text-xs font-extrabold text-emerald-600 cursor-default'; } else { dot.className = 'radar-dot bg-rose-500 text-rose-500'; btn.textContent = 'Hubungkan'; btn.className = 'text-xs font-extrabold text-rose-600 hover:underline'; } document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected; document.getElementById('btnTestPrint').disabled = !state.printerConnected; };
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=26').then(reg => {
-        swRegistration = reg;
-        if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-      }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=26').then(reg => { swRegistration = reg; if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }).catch(() => {});
       let refreshingBySw = false;
-      navigator.serviceWorker.addEventListener('controllerchange', () => {
-        if (refreshingBySw || isManualRefreshing) return;
-        refreshingBySw = true;
-        window.location.reload();
-      });
+      navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshingBySw || isManualRefreshing) return; refreshingBySw = true; window.location.reload(); });
     }
 
     document.getElementById('inputBrand').value = state.brand;
