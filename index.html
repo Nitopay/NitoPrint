@@ -333,7 +333,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Cetak Struk Transfer</div>
-            <div class="text-[11.5px] text-slate-500">Langsung pilih gambar dari galeri</div>
+            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; baca otomatis</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -423,14 +423,11 @@
       </div>
     </section>
 
-    <!-- ==================== PREVIEW STRUK ==================== -->
+    <!-- ==================== PREVIEW STRUK (TANPA TOMBOL PILIH GAMBAR) ==================== -->
     <section id="tab-preview" class="tab-page space-y-2.5">
-      <div class="card px-3 py-2 flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2 min-w-0">
-          <button type="button" onclick="switchTab('home')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
-          <span id="previewTitleText" class="text-sm font-extrabold text-slate-900 truncate">Preview Struk</span>
-        </div>
-        <button type="button" onclick="triggerGallery()" class="px-3 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-xs font-bold shrink-0">Pilih Gambar</button>
+      <div class="card px-3 py-2 flex items-center gap-2">
+        <button type="button" onclick="switchTab('home')" class="w-8 h-8 rounded-lg bg-slate-100 text-slate-800 font-bold flex items-center justify-center shrink-0">&lsaquo;</button>
+        <span id="previewTitleText" class="text-sm font-extrabold text-slate-900 truncate">Preview Struk</span>
       </div>
       <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
 
@@ -617,6 +614,7 @@
     let bannerTimer = null;
     let activeOrderId = '';
     let licensePollTimer = null;
+    let pendingCategoryAfterPick = null;
 
     function defaultReceipt(cat = 'transfer') {
       return {
@@ -748,13 +746,25 @@
       } catch (_) { if (showFeedback) toast('Gagal memeriksa status'); }
     }
 
-    /* ========== STRUK, OCR, RIWAYAT, PRINTER ========== */
-    function openCategoryPreview(cat, autoPick) {
+    /* ========== KATEGORI & PREVIEW ========== */
+    function openCategoryPreview(cat, useGalleryFirst) {
+      const titles = {
+        transfer: 'Preview Struk Transfer',
+        token_pln: 'Preview Token PLN',
+        tagihan_listrik: 'Preview Tagihan / PPOB'
+      };
       state.receipt = defaultReceipt(cat);
-      const titles = { transfer: 'Preview Struk Transfer', token_pln: 'Preview Token PLN', tagihan_listrik: 'Preview Tagihan / PPOB' };
       document.getElementById('previewTitleText').textContent = titles[cat] || 'Preview Struk';
-      renderReceipt(); switchTab('preview');
-      if (autoPick) setTimeout(triggerGallery, 180);
+      renderReceipt();
+
+      if (cat === 'transfer' && useGalleryFirst) {
+        pendingCategoryAfterPick = 'transfer';
+        triggerGallery();
+        return;
+      }
+
+      pendingCategoryAfterPick = null;
+      switchTab('preview');
     }
 
     function buildReceiptPlainText(r) {
@@ -841,16 +851,40 @@
       r.dateStr = formatNow(); renderReceipt(); closeModal('editAdminModal');
     }
 
-    function triggerGallery() { if (window.NitoPrintNative?.openGallery) window.NitoPrintNative.openGallery(); else document.getElementById('fileInput').click(); }
-    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) return; const reader = new FileReader(); reader.onload = () => runOcr(reader.result); reader.readAsDataURL(f); }
+    function triggerGallery() {
+      const input = document.getElementById('fileInput');
+      if (input) input.value = '';
+      if (window.NitoPrintNative?.openGallery) window.NitoPrintNative.openGallery();
+      else input?.click();
+    }
+
+    function handleFileInput(e) {
+      const f = e.target.files?.[0];
+      if (!f) { pendingCategoryAfterPick = null; return; }
+      const reader = new FileReader();
+      reader.onload = () => runOcr(reader.result);
+      reader.readAsDataURL(f);
+    }
+
     window.setOcrLoading = (show, title, sub) => { const el = document.getElementById('ocrOverlay'); if (title) document.getElementById('ocrTitle').textContent=title; if (sub) document.getElementById('ocrSub').textContent=sub; el.classList.toggle('show', !!show); };
     window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image); };
     window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image); };
 
     async function runOcr(dataUrl) {
+      if (pendingCategoryAfterPick === 'transfer') {
+        state.receipt.category = 'transfer';
+        document.getElementById('previewTitleText').textContent = 'Preview Struk Transfer';
+        switchTab('preview');
+      }
       window.setOcrLoading(true, 'Membaca Struk...', 'Menyesuaikan kategori...');
-      try { const res = await Tesseract.recognize(dataUrl, 'ind+eng'); parseOcrByCategory((res?.data?.text || '').replace(/\r/g, '')); }
-      finally { window.setOcrLoading(false); window.NitoPrintNative?.consumeSharedPayload?.(); }
+      try {
+        const res = await Tesseract.recognize(dataUrl, 'ind+eng');
+        parseOcrByCategory((res?.data?.text || '').replace(/\r/g, ''));
+      } finally {
+        pendingCategoryAfterPick = null;
+        window.setOcrLoading(false);
+        window.NitoPrintNative?.consumeSharedPayload?.();
+      }
     }
 
     function parseOcrByCategory(text) {
