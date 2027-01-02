@@ -464,8 +464,8 @@
     function getNativeDeviceId() {
       try {
         if (window.NitoPrintNative?.getDeviceId) {
-          const id = String(window.NitoPrintNative.getDeviceId() || '').trim();
-          if (/^[A-Z0-9_-]{8,40}$/i.test(id)) return id.toUpperCase();
+          const id = String(window.NitoPrintNative.getDeviceId() || '').trim().toUpperCase();
+          if (/^NP-[A-F0-9]{10,64}$/.test(id)) return id;
         }
       } catch (_) {}
       return '';
