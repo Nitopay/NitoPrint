@@ -73,7 +73,7 @@
     #ocrOverlay.show { display: flex; }
     #ocrDetectModal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: flex-end; justify-content: center; z-index: 98; }
     #ocrDetectModal.open { display: flex; }
-    #miniToast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 9999px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; white-space: nowrap; }
+    #miniToast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 9999px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; max-width: 92vw; text-align: center; }
     #miniToast.show { opacity: 1; }
     @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spin-now { animation: spinOnce 0.55s linear infinite; }
@@ -394,7 +394,7 @@
 
     let swRegistration = null, isManualRefreshing = false, bannerIdx = 0, bannerTimer = null;
     let activeOrderId = '', licensePollTimer = null, selectedCategory = 'transfer', lockCategoryOnOcr = true;
-    let pendingOcrConfirm = null;
+    let pendingOcrConfirm = null, lastAiErrorMsg = '';
 
     function getNativeDeviceId() {
       try { if (window.NitoPrintNative?.getDeviceId) return String(window.NitoPrintNative.getDeviceId() || '').trim(); } catch (_) {}
@@ -427,7 +427,7 @@
       printerConnected: false, printerName: '', printerAddress: '', pairedDevices: []
     };
 
-    function toast(msg) { const el = document.getElementById('miniToast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 2400); }
+    function toast(msg) { const el = document.getElementById('miniToast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 3600); }
     const fmtRp = n => Number(n || 0).toLocaleString('id-ID');
     const parseRp = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? Number(d) : 0; };
     const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -488,14 +488,14 @@
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = mode === 'ai' ? 1400 : 1600;
+          const maxDim = mode === 'ai' ? 1280 : 1600;
           const scale = Math.min(1.8, maxDim / Math.max(img.width || 1, img.height || 1));
           const canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          if (mode === 'ai') { resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.86), mimeType: 'image/jpeg' }); return; }
+          if (mode === 'ai') { resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.82), mimeType: 'image/jpeg' }); return; }
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
           const contrast = mode === 'threshold' ? 1.85 : 1.45;
           for (let i = 0; i < d.length; i += 4) {
@@ -612,12 +612,46 @@
       };
     }
 
+    async function fetchGasJson(url, options = {}, timeoutMs = 25000) {
+      const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+      const timer = ctrl ? setTimeout(() => ctrl.abort(), timeoutMs) : null;
+      try {
+        const res = await fetch(url, {
+          redirect: 'follow',
+          cache: 'no-store',
+          ...options,
+          signal: ctrl ? ctrl.signal : undefined
+        });
+        const rawText = await res.text();
+        let json = null;
+        try { json = JSON.parse(rawText); } catch (_) {}
+        return { httpOk: res.ok, status: res.status, json, rawText };
+      } catch (err) {
+        const isAbort = err && err.name === 'AbortError';
+        return {
+          httpOk: false,
+          status: 0,
+          json: null,
+          rawText: isAbort ? 'timeout' : String(err?.message || err || 'network_error')
+        };
+      } finally {
+        if (timer) clearTimeout(timer);
+      }
+    }
+
     async function runBackendAiOcr(dataUrl, allowAutoSwitch = true) {
-      if (!GAS_LICENSE_URL) return { ok: false, error: 'no_gas_url' };
+      lastAiErrorMsg = '';
+      if (!GAS_LICENSE_URL) {
+        lastAiErrorMsg = 'no_gas_url';
+        return { ok: false, error: 'no_gas_url' };
+      }
       const compressed = await preprocessImageForOcr(dataUrl, 'ai');
       const base64Data = String(compressed.dataUrl || '').split(',')[1] || '';
-      if (!base64Data) return { ok: false, error: 'empty_base64' };
-      const res = await fetch(GAS_LICENSE_URL, {
+      if (!base64Data) {
+        lastAiErrorMsg = 'empty_base64';
+        return { ok: false, error: 'empty_base64' };
+      }
+      const resp = await fetchGasJson(GAS_LICENSE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify({
@@ -627,9 +661,15 @@
           mime_type: compressed.mimeType,
           image_base64: base64Data
         })
-      });
-      const json = await res.json();
-      if (!res.ok || !json?.ok || !json?.data) return { ok: false, error: json?.error || 'ocr_failed' };
+      }, 28000);
+
+      const json = resp.json;
+      if (!resp.httpOk || !json?.ok || !json?.data) {
+        const errCode = json?.error || (resp.status ? `http_${resp.status}` : resp.rawText || 'ocr_failed');
+        const detail = json?.detail ? String(json.detail).replace(/\s+/g, ' ').slice(0, 120) : '';
+        lastAiErrorMsg = detail ? `${errCode}: ${detail}` : errCode;
+        return { ok: false, error: errCode, detail };
+      }
       return { ok: true, data: json.data };
     }
 
@@ -682,13 +722,13 @@
       syncPreviewTitle();
       window.setOcrLoading(true, 'Membaca Struk...', 'OCR AI universal...');
       try {
-        const aiRes = await runBackendAiOcr(dataUrl, allowAutoSwitch).catch(() => ({ ok: false, error: 'network_error' }));
+        const aiRes = await runBackendAiOcr(dataUrl, allowAutoSwitch);
         if (aiRes && aiRes.ok && aiRes.data) {
           window.setOcrLoading(false);
           openOcrDetectModal(aiRes.data);
           return;
         }
-        toast('OCR AI belum merespons, pakai baca lokal');
+        toast(`OCR AI gagal (${lastAiErrorMsg || 'unknown'}), pakai lokal`);
         window.setOcrLoading(true, 'Membaca Struk...', 'Fallback Tesseract OCR...');
         const pre1 = await preprocessImageForOcr(dataUrl, 'high_contrast');
         let res = await Tesseract.recognize(pre1.dataUrl, 'ind+eng');
@@ -711,9 +751,10 @@
     async function syncLicenseFromServer(action = 'check_license') {
       const devId = resolveDeviceId();
       if (!GAS_LICENSE_URL || !devId) return null;
-      const res = await fetch(`${GAS_LICENSE_URL}?action=${encodeURIComponent(action)}&device_id=${encodeURIComponent(devId)}&account_ref=${encodeURIComponent(devId)}`, { cache: 'no-store' });
-      const data = await res.json();
-      if (data && data.ok) { applyLicenseUi(data, true); return data; }
+      const url = `${GAS_LICENSE_URL}?action=${encodeURIComponent(action)}&device_id=${encodeURIComponent(devId)}&account_ref=${encodeURIComponent(devId)}`;
+      const resp = await fetchGasJson(url, { method: 'GET' }, 15000);
+      const data = resp.json;
+      if (resp.httpOk && data && data.ok) { applyLicenseUi(data, true); return data; }
       return null;
     }
 
@@ -735,9 +776,22 @@
     function setOrderBadge(s) { const el = document.getElementById('orderStatusBadge'), paid = String(s).toUpperCase() === 'PAID'; el.textContent = paid ? 'LUNAS' : 'MENUNGGU'; el.className = paid ? 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200' : 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200'; }
     async function createUpgradeOrder() {
       const devId = resolveDeviceId();
-      const res = await fetch(GAS_LICENSE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'create_order', device_id: devId, account_ref: devId, payment_method: 'QRIS' }) });
-      const d = await res.json();
-      if (d.ok) { activeOrderId = d.order_id || ''; document.getElementById('upgOrderId').textContent = activeOrderId; document.getElementById('upgAmount').textContent = `Rp ${fmtRp(d.total_amount || 50000)}`; if (d.qr_url) { const img = document.getElementById('upgQrImage'); img.src = d.qr_url; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); } setOrderBadge(d.status || 'PENDING'); toast('Tagihan QRIS dibuat'); }
+      const resp = await fetchGasJson(GAS_LICENSE_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'create_order', device_id: devId, account_ref: devId, payment_method: 'QRIS' })
+      }, 15000);
+      const d = resp.json;
+      if (resp.httpOk && d?.ok) {
+        activeOrderId = d.order_id || '';
+        document.getElementById('upgOrderId').textContent = activeOrderId;
+        document.getElementById('upgAmount').textContent = `Rp ${fmtRp(d.total_amount || 50000)}`;
+        if (d.qr_url) { const img = document.getElementById('upgQrImage'); img.src = d.qr_url; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); }
+        setOrderBadge(d.status || 'PENDING');
+        toast('Tagihan QRIS dibuat');
+      } else {
+        toast(`Gagal buat tagihan: ${d?.error || 'error'}`);
+      }
     }
     async function pollLicenseOnce(fb) { const d = await syncLicenseFromServer('check_license').catch(() => null); if (d?.is_pro) { stopLicensePolling(); setOrderBadge('PAID'); toast('Akun PRO aktif'); closeUpgradePage(); } else if (fb) toast('Belum ada pembayaran masuk'); }
 
