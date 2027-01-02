@@ -166,17 +166,6 @@
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
       </div>
-
-      <div id="ocrDirectPanel" class="card p-3.5 hidden space-y-2.5">
-        <div class="flex items-center justify-between gap-2">
-          <div class="text-xs font-extrabold text-slate-900">Foto Struk Terbaru</div>
-          <div class="flex items-center gap-2">
-            <button type="button" onclick="triggerFallbackFilePicker()" class="text-[11px] font-bold text-indigo-600">File Lain</button>
-            <button type="button" onclick="closeDirectPhotoPanel()" class="text-[11px] font-bold text-slate-500">Tutup</button>
-          </div>
-        </div>
-        <div id="directPhotoGrid" class="grid grid-cols-3 gap-2"></div>
-      </div>
     </section>
 
     <section id="tab-upgrade" class="tab-page space-y-3">
@@ -370,7 +359,7 @@
         <button type="button" data-pick="token_pln" class="py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">Token PLN</button>
         <button type="button" data-pick="tagihan_ppob" class="py-2.5 rounded-xl border border-slate-300 bg-white text-xs font-bold text-slate-800">Tagihan &amp; PPOB</button>
       </div>
-      <button id="ocrPickOther" type="button" class="w-full py-3 rounded-2xl border border-slate-300 bg-white text-slate-800 text-sm font-bold">Bukan, Pilih Jenis Lain</button>
+      <button id="ocrPickOther" type="button" class="w-full py-3 rounded-2xl border border-slate-300 bg-white text-sm font-bold text-slate-800">Bukan, Pilih Jenis Lain</button>
       <button id="ocrCancelModal" type="button" class="w-full py-2 text-xs font-bold text-slate-500">Batal</button>
     </div>
   </div>
@@ -698,48 +687,14 @@
     }
     async function pollLicenseOnce(fb) { const d = await syncLicenseFromServer('check_license').catch(() => null); if (d?.is_pro) { stopLicensePolling(); setOrderBadge('PAID'); toast('Akun PRO aktif'); closeUpgradePage(); } else if (fb) toast('Belum ada pembayaran masuk'); }
 
-    function closeDirectPhotoPanel() {
-      document.getElementById('ocrDirectPanel')?.classList.add('hidden');
-    }
-
-    function renderDirectPhotoGrid(items) {
-      const panel = document.getElementById('ocrDirectPanel');
-      const grid = document.getElementById('directPhotoGrid');
-      if (!panel || !grid) return;
-      grid.innerHTML = (items || []).map((it, idx) => {
-        const src = String(it?.thumb || it?.image || it?.dataUrl || '').trim();
-        return `<button type="button" data-photo-idx="${idx}" class="rounded-xl overflow-hidden border border-slate-200 bg-slate-100 aspect-[3/4] block"><img src="${escHtml(src)}" alt="Struk" class="w-full h-full object-cover" /></button>`;
-      }).join('');
-      grid.querySelectorAll('[data-photo-idx]').forEach(btn => {
-        btn.onclick = () => {
-          const item = (items || [])[Number(btn.getAttribute('data-photo-idx') || 0)];
-          if (!item) return;
-          closeDirectPhotoPanel();
-          let fullImg = item.image || item.dataUrl || '';
-          if (!fullImg && item.uri && window.NitoPrintNative?.readPhotoBase64) {
-            try { fullImg = window.NitoPrintNative.readPhotoBase64(item.uri) || ''; } catch (_) {}
-          }
-          if (fullImg) runOcr(fullImg, true);
-        };
-      });
-      panel.classList.remove('hidden');
-    }
-
     function openCategoryWithGallery(cat) {
       selectedCategory = cat || 'transfer';
       lockCategoryOnOcr = false;
       state.receipt = defaultReceipt(selectedCategory);
       syncPreviewTitle();
       renderReceipt();
-      if (window.NitoPrintNative?.getRecentReceiptPhotos) {
-        try {
-          const raw = window.NitoPrintNative.getRecentReceiptPhotos(24);
-          const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []);
-          if (Array.isArray(list) && list.length) {
-            renderDirectPhotoGrid(list);
-            return;
-          }
-        } catch (_) {}
+      if (window.NitoPrintNative?.openGallery) {
+        try { window.NitoPrintNative.openGallery(selectedCategory); return; } catch (_) {}
       }
       triggerFallbackFilePicker();
     }
@@ -752,16 +707,10 @@
       input.click();
     }
 
-    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) return; closeDirectPhotoPanel(); const rd = new FileReader(); rd.onload = () => runOcr(rd.result, true); rd.readAsDataURL(f); }
+    function handleFileInput(e) { const f = e.target.files?.[0]; if (!f) return; const rd = new FileReader(); rd.onload = () => runOcr(rd.result, true); rd.readAsDataURL(f); }
     window.setOcrLoading = (show, title, sub) => { const el = document.getElementById('ocrOverlay'); if (title) document.getElementById('ocrTitle').textContent = title; if (sub) document.getElementById('ocrSub').textContent = sub; el.classList.toggle('show', !!show); };
-    window.onNitoPrintImageSelected = p => { if (p?.image) { closeDirectPhotoPanel(); runOcr(p.image, true); } };
-    window.onNitoPrintShared = p => { if (p?.image) { closeDirectPhotoPanel(); runOcr(p.image, true); } };
-    window.onNitoRecentPhotosReady = raw => {
-      try {
-        const list = typeof raw === 'string' ? JSON.parse(raw || '[]') : (raw || []);
-        if (Array.isArray(list) && list.length) renderDirectPhotoGrid(list);
-      } catch (_) {}
-    };
+    window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image, true); };
+    window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image, true); };
 
     const DEFAULT_BANNERS = [{ image: './banner-1.jpeg?v=28' }, { image: './banner-2.jpeg?v=28' }, { image: './banner-3.jpeg?v=28' }];
     function renderBannerDots(c) { document.getElementById('bannerDots').innerHTML = Array.from({ length: c }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
