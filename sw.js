@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nitoprint-v28';
+const CACHE_NAME = 'nitoprint-v29';
 const ASSETS = [
   './',
   './index.html',
