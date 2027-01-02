@@ -52,13 +52,13 @@
     .banner-fallback { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); transition: opacity 0.2s ease; }
     .menu-tile { width: 100%; background: #fff; border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; padding: 15px 16px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038); transition: transform 0.14s ease; }
     .menu-tile:active { transform: scale(0.985); }
-    .receipt-scroll-box { height: 430px; overflow-y: auto; padding: 16px 12px; background-color: #e2e8f0; background-image: radial-gradient(#94a3b8 1px, transparent 1px); background-size: 16px 16px; border-radius: 16px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch; }
-    .receipt-thermal { position: relative; background: #ffffff; color: #000000; font-family: "Courier New", Courier, monospace; font-weight: 700; padding: 18px 12px 20px; font-size: 12px; line-height: 1.42; margin: 8px auto 12px; max-width: 316px; width: 100%; box-shadow: 0 6px 18px rgba(0, 0, 0, 0.14); white-space: pre; overflow-x: auto; -webkit-font-smoothing: none; text-rendering: geometricPrecision; }
-    .receipt-thermal::before, .receipt-thermal::after { content: ""; position: absolute; left: 0; right: 0; height: 10px; background-repeat: repeat-x; background-size: 14px 10px; }
-    .receipt-thermal::before { top: -10px; background-image: linear-gradient(135deg, transparent 50%, #ffffff 50%), linear-gradient(225deg, transparent 50%, #ffffff 50%); }
-    .receipt-thermal::after { bottom: -10px; background-image: linear-gradient(315deg, transparent 50%, #ffffff 50%), linear-gradient(45deg, transparent 50%, #ffffff 50%); }
-    .receipt-token-hero { display: block; text-align: center; font-size: 16.5px; font-weight: 900; letter-spacing: 0.6px; color: #000000; margin: 4px 0; white-space: normal; word-break: break-word; }
-    .receipt-footer-box { display: block; text-align: center; font-size: 11px; font-weight: 700; color: #000000; margin-top: 6px; padding-top: 6px; border-top: 1px dashed #000000; white-space: normal; word-break: break-word; }
+    .receipt-scroll-box { height: 430px; overflow-y: auto; padding: 18px 14px; background: #e9eef5; border-radius: 18px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch; }
+    .receipt-thermal { position: relative; background: #ffffff; color: #0f172a; font-family: "Courier New", Courier, monospace; font-weight: 700; padding: 20px 16px 22px; font-size: 12px; line-height: 1.5; margin: 0 auto; max-width: 320px; width: 100%; border-radius: 12px; box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12); white-space: normal; word-break: break-word; }
+    .receipt-divider { border-top: 1px dashed #94a3b8; margin: 8px 0; }
+    .receipt-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; font-size: 11.5px; margin: 3px 0; }
+    .receipt-total-row { display: flex; justify-content: space-between; gap: 8px; font-size: 13px; font-weight: 900; padding: 6px 0; border-top: 1.5px solid #0f172a; border-bottom: 1.5px solid #0f172a; margin: 8px 0; }
+    .receipt-token-hero { display: block; text-align: center; font-size: 16px; font-weight: 900; letter-spacing: 0.8px; color: #0f172a; margin: 4px 0; white-space: normal; word-break: break-word; }
+    .receipt-footer-box { display: block; text-align: center; font-size: 11px; font-weight: 700; color: #334155; margin-top: 10px; padding-top: 8px; border-top: 1px dashed #94a3b8; white-space: normal; word-break: break-word; }
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255, 255, 255, 0.98); border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50; }
     .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: #64748b; background: transparent; border: none; }
     .nav-btn svg { width: 22px; height: 22px; }
@@ -427,7 +427,7 @@
       printerConnected: false, printerName: '', printerAddress: '', pairedDevices: []
     };
 
-    function toast(msg) { const el = document.getElementById('miniToast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 2200); }
+    function toast(msg) { const el = document.getElementById('miniToast'); if (!el) return; el.textContent = msg; el.classList.add('show'); clearTimeout(window.__toastT); window.__toastT = setTimeout(() => el.classList.remove('show'), 2400); }
     const fmtRp = n => Number(n || 0).toLocaleString('id-ID');
     const parseRp = s => { const d = String(s || '').replace(/[^\d]/g, ''); return d ? Number(d) : 0; };
     const escHtml = s => String(s || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
@@ -444,34 +444,58 @@
     }
 
     function renderReceipt() {
-      const box = document.getElementById('receiptPreview'); if (!box) return;
-      const r = state.receipt, total = Number(r.amount || 0) + Number(r.admin || 0), brand = (state.brand || 'NitoPrint').toUpperCase(), eq = '='.repeat(COLS), dash = '-'.repeat(COLS);
-      const footerHtml = `<span class="receipt-footer-box">${escHtml(state.footer || DEFAULT_FOOTER)}</span>`;
+      const box = document.getElementById('receiptPreview');
+      if (!box) return;
+      const r = state.receipt;
+      const total = Number(r.amount || 0) + Number(r.admin || 0);
+      const brand = escHtml((state.brand || 'NitoPrint').toUpperCase());
+      const row = (k, v) => `<div class="receipt-row"><span style="color:#475569">${escHtml(k)}</span><span style="text-align:right;max-width:64%">${escHtml(v || '-')}</span></div>`;
+
+      const title = r.category === 'token_pln' ? 'STRUK TOKEN PLN'
+        : r.category === 'tagihan_listrik' ? 'STRUK TAGIHAN / PPOB'
+        : 'BUKTI TRANSAKSI';
+
+      let html = `<div style="text-align:center;font-size:14px;font-weight:900;">${brand}</div>` +
+        `<div style="text-align:center;font-size:11px;color:#475569;margin-bottom:6px;">${title}</div>` +
+        `<div class="receipt-divider"></div>` +
+        row('TGL', r.dateStr);
+
       if (r.category === 'token_pln') {
-        const tok = formatTokenSpaced(r.token);
-        const body = [center(brand), eq, center('STRUK TOKEN PLN'), eq, lr('TGL', r.dateStr), dash, ...wrapLines(`ID PEL  : ${r.rek}`), ...wrapLines(`LAYANAN : ${r.bank}`), ...wrapLines(`NAMA    : ${r.name}`), ...wrapLines(`TARIF   : ${r.tariff}`), ...wrapLines(`KWH     : ${r.kwh}`), dash, center('STROOM / TOKEN')].map(escHtml).join('\n');
-        const tail = [dash, lr('NOMINAL', `Rp ${fmtRp(r.amount)}`), lr('ADMIN', `Rp ${fmtRp(r.admin)}`), eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq, ...wrapLines(`REF     : ${r.ref}`), center(r.status || 'BERHASIL')].map(escHtml).join('\n');
-        box.innerHTML = `${body}\n<span class="receipt-token-hero">${escHtml(tok)}</span>\n${tail}${footerHtml}`;
-        return;
+        html += row('ID PEL', r.rek) + row('LAYANAN', r.bank) + row('NAMA', r.name) +
+          row('TARIF', r.tariff) + row('KWH', r.kwh) +
+          `<div class="receipt-divider"></div>` +
+          `<div class="receipt-token-hero">${escHtml(formatTokenSpaced(r.token))}</div>` +
+          `<div class="receipt-divider"></div>` +
+          row('NOMINAL', `Rp ${fmtRp(r.amount)}`) + row('ADMIN', `Rp ${fmtRp(r.admin)}`);
+      } else if (r.category === 'tagihan_listrik') {
+        html += row('LAYANAN', r.bank) + row('ID PEL', r.rek) + row('NAMA', r.name) + row('PERIODE', r.period) +
+          `<div class="receipt-divider"></div>` +
+          row('TAGIHAN', `Rp ${fmtRp(r.amount)}`) + row('ADMIN', `Rp ${fmtRp(r.admin)}`);
+      } else {
+        html += row('NO REF', r.ref) + row('BANK/EW', r.bank) + row('REK/ID', r.rek) + row('PENERIMA', r.name) +
+          `<div class="receipt-divider"></div>` +
+          row('JUMLAH', `Rp ${fmtRp(r.amount)}`) + row('ADMIN', `Rp ${fmtRp(r.admin)}`);
       }
-      const lines = r.category === 'tagihan_listrik'
-        ? [center(brand), eq, center('STRUK TAGIHAN / PPOB'), eq, lr('TGL', r.dateStr), dash, ...wrapLines(`LAYANAN : ${r.bank || 'PPOB'}`), ...wrapLines(`ID PEL  : ${r.rek}`), ...wrapLines(`NAMA    : ${r.name}`), ...wrapLines(`PERIODE : ${r.period}`), dash, lr('TAGIHAN', `Rp ${fmtRp(r.amount)}`), lr('ADMIN', `Rp ${fmtRp(r.admin)}`), eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq, ...wrapLines(`REF     : ${r.ref}`), center(r.status || 'LUNAS')]
-        : [center(brand), eq, center('BUKTI TRANSAKSI'), eq, lr('TGL', r.dateStr), dash, ...wrapLines(`NO REF  : ${r.ref}`), ...wrapLines(`BANK/EW : ${r.bank}`), ...wrapLines(`REK/ID  : ${r.rek}`), ...wrapLines(`PENERIMA: ${r.name}`), dash, lr('JUMLAH', `Rp ${fmtRp(r.amount)}`), lr('ADMIN', `Rp ${fmtRp(r.admin)}`), eq, lr('TOTAL', `Rp ${fmtRp(total)}`), eq, center(r.status || 'SUKSES')];
-      box.innerHTML = `${lines.map(escHtml).join('\n')}${footerHtml}`;
+
+      html += `<div class="receipt-total-row"><span>TOTAL</span><span>Rp ${fmtRp(total)}</span></div>` +
+        `<div style="text-align:center;font-weight:900;margin-top:4px;">${escHtml(r.status || 'SUKSES')}</div>` +
+        `<span class="receipt-footer-box">${escHtml(state.footer || DEFAULT_FOOTER)}</span>`;
+
+      box.innerHTML = html;
     }
 
     function preprocessImageForOcr(dataUrl, mode = 'high_contrast') {
       return new Promise(resolve => {
         const img = new Image();
         img.onload = () => {
-          const maxDim = mode === 'ai' ? 1280 : 1600;
+          const maxDim = mode === 'ai' ? 1400 : 1600;
           const scale = Math.min(1.8, maxDim / Math.max(img.width || 1, img.height || 1));
           const canvas = document.createElement('canvas');
           canvas.width = Math.max(1, Math.round(img.width * scale));
           canvas.height = Math.max(1, Math.round(img.height * scale));
           const ctx = canvas.getContext('2d');
           ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          if (mode === 'ai') { resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.8), mimeType: 'image/jpeg' }); return; }
+          if (mode === 'ai') { resolve({ dataUrl: canvas.toDataURL('image/jpeg', 0.86), mimeType: 'image/jpeg' }); return; }
           const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height), d = imgData.data;
           const contrast = mode === 'threshold' ? 1.85 : 1.45;
           for (let i = 0; i < d.length; i += 4) {
@@ -494,7 +518,14 @@
       const meta = OCR_TYPE_META[parsed.tx_type] || null;
       const nextCat = meta ? meta.cat : (['transfer', 'token_pln', 'tagihan_listrik'].includes(parsed.category) ? parsed.category : r.category);
       if (allowAutoSwitch) r.category = nextCat;
-      if (parsed.bank) r.bank = String(parsed.bank).trim().toUpperCase();
+
+      const cleanBank = String(parsed.bank || '').trim().toUpperCase();
+      if (cleanBank && cleanBank !== 'BANK') {
+        r.bank = cleanBank;
+      } else if (r.category === 'token_pln') {
+        r.bank = 'PLN PRABAYAR';
+      }
+
       if (parsed.rek) r.rek = String(parsed.rek).trim();
       if (parsed.name) r.name = String(parsed.name).trim().toUpperCase();
       if (parsed.tariff) r.tariff = String(parsed.tariff).trim().toUpperCase();
@@ -503,8 +534,18 @@
       if (parsed.period) r.period = String(parsed.period).trim().toUpperCase();
       if (parsed.ref) r.ref = String(parsed.ref).trim().toUpperCase();
       if (parsed.status) r.status = String(parsed.status).trim().toUpperCase();
-      if (Number(parsed.amount) > 0) r.amount = Number(parsed.amount);
-      if (Number(parsed.admin) >= 0) r.admin = Number(parsed.admin);
+
+      const adminVal = Number(parsed.admin);
+      if (Number.isFinite(adminVal) && adminVal >= 0) r.admin = Math.round(adminVal);
+
+      const amtVal = Number(parsed.amount);
+      const totVal = Number(parsed.total);
+      if (Number.isFinite(amtVal) && amtVal > 0) {
+        r.amount = Math.round(amtVal);
+      } else if (Number.isFinite(totVal) && totVal > r.admin) {
+        r.amount = Math.round(totVal - r.admin);
+      }
+
       r.dateStr = formatNow();
       syncPreviewTitle();
       renderReceipt();
@@ -530,10 +571,12 @@
         document.getElementById('ocrDetectIcon').textContent = m.icon;
       };
 
-      const totalNum = Number(ocrData?.amount || 0) + Number(ocrData?.admin || 0);
+      const adminNum = Number(ocrData?.admin || 0);
+      const amtNum = Number(ocrData?.amount || 0);
+      const totNum = Number(ocrData?.total || 0) > 0 ? Number(ocrData.total) : (amtNum + adminNum);
       document.getElementById('ocrDetectService').textContent = ocrData?.bank || '-';
       document.getElementById('ocrDetectName').textContent = ocrData?.name || '-';
-      document.getElementById('ocrDetectTotal').textContent = `Rp ${fmtRp(totalNum)}`;
+      document.getElementById('ocrDetectTotal').textContent = `Rp ${fmtRp(totNum)}`;
       picker.classList.add('hidden');
       picker.classList.remove('grid');
       paintMeta(selectedType);
@@ -570,10 +613,10 @@
     }
 
     async function runBackendAiOcr(dataUrl, allowAutoSwitch = true) {
-      if (!GAS_LICENSE_URL) return { ok: false };
+      if (!GAS_LICENSE_URL) return { ok: false, error: 'no_gas_url' };
       const compressed = await preprocessImageForOcr(dataUrl, 'ai');
       const base64Data = String(compressed.dataUrl || '').split(',')[1] || '';
-      if (!base64Data) return { ok: false };
+      if (!base64Data) return { ok: false, error: 'empty_base64' };
       const res = await fetch(GAS_LICENSE_URL, {
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
@@ -586,7 +629,7 @@
         })
       });
       const json = await res.json();
-      if (!res.ok || !json?.ok || !json?.data) return { ok: false };
+      if (!res.ok || !json?.ok || !json?.data) return { ok: false, error: json?.error || 'ocr_failed' };
       return { ok: true, data: json.data };
     }
 
@@ -604,6 +647,16 @@
       } else if (/(dana|gopay|ovo|shopeepay|linkaja|isaku)/i.test(text)) {
         txType = 'ewallet';
       }
+
+      const bankMap = [
+        [/\bBCA\b/i, 'BCA'], [/\bBRI\b/i, 'BRI'], [/\bBNI\b/i, 'BNI'], [/\bMANDIRI\b/i, 'MANDIRI'],
+        [/\bBSI\b/i, 'BSI'], [/\bSEABANK\b/i, 'SEABANK'], [/\bJAGO\b/i, 'BANK JAGO'], [/\bNAGARI\b/i, 'BANK NAGARI'],
+        [/\bGOPAY\b/i, 'GOPAY'], [/\bSHOPEEPAY\b/i, 'SHOPEEPAY'], [/\bDANA\b/i, 'DANA'], [/\bOVO\b/i, 'OVO'], [/\bLINKAJA\b/i, 'LINKAJA']
+      ];
+      for (const [re, label] of bankMap) {
+        if (re.test(text)) { r.bank = label; break; }
+      }
+
       const refMatch = text.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx|transaksi\s*id)[:\s#=-]*([A-Z0-9-]{6,28})/i);
       if (refMatch) r.ref = refMatch[1].replace(/\s+/g, '').toUpperCase();
       const amounts = lines.flatMap(line => [...line.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)].map(m => ({ line, val: parseRp(m[1]) })).filter(x => x.val >= 1000));
@@ -629,12 +682,13 @@
       syncPreviewTitle();
       window.setOcrLoading(true, 'Membaca Struk...', 'OCR AI universal...');
       try {
-        const aiRes = await runBackendAiOcr(dataUrl, allowAutoSwitch).catch(() => ({ ok: false }));
+        const aiRes = await runBackendAiOcr(dataUrl, allowAutoSwitch).catch(() => ({ ok: false, error: 'network_error' }));
         if (aiRes && aiRes.ok && aiRes.data) {
           window.setOcrLoading(false);
           openOcrDetectModal(aiRes.data);
           return;
         }
+        toast('OCR AI belum merespons, pakai baca lokal');
         window.setOcrLoading(true, 'Membaca Struk...', 'Fallback Tesseract OCR...');
         const pre1 = await preprocessImageForOcr(dataUrl, 'high_contrast');
         let res = await Tesseract.recognize(pre1.dataUrl, 'ind+eng');
