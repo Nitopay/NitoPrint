@@ -17,13 +17,14 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, Arial, sans-serif;
       background: linear-gradient(180deg, #e8eef7 0%, #f5f7fb 40%, #edf2f8 100%);
       color: #0f172a;
-      padding-bottom: 84px;
+      padding-bottom: 86px;
       min-height: 100vh;
     }
     .brand-grad { background: linear-gradient(135deg, #2563eb 0%, #4f46e5 100%); }
     .brand-grad-warm { background: linear-gradient(135deg, #4f46e5 0%, #db2777 55%, #ea580c 100%); }
     .header-bar {
       background: rgba(232, 238, 247, 0.96);
+      backdrop-filter: blur(8px);
       padding: 10px 16px 8px;
       display: flex;
       align-items: center;
@@ -33,7 +34,7 @@
       top: 0;
       z-index: 40;
     }
-    .header-logo-wrap { flex: 1; display: flex; align-items: center; height: 44px; overflow: hidden; }
+    .header-logo-wrap { flex: 1; display: flex; align-items: center; height: 42px; overflow: hidden; }
     .header-logo-wrap img { height: 100%; width: auto; max-width: 100%; object-fit: contain; object-position: left center; display: block; }
     .radar-dot { position: relative; display: inline-block; width: 9px; height: 9px; border-radius: 9999px; flex-shrink: 0; }
     .radar-dot.radar-active::after {
@@ -47,49 +48,69 @@
     .banner-wrap { margin-left: -14px; margin-right: -14px; }
     .banner-track { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-behavior: smooth; scrollbar-width: none; padding: 4px 20px 6px; }
     .banner-track::-webkit-scrollbar { display: none; }
-    .banner-slide { flex: 0 0 88%; scroll-snap-align: center; height: 164px; border-radius: 22px; overflow: hidden; position: relative; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); box-shadow: 0 12px 24px rgba(67, 97, 238, 0.14); }
-    .banner-slide img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; }
-    .banner-fallback { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); transition: opacity 0.2s ease; }
+    .banner-slide {
+      flex: 0 0 90%; scroll-snap-align: center; height: 156px; border-radius: 20px;
+      overflow: hidden; position: relative;
+      background: linear-gradient(135deg, #1e3a8a 0%, #0f766e 55%, #d97706 100%);
+      box-shadow: 0 10px 22px rgba(15, 23, 42, 0.14);
+      contain: layout paint;
+    }
+    .banner-slide img { position: relative; z-index: 2; width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.25s ease; }
+    .banner-slide img.loaded { opacity: 1; }
+    .banner-fallback { position: absolute; inset: 0; z-index: 1; background: linear-gradient(135deg, #dbeafe 0%, #e2e8f0 100%); }
     .menu-tile { width: 100%; background: #fff; border: 1px solid rgba(226, 232, 240, 0.95); border-radius: 18px; padding: 15px 16px; display: flex; align-items: center; gap: 14px; text-align: left; box-shadow: 0 4px 12px rgba(15, 23, 42, 0.038); transition: transform 0.14s ease; }
     .menu-tile:active { transform: scale(0.985); }
-    .receipt-scroll-box { height: 450px; overflow-y: auto; padding: 18px 14px; background: #e2e8f0; border-radius: 18px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch; }
+
+    /* Preview struk lebih tajam, proporsional, dan kontras tinta tinggi */
+    .receipt-scroll-box {
+      min-height: 410px; max-height: 540px; overflow-y: auto;
+      padding: 18px 12px; background: repeating-linear-gradient(45deg, #e2e8f0, #e2e8f0 10px, #e9eff5 10px, #e9eff5 20px);
+      border-radius: 20px; border: 1px solid #cbd5e1; -webkit-overflow-scrolling: touch;
+    }
     .receipt-thermal {
       position: relative;
-      background: #ffffff;
-      color: #0f172a;
+      background: #fcfdfd;
+      color: #020617;
       font-family: "Courier New", Courier, monospace;
-      font-weight: 700;
-      padding: 20px 14px 22px;
-      font-size: 11.5px;
-      line-height: 1.48;
+      font-weight: 800;
+      padding: 22px 16px 24px;
+      font-size: 12.5px;
+      line-height: 1.46;
       margin: 0 auto;
-      max-width: 324px;
+      max-width: 368px;
       width: 100%;
-      border-radius: 10px;
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
-      white-space: normal;
-      word-break: break-word;
+      border-radius: 12px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 12px 28px rgba(2, 6, 23, 0.16);
+      -webkit-font-smoothing: antialiased;
     }
+    .receipt-thermal::before, .receipt-thermal::after {
+      content: ""; position: absolute; left: 0; right: 0; height: 8px;
+      background: radial-gradient(circle at 6px 0, transparent 4px, #fcfdfd 4.5px) repeat-x;
+      background-size: 12px 8px;
+    }
+    .receipt-thermal::before { top: -7px; transform: rotate(180deg); }
+    .receipt-thermal::after { bottom: -7px; }
     .rc-center { text-align: center; }
-    .rc-brand { font-size: 13.5px; font-weight: 900; letter-spacing: 0.4px; }
-    .rc-title { font-size: 12px; font-weight: 900; margin-top: 2px; }
-    .rc-meta { font-size: 11px; margin-top: 2px; color: #1e293b; }
-    .rc-eq { font-size: 10px; letter-spacing: -0.4px; overflow: hidden; white-space: nowrap; margin: 5px 0; color: #0f172a; }
-    .rc-dash { border-top: 1.5px dashed #334155; margin: 7px 0; }
-    .rc-kv { display: grid; grid-template-columns: 108px 10px 1fr; gap: 2px; align-items: start; font-size: 11px; margin: 2.5px 0; }
-    .rc-kv-val { text-align: left; word-break: break-word; }
-    .rc-lr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11px; margin: 2.5px 0; }
-    .rc-lr-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 12.5px; font-weight: 900; margin: 4px 0; }
-    .rc-token-lbl { text-align: center; font-size: 11px; font-weight: 900; margin-top: 4px; }
-    .rc-token-val { text-align: center; font-size: 16.5px; font-weight: 900; letter-spacing: 0.5px; line-height: 1.35; margin: 4px 0 6px; }
-    .rc-foot-star { text-align: center; font-size: 11.5px; font-weight: 900; margin-top: 8px; }
-    .rc-foot-note { text-align: center; font-size: 10.5px; font-weight: 700; color: #334155; margin-top: 4px; white-space: pre-line; }
+    .rc-brand { font-size: 15px; font-weight: 900; letter-spacing: 0.8px; color: #020617; }
+    .rc-title { font-size: 13px; font-weight: 900; margin-top: 4px; color: #0f172a; }
+    .rc-meta { font-size: 11.5px; margin-top: 2px; color: #1e293b; font-weight: 700; }
+    .rc-eq { font-size: 11px; letter-spacing: -0.2px; overflow: hidden; white-space: nowrap; margin: 6px 0; color: #020617; font-weight: 900; }
+    .rc-dash { border-top: 2px dashed #0f172a; margin: 8px 0; }
+    .rc-kv { display: grid; grid-template-columns: 118px 10px 1fr; gap: 2px; align-items: start; font-size: 11.8px; margin: 3px 0; color: #020617; }
+    .rc-kv-val { text-align: left; word-break: break-word; font-weight: 800; }
+    .rc-lr { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11.8px; margin: 3px 0; color: #020617; }
+    .rc-lr-total { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 14px; font-weight: 900; margin: 5px 0; color: #020617; }
+    .rc-token-lbl { text-align: center; font-size: 11.5px; font-weight: 900; margin-top: 5px; color: #0f172a; }
+    .rc-token-val { text-align: center; font-size: 17.5px; font-weight: 900; letter-spacing: 0.7px; line-height: 1.38; margin: 5px 0 7px; color: #020617; background: #f1f5f9; border-radius: 8px; padding: 6px 4px; border: 1px solid #cbd5e1; }
+    .rc-foot-star { text-align: center; font-size: 12px; font-weight: 900; margin-top: 9px; color: #020617; }
+    .rc-foot-note { text-align: center; font-size: 11px; font-weight: 800; color: #1e293b; margin-top: 5px; white-space: pre-line; }
+
     .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; height: 68px; background: rgba(255, 255, 255, 0.98); border-top: 1px solid #e2e8f0; display: grid; grid-template-columns: repeat(4, 1fr); z-index: 50; }
     .nav-btn { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; font-size: 11px; font-weight: 600; color: #64748b; background: transparent; border: none; }
     .nav-btn svg { width: 22px; height: 22px; }
-    .nav-btn.active { color: #2563eb; font-weight: 700; }
-    .action-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; padding: 8px 4px; font-size: 11px; font-weight: 800; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
-    .action-btn svg { width: 16px; height: 16px; }
+    .nav-btn.active { color: #2563eb; font-weight: 800; }
+    .action-btn { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border-radius: 12px; padding: 9px 4px; font-size: 11.5px; font-weight: 800; box-shadow: 0 2px 6px rgba(15, 23, 42, 0.08); }
     .tab-page { display: none; }
     .tab-page.active { display: block; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: center; justify-content: center; padding: 16px; z-index: 85; }
@@ -98,7 +119,7 @@
     #ocrOverlay.show { display: flex; }
     #ocrDetectModal { position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55); display: none; align-items: flex-end; justify-content: center; z-index: 98; }
     #ocrDetectModal.open { display: flex; }
-    #miniToast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.92); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 9999px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; max-width: 92vw; text-align: center; }
+    #miniToast { position: fixed; left: 50%; bottom: 82px; transform: translateX(-50%); background: rgba(15, 23, 42, 0.94); color: #fff; font-size: 12px; font-weight: 700; padding: 8px 14px; border-radius: 9999px; opacity: 0; pointer-events: none; transition: opacity 0.2s ease; z-index: 100; max-width: 92vw; text-align: center; }
     #miniToast.show { opacity: 1; }
     @keyframes spinOnce { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
     .spin-now { animation: spinOnce 0.55s linear infinite; }
@@ -107,7 +128,7 @@
 <body>
   <header id="mainHeader" class="header-bar">
     <div class="header-logo-wrap">
-      <img src="./Logo.png?v=28" alt="NitoPrint" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
+      <img src="./Logo.png?v=29" alt="NitoPrint" onload="this.classList.add('loaded')" onerror="this.style.display='none'; document.getElementById('logoFallback').style.display='block';" />
       <span id="logoFallback" style="display:none; font-size:20px; font-weight:800; color:#0f172a;">NitoPrint</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
@@ -127,7 +148,7 @@
     <section id="tab-home" class="tab-page active space-y-3">
       <div class="card px-4 py-3.5 flex items-center justify-between gap-2.5">
         <div class="min-w-0">
-          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500"><span>ID Perangkat</span></div>
+          <div class="flex items-center gap-1.5 text-[10px] font-bold tracking-wider uppercase text-slate-500"><span>ID Perangkat Terkunci</span></div>
           <div id="deviceIdText" class="text-[13px] font-extrabold font-mono text-slate-900 truncate mt-0.5">Memuat...</div>
         </div>
         <button type="button" onclick="copyDeviceId()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-50 hover:bg-slate-100 text-slate-700 border border-slate-200 shrink-0">Salin</button>
@@ -164,7 +185,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Cetak Struk Transfer</div>
-            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR AI semua bank/e-wallet</div>
+            <div class="text-[11.5px] text-slate-500">Buka galeri foto &amp; OCR AI semua bank/e-wallet</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -175,7 +196,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Token PLN</div>
-            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR AI token 20 digit</div>
+            <div class="text-[11.5px] text-slate-500">Buka galeri foto &amp; OCR AI token 20 digit</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -186,7 +207,7 @@
           </div>
           <div class="min-w-0 flex-1">
             <div class="text-[14.5px] font-extrabold text-slate-900">Tagihan / PPOB</div>
-            <div class="text-[11.5px] text-slate-500">Pilih gambar dari galeri &amp; OCR AI tagihan/PPOB</div>
+            <div class="text-[11.5px] text-slate-500">Buka galeri foto &amp; OCR AI tagihan/PPOB</div>
           </div>
           <span class="text-slate-400 text-xl font-bold">&rsaquo;</span>
         </button>
@@ -211,12 +232,15 @@
         <div class="space-y-1.5 text-xs">
           <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Perangkat</span><span id="upgDeviceId" class="font-mono font-bold text-slate-900 truncate">-</span></div>
           <div class="flex items-center justify-between gap-2"><span class="text-slate-500">ID Pesanan</span><span id="upgOrderId" class="font-mono font-bold text-slate-900">-</span></div>
-          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">Metode</span><span class="font-mono font-bold text-slate-900">QRIS Payment Gateway</span></div>
+          <div class="flex items-center justify-between gap-2"><span class="text-slate-500">Kanal Gateway</span><span id="upgGatewayLabel" class="font-mono font-bold text-slate-900">QRIS Gateway</span></div>
         </div>
         <div class="rounded-2xl bg-slate-50 border border-dashed border-slate-300 p-4 text-center space-y-2">
           <div class="text-xs font-extrabold text-slate-800">Pembayaran QRIS</div>
-          <img id="upgQrImage" src="" alt="QRIS NitoPrint Pro" class="w-48 h-48 mx-auto rounded-xl border border-slate-200 bg-white object-contain hidden" />
-          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500">Klik <b>Buat Tagihan</b> untuk memunculkan QRIS Payment Gateway.</div>
+          <img id="upgQrImage" src="" alt="QRIS NitoPrint Pro" class="w-52 h-52 mx-auto rounded-xl border border-slate-200 bg-white object-contain hidden" />
+          <div id="upgQrPlaceholder" class="py-7 px-3 text-[11.5px] text-slate-500">Klik <b>Buat Tagihan</b> untuk memunculkan QRIS dari Payment Gateway.</div>
+          <div id="upgCheckoutWrap" class="hidden pt-1">
+            <a id="upgCheckoutLink" href="#" target="_blank" rel="noopener noreferrer" class="inline-flex items-center justify-center w-full py-2 rounded-xl bg-amber-50 text-amber-900 border border-amber-300 text-xs font-extrabold">Buka Halaman Checkout Gateway</a>
+          </div>
         </div>
         <div class="grid grid-cols-2 gap-2">
           <button type="button" onclick="createUpgradeOrder()" class="py-2.5 rounded-xl bg-slate-100 text-slate-800 text-xs font-bold">Buat Tagihan</button>
@@ -234,7 +258,7 @@
         </div>
         <button type="button" onclick="openCategoryWithGallery(state.receipt.category)" class="px-2.5 py-1.5 rounded-lg bg-indigo-50 text-indigo-700 text-[11px] font-bold shrink-0">Ganti Foto</button>
       </div>
-      <input id="fileInput" type="file" accept="image/*" class="hidden" onchange="handleFileInput(event)" />
+      <input id="fileInput" type="file" accept="image/jpeg,image/png,image/webp" class="hidden" onchange="handleFileInput(event)" />
       <div class="receipt-scroll-box"><div id="receiptPreview" class="receipt-thermal"></div></div>
       <div class="grid grid-cols-4 gap-1.5 pt-0.5">
         <button type="button" onclick="openAdminOnlyModal()" class="action-btn bg-white text-slate-900 border border-slate-200"><span>Admin</span></button>
@@ -268,7 +292,9 @@
       </div>
       <div class="card p-4 space-y-3.5">
         <div class="flex items-center gap-3.5">
-          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">Printer</div>
+          <div class="w-12 h-12 rounded-2xl bg-indigo-600 flex items-center justify-center text-white shrink-0">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" /></svg>
+          </div>
           <div class="min-w-0 flex-1">
             <div id="printerTitleText" class="text-[15px] font-extrabold text-slate-900 truncate">Belum ada printer</div>
             <div class="flex items-center gap-2 mt-0.5">
@@ -312,11 +338,23 @@
     </section>
   </main>
 
-  <nav class="bottom-nav">
-    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')"><span>Beranda</span></button>
-    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')"><span>Riwayat</span></button>
-    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')"><span>Printer</span></button>
-    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')"><span>Setelan</span></button>
+  <nav class="bottom-nav" aria-label="Navigasi Utama">
+    <button type="button" class="nav-btn active" data-tab="home" onclick="switchTab('home')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l9-9 9 9M5 10v10a1 1 0 001 1h3a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1h3a1 1 0 001-1V10" /></svg>
+      <span>Beranda</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="history" onclick="switchTab('history')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
+      <span>Riwayat</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="printer" onclick="switchTab('printer')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 9V2h12v7M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2M6 14h12v8H6v-8z" /></svg>
+      <span>Printer</span>
+    </button>
+    <button type="button" class="nav-btn" data-tab="settings" onclick="switchTab('settings')">
+      <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" /><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" /></svg>
+      <span>Setelan</span>
+    </button>
   </nav>
 
   <div id="adminOnlyModal" class="modal-backdrop">
@@ -351,7 +389,7 @@
 
   <div id="aboutModal" class="modal-backdrop">
     <div class="card w-full max-w-sm p-5 text-center space-y-3">
-      <img src="./Logo.png?v=28" alt="NitoPrint" class="h-12 mx-auto object-contain" />
+      <img src="./Logo.png?v=29" alt="NitoPrint" class="h-12 mx-auto object-contain" />
       <p class="text-xs text-slate-600">Aplikasi cetak struk thermal Bluetooth untuk transaksi PPOB dan bukti transfer.</p>
       <div id="aboutStatusText" class="text-[11px] font-bold text-slate-800 bg-slate-100 rounded-lg py-2 px-3">Status ID Perangkat: TRIAL</div>
       <button type="button" onclick="closeModal('aboutModal')" class="w-full py-2 rounded-xl bg-indigo-600 text-white text-xs font-bold">Tutup</button>
@@ -421,18 +459,30 @@
     let activeOrderId = '', licensePollTimer = null, selectedCategory = 'transfer', lockCategoryOnOcr = true;
     let pendingOcrConfirm = null, lastAiErrorMsg = '';
 
+    /* ID perangkat hanya diambil dari Native Android (terkunci hardware/Keystore).
+       Di browser biasa tanpa bridge native, tampilkan penanda non-native agar tidak bisa diakali. */
     function getNativeDeviceId() {
-      try { if (window.NitoPrintNative?.getDeviceId) return String(window.NitoPrintNative.getDeviceId() || '').trim(); } catch (_) {}
+      try {
+        if (window.NitoPrintNative?.getDeviceId) {
+          const id = String(window.NitoPrintNative.getDeviceId() || '').trim();
+          if (/^[A-Z0-9_-]{8,40}$/i.test(id)) return id.toUpperCase();
+        }
+      } catch (_) {}
       return '';
     }
     function resolveDeviceId() {
       const nativeId = getNativeDeviceId();
-      if (nativeId) { localStorage.setItem(KEY_DEVICE_ID, nativeId); return nativeId; }
-      let stored = String(localStorage.getItem(KEY_DEVICE_ID) || '').trim();
-      if (!stored) { stored = 'NP-' + Math.random().toString(36).slice(2, 10).toUpperCase(); localStorage.setItem(KEY_DEVICE_ID, stored); }
-      return stored;
+      if (nativeId) {
+        localStorage.setItem(KEY_DEVICE_ID, nativeId);
+        return nativeId;
+      }
+      return 'WEB-UNBOUND';
+    }
+    function isHardwareBoundDevice() {
+      return resolveDeviceId() !== 'WEB-UNBOUND';
     }
     function readCachedLicense() { try { return JSON.parse(localStorage.getItem(KEY_LICENSE_CACHE) || 'null'); } catch (_) { return null; } }
+
     function formatNow() {
       const d = new Date(), p = n => String(n).padStart(2, '0');
       const months = ['JAN','FEB','MAR','APR','MEI','JUN','JUL','AGU','SEP','OKT','NOV','DES'];
@@ -452,22 +502,9 @@
         tid: '74FFED',
         ref: '-',
         bank: cat === 'token_pln' ? 'PLN PRABAYAR' : (cat === 'tagihan_listrik' ? 'PLN PASCABAYAR' : 'BANK'),
-        rek: '-',
-        meter: '-',
-        name: '-',
-        tariff: 'R1M / 900 VA',
-        kwh: '-',
-        token: '',
-        period: 'DES26',
-        sn: '',
-        amount: 0,
-        admin: 0,
-        status: cat === 'tagihan_listrik' ? 'LUNAS' : 'SUKSES',
-        dateStr: now.short,
-        dateIso: now.isoDate,
-        datePln: now.plnDate,
-        timeHm: now.timeHm,
-        timeHms: now.timeHms
+        rek: '-', meter: '-', name: '-', tariff: 'R1M / 900 VA', kwh: '-', token: '', period: 'DES26', sn: '',
+        amount: 0, admin: 0, status: cat === 'tagihan_listrik' ? 'LUNAS' : 'SUKSES',
+        dateStr: now.short, dateIso: now.isoDate, datePln: now.plnDate, timeHm: now.timeHm, timeHms: now.timeHms
       };
     }
 
@@ -476,7 +513,7 @@
     let state = {
       online: true,
       deviceId: lockedDeviceId,
-      isPro: cachedLic?.device_id === lockedDeviceId ? !!cachedLic.is_pro : false,
+      isPro: cachedLic?.device_id === lockedDeviceId && lockedDeviceId !== 'WEB-UNBOUND' ? !!cachedLic.is_pro : false,
       remaining: cachedLic?.device_id === lockedDeviceId ? (cachedLic.free_remaining ?? 5) : 5,
       expiresAt: cachedLic?.device_id === lockedDeviceId ? (cachedLic.expires_at || '') : '',
       brand: localStorage.getItem(KEY_BRAND) || 'NitoPrint',
@@ -511,43 +548,23 @@
       if (r.category === 'token_pln') {
         const [tok1, tok2] = formatTokenLines(r.token);
         return [
-          center(brand),
-          eq,
-          center('STRUK PEMBELIAN TOKEN LISTRIK'),
-          eq,
-          lr('TANGGAL', r.datePln || now.plnDate),
-          lr('WAKTU', r.timeHm || now.timeHm),
-          dash,
+          center(brand), eq, center('STRUK PEMBELIAN TOKEN LISTRIK'), eq,
+          lr('TANGGAL', r.datePln || now.plnDate), lr('WAKTU', r.timeHm || now.timeHm), dash,
           ...wrapLines(`ID PEL    : ${r.rek || '-'}`),
           ...wrapLines(`NO METER  : ${r.meter || r.rek || '-'}`),
           ...wrapLines(`NAMA      : ${r.name || '-'}`),
           ...wrapLines(`TARIF/DAYA: ${r.tariff || '-'}`),
           ...wrapLines(`JML KWH   : ${r.kwh || '-'}`),
-          dash,
-          center('STROOM / TOKEN'),
-          center(tok1),
-          center(tok2),
-          dash,
-          lr('NOMINAL', `RP ${fmtRp(r.amount)}`),
-          lr('ADMIN', `RP ${fmtRp(r.admin)}`),
-          eq,
-          lr('TOTAL', `RP ${fmtRp(total)}`),
-          eq,
+          dash, center('STROOM / TOKEN'), center(tok1), center(tok2), dash,
+          lr('NOMINAL', `RP ${fmtRp(r.amount)}`), lr('ADMIN', `RP ${fmtRp(r.admin)}`),
+          eq, lr('TOTAL', `RP ${fmtRp(total)}`), eq,
           ...wrapLines(`REF       : ${r.ref || '-'}`),
-          '',
-          center('** TRANSAKSI BERHASIL **'),
-          center(footerNote),
-          center(`TID: ${tid}`)
+          '', center('** TRANSAKSI BERHASIL **'), center(footerNote), center(`TID: ${tid}`)
         ].join('\n');
       }
-
       if (r.category === 'tagihan_listrik') {
         const lines = [
-          center(brand),
-          '',
-          center('STRUK LUNAS'),
-          center(`${r.dateIso || now.isoDate}  ${r.timeHms || now.timeHms}`),
-          dash,
+          center(brand), '', center('STRUK LUNAS'), center(`${r.dateIso || now.isoDate}  ${r.timeHms || now.timeHms}`), dash,
           ...wrapLines(`JENIS LAYANAN  : ${r.bank || 'PLN PASCABAYAR'}`),
           ...wrapLines(`NOMOR PELANGGAN: ${r.rek || '-'}`),
           ...wrapLines(`NAMA PELANGGAN : ${r.name || '-'}`),
@@ -555,26 +572,17 @@
           ...wrapLines(`TARIF/DAYA     : ${r.tariff || '-'}`),
           ...wrapLines(`IDPEL          : ${r.rek || '-'}`),
           ...wrapLines(`NO REF         : ${r.ref || '-'}`),
-          dash,
-          lr('TAGIHAN', `RP ${fmtRp(r.amount)}`),
-          lr('ADMIN', `RP ${fmtRp(r.admin)}`),
-          dash,
+          dash, lr('TAGIHAN', `RP ${fmtRp(r.amount)}`), lr('ADMIN', `RP ${fmtRp(r.admin)}`), dash,
           lr('TOTAL', `RP ${fmtRp(total)}`)
         ];
         if (r.sn) lines.push(...wrapLines(`SN: ${r.sn}`));
         lines.push('', center('** TRANSAKSI BERHASIL **'), center(footerNote), center(`TID: ${tid}`));
         return lines.join('\n');
       }
-
       const isEwallet = r.tx_type === 'ewallet';
       return [
-        center(brand),
-        '',
-        center('BUKTI TRANSAKSI'),
-        center(`${r.dateIso || now.isoDate}  ${r.timeHm || now.timeHm}`),
-        `TID TERMINAL: ${tid}`,
-        ...wrapLines(`NO REF      : ${r.ref || '-'}`),
-        '',
+        center(brand), '', center('BUKTI TRANSAKSI'), center(`${r.dateIso || now.isoDate}  ${r.timeHm || now.timeHm}`),
+        `TID TERMINAL: ${tid}`, ...wrapLines(`NO REF      : ${r.ref || '-'}`), '',
         ...wrapLines(`TRANSAKSI   : ${isEwallet ? 'E-WALLET' : 'TRANSFER BANK'}`),
         ...wrapLines(`${isEwallet ? 'LAYANAN     ' : 'BANK TUJUAN '}: ${r.bank || '-'}`),
         ...wrapLines(`${isEwallet ? 'NO TUJUAN   ' : 'NO REKENING '}: ${r.rek || '-'}`),
@@ -582,100 +590,42 @@
         ...wrapLines(`JUMLAH      : RP ${fmtRp(r.amount)}`),
         ...wrapLines(`BIAYA ADMIN : RP ${fmtRp(r.admin)}`),
         ...wrapLines(`TOTAL       : RP ${fmtRp(total)}`),
-        ...wrapLines(`STATUS      : ${r.status || 'SUKSES'}`),
-        '',
-        center(footerNote)
+        ...wrapLines(`STATUS      : ${r.status || 'SUKSES'}`), '', center(footerNote)
       ].join('\n');
     }
 
     function renderReceipt() {
       const box = document.getElementById('receiptPreview');
       if (!box) return;
-      const r = state.receipt;
-      const total = Number(r.amount || 0) + Number(r.admin || 0);
-      const brand = escHtml((state.brand || 'NitoPrint').toUpperCase());
-      const now = formatNow();
-      const tid = escHtml(r.tid || '74FFED');
-      const footerNote = escHtml(state.footer || DEFAULT_FOOTER);
+      const r = state.receipt, total = Number(r.amount || 0) + Number(r.admin || 0);
+      const brand = escHtml((state.brand || 'NitoPrint').toUpperCase()), now = formatNow();
+      const tid = escHtml(r.tid || '74FFED'), footerNote = escHtml(state.footer || DEFAULT_FOOTER);
       const eqLine = '<div class="rc-eq">================================</div>';
       const kv = (k, v) => `<div class="rc-kv"><span>${escHtml(k)}</span><span>:</span><span class="rc-kv-val">${escHtml(v || '-')}</span></div>`;
       const lrRow = (k, v, isTotal = false) => `<div class="${isTotal ? 'rc-lr-total' : 'rc-lr'}"><span>${escHtml(k)}</span><span>${escHtml(v)}</span></div>`;
 
       if (r.category === 'token_pln') {
         const [tok1, tok2] = formatTokenLines(r.token);
-        box.innerHTML =
-          `<div class="rc-center rc-brand">${brand}</div>` +
-          eqLine +
-          `<div class="rc-center rc-title">STRUK PEMBELIAN TOKEN LISTRIK</div>` +
-          eqLine +
-          lrRow('TANGGAL', r.datePln || now.plnDate) +
-          lrRow('WAKTU', r.timeHm || now.timeHm) +
-          `<div class="rc-dash"></div>` +
-          kv('ID PEL', r.rek) +
-          kv('NO METER', r.meter || r.rek) +
-          kv('NAMA', r.name) +
-          kv('TARIF/DAYA', r.tariff) +
-          kv('JML KWH', r.kwh) +
-          `<div class="rc-dash"></div>` +
-          `<div class="rc-token-lbl">STROOM / TOKEN</div>` +
-          `<div class="rc-token-val">${escHtml(tok1)}<br>${escHtml(tok2)}</div>` +
-          `<div class="rc-dash"></div>` +
-          lrRow('NOMINAL', `RP ${fmtRp(r.amount)}`) +
-          lrRow('ADMIN', `RP ${fmtRp(r.admin)}`) +
-          eqLine +
-          lrRow('TOTAL', `RP ${fmtRp(total)}`, true) +
-          eqLine +
-          kv('REF', r.ref) +
-          `<div class="rc-foot-star">** TRANSAKSI BERHASIL **</div>` +
-          `<div class="rc-foot-note">${footerNote}</div>` +
-          `<div class="rc-meta rc-center">TID: ${tid}</div>`;
+        box.innerHTML = `<div class="rc-center rc-brand">${brand}</div>${eqLine}<div class="rc-center rc-title">STRUK PEMBELIAN TOKEN LISTRIK</div>${eqLine}` +
+          lrRow('TANGGAL', r.datePln || now.plnDate) + lrRow('WAKTU', r.timeHm || now.timeHm) + `<div class="rc-dash"></div>` +
+          kv('ID PEL', r.rek) + kv('NO METER', r.meter || r.rek) + kv('NAMA', r.name) + kv('TARIF/DAYA', r.tariff) + kv('JML KWH', r.kwh) +
+          `<div class="rc-dash"></div><div class="rc-token-lbl">STROOM / TOKEN</div><div class="rc-token-val">${escHtml(tok1)}<br>${escHtml(tok2)}</div><div class="rc-dash"></div>` +
+          lrRow('NOMINAL', `RP ${fmtRp(r.amount)}`) + lrRow('ADMIN', `RP ${fmtRp(r.admin)}`) + eqLine + lrRow('TOTAL', `RP ${fmtRp(total)}`, true) + eqLine +
+          kv('REF', r.ref) + `<div class="rc-foot-star">** TRANSAKSI BERHASIL **</div><div class="rc-foot-note">${footerNote}</div><div class="rc-meta rc-center">TID: ${tid}</div>`;
         return;
       }
-
       if (r.category === 'tagihan_listrik') {
-        box.innerHTML =
-          `<div class="rc-center rc-brand">${brand}</div>` +
-          `<div class="rc-center rc-title" style="margin-top:8px;">STRUK LUNAS</div>` +
-          `<div class="rc-center rc-meta">${escHtml(`${r.dateIso || now.isoDate}  ${r.timeHms || now.timeHms}`)}</div>` +
-          `<div class="rc-dash"></div>` +
-          kv('JENIS LAYANAN', r.bank || 'PLN PASCABAYAR') +
-          kv('NOMOR PELANGGAN', r.rek) +
-          kv('NAMA PELANGGAN', r.name) +
-          kv('PERIODE', r.period) +
-          kv('TARIF/DAYA', r.tariff) +
-          kv('IDPEL', r.rek) +
-          kv('NO REF', r.ref) +
-          `<div class="rc-dash"></div>` +
-          lrRow('TAGIHAN', `RP ${fmtRp(r.amount)}`) +
-          lrRow('ADMIN', `RP ${fmtRp(r.admin)}`) +
-          `<div class="rc-dash"></div>` +
-          lrRow('TOTAL', `RP ${fmtRp(total)}`, true) +
+        box.innerHTML = `<div class="rc-center rc-brand">${brand}</div><div class="rc-center rc-title" style="margin-top:8px;">STRUK LUNAS</div><div class="rc-center rc-meta">${escHtml(`${r.dateIso || now.isoDate}  ${r.timeHms || now.timeHms}`)}</div><div class="rc-dash"></div>` +
+          kv('JENIS LAYANAN', r.bank || 'PLN PASCABAYAR') + kv('NOMOR PELANGGAN', r.rek) + kv('NAMA PELANGGAN', r.name) + kv('PERIODE', r.period) + kv('TARIF/DAYA', r.tariff) + kv('IDPEL', r.rek) + kv('NO REF', r.ref) +
+          `<div class="rc-dash"></div>` + lrRow('TAGIHAN', `RP ${fmtRp(r.amount)}`) + lrRow('ADMIN', `RP ${fmtRp(r.admin)}`) + `<div class="rc-dash"></div>` + lrRow('TOTAL', `RP ${fmtRp(total)}`, true) +
           (r.sn ? `<div class="rc-meta" style="margin-top:4px;">SN: ${escHtml(r.sn)}</div>` : '') +
-          `<div class="rc-foot-star">** TRANSAKSI BERHASIL **</div>` +
-          `<div class="rc-foot-note">${footerNote}</div>` +
-          `<div class="rc-meta rc-center">TID: ${tid}</div>`;
+          `<div class="rc-foot-star">** TRANSAKSI BERHASIL **</div><div class="rc-foot-note">${footerNote}</div><div class="rc-meta rc-center">TID: ${tid}</div>`;
         return;
       }
-
       const isEwallet = r.tx_type === 'ewallet';
-      box.innerHTML =
-        `<div class="rc-center rc-brand">${brand}</div>` +
-        `<div class="rc-center rc-title" style="margin-top:10px;">BUKTI TRANSAKSI</div>` +
-        `<div class="rc-center rc-meta">${escHtml(`${r.dateIso || now.isoDate}  ${r.timeHm || now.timeHm}`)}</div>` +
-        `<div style="margin-top:8px;">` +
-          kv('TID TERMINAL', tid) +
-          kv('NO REF', r.ref) +
-        `</div>` +
-        `<div style="margin-top:10px;">` +
-          kv('TRANSAKSI', isEwallet ? 'E-WALLET' : 'TRANSFER BANK') +
-          kv(isEwallet ? 'LAYANAN' : 'BANK TUJUAN', r.bank) +
-          kv(isEwallet ? 'NO TUJUAN' : 'NO REKENING', r.rek) +
-          kv('PENERIMA', r.name) +
-          kv('JUMLAH', `RP ${fmtRp(r.amount)}`) +
-          kv('BIAYA ADMIN', `RP ${fmtRp(r.admin)}`) +
-          `<div class="rc-kv" style="font-weight:900;"><span>TOTAL</span><span>:</span><span class="rc-kv-val">RP ${fmtRp(total)}</span></div>` +
-          kv('STATUS', r.status || 'SUKSES') +
-        `</div>` +
+      box.innerHTML = `<div class="rc-center rc-brand">${brand}</div><div class="rc-center rc-title" style="margin-top:10px;">BUKTI TRANSAKSI</div><div class="rc-center rc-meta">${escHtml(`${r.dateIso || now.isoDate}  ${r.timeHm || now.timeHm}`)}</div>` +
+        `<div style="margin-top:8px;">${kv('TID TERMINAL', tid)}${kv('NO REF', r.ref)}</div>` +
+        `<div style="margin-top:10px;">${kv('TRANSAKSI', isEwallet ? 'E-WALLET' : 'TRANSFER BANK')}${kv(isEwallet ? 'LAYANAN' : 'BANK TUJUAN', r.bank)}${kv(isEwallet ? 'NO TUJUAN' : 'NO REKENING', r.rek)}${kv('PENERIMA', r.name)}${kv('JUMLAH', `RP ${fmtRp(r.amount)}`)}${kv('BIAYA ADMIN', `RP ${fmtRp(r.admin)}`)}<div class="rc-kv" style="font-weight:900;"><span>TOTAL</span><span>:</span><span class="rc-kv-val">RP ${fmtRp(total)}</span></div>${kv('STATUS', r.status || 'SUKSES')}</div>` +
         `<div class="rc-foot-note" style="margin-top:14px;">${footerNote}</div>`;
     }
 
@@ -709,19 +659,13 @@
 
     function applyParsedReceipt(parsed, allowAutoSwitch = true) {
       if (!parsed || typeof parsed !== 'object') return false;
-      const r = state.receipt;
-      const meta = OCR_TYPE_META[parsed.tx_type] || null;
+      const r = state.receipt, meta = OCR_TYPE_META[parsed.tx_type] || null;
       const nextCat = meta ? meta.cat : (['transfer', 'token_pln', 'tagihan_listrik'].includes(parsed.category) ? parsed.category : r.category);
       if (allowAutoSwitch) r.category = nextCat;
       if (parsed.tx_type) r.tx_type = String(parsed.tx_type).trim();
-
       const cleanBank = String(parsed.bank || '').trim().toUpperCase();
-      if (cleanBank && cleanBank !== 'BANK') {
-        r.bank = cleanBank;
-      } else if (r.category === 'token_pln') {
-        r.bank = 'PLN PRABAYAR';
-      }
-
+      if (cleanBank && cleanBank !== 'BANK') r.bank = cleanBank;
+      else if (r.category === 'token_pln') r.bank = 'PLN PRABAYAR';
       if (parsed.rek) r.rek = String(parsed.rek).trim();
       if (parsed.meter) r.meter = String(parsed.meter).trim();
       if (parsed.name) r.name = String(parsed.name).trim().toUpperCase();
@@ -732,83 +676,32 @@
       if (parsed.sn) r.sn = String(parsed.sn).trim().toUpperCase();
       if (parsed.ref) r.ref = String(parsed.ref).trim().toUpperCase();
       if (parsed.status) r.status = String(parsed.status).trim().toUpperCase();
-
       const adminVal = Number(parsed.admin);
       if (Number.isFinite(adminVal) && adminVal >= 0) r.admin = Math.round(adminVal);
-
-      const amtVal = Number(parsed.amount);
-      const totVal = Number(parsed.total);
-      if (Number.isFinite(amtVal) && amtVal > 0) {
-        r.amount = Math.round(amtVal);
-      } else if (Number.isFinite(totVal) && totVal > r.admin) {
-        r.amount = Math.round(totVal - r.admin);
-      }
-
+      const amtVal = Number(parsed.amount), totVal = Number(parsed.total);
+      if (Number.isFinite(amtVal) && amtVal > 0) r.amount = Math.round(amtVal);
+      else if (Number.isFinite(totVal) && totVal > r.admin) r.amount = Math.round(totVal - r.admin);
       const now = formatNow();
       r.dateStr = now.short; r.dateIso = now.isoDate; r.datePln = now.plnDate; r.timeHm = now.timeHm; r.timeHms = now.timeHms;
-      syncPreviewTitle();
-      renderReceipt();
-      return true;
+      syncPreviewTitle(); renderReceipt(); return true;
     }
 
     function openOcrDetectModal(ocrData) {
-      const modal = document.getElementById('ocrDetectModal');
-      const picker = document.getElementById('ocrTypePicker');
-      if (!modal || !picker) {
-        applyParsedReceipt(ocrData, true);
-        switchTab('preview');
-        return;
-      }
-      let selectedType = OCR_TYPE_META[ocrData?.tx_type]
-        ? ocrData.tx_type
-        : (ocrData?.category === 'token_pln' ? 'token_pln' : (ocrData?.category === 'tagihan_listrik' ? 'tagihan_ppob' : 'transfer_bank'));
-
-      const paintMeta = t => {
-        const m = OCR_TYPE_META[t] || OCR_TYPE_META.transfer_bank;
-        document.getElementById('ocrDetectTitle').textContent = m.title;
-        document.getElementById('ocrDetectSub').textContent = m.sub;
-        document.getElementById('ocrDetectIcon').textContent = m.icon;
-      };
-
-      const adminNum = Number(ocrData?.admin || 0);
-      const amtNum = Number(ocrData?.amount || 0);
-      const totNum = Number(ocrData?.total || 0) > 0 ? Number(ocrData.total) : (amtNum + adminNum);
+      const modal = document.getElementById('ocrDetectModal'), picker = document.getElementById('ocrTypePicker');
+      if (!modal || !picker) { applyParsedReceipt(ocrData, true); switchTab('preview'); return; }
+      let selectedType = OCR_TYPE_META[ocrData?.tx_type] ? ocrData.tx_type : (ocrData?.category === 'token_pln' ? 'token_pln' : (ocrData?.category === 'tagihan_listrik' ? 'tagihan_ppob' : 'transfer_bank'));
+      const paintMeta = t => { const m = OCR_TYPE_META[t] || OCR_TYPE_META.transfer_bank; document.getElementById('ocrDetectTitle').textContent = m.title; document.getElementById('ocrDetectSub').textContent = m.sub; document.getElementById('ocrDetectIcon').textContent = m.icon; };
+      const adminNum = Number(ocrData?.admin || 0), amtNum = Number(ocrData?.amount || 0), totNum = Number(ocrData?.total || 0) > 0 ? Number(ocrData.total) : (amtNum + adminNum);
       document.getElementById('ocrDetectService').textContent = ocrData?.bank || '-';
       document.getElementById('ocrDetectName').textContent = ocrData?.name || '-';
       document.getElementById('ocrDetectTotal').textContent = `Rp ${fmtRp(totNum)}`;
-      picker.classList.add('hidden');
-      picker.classList.remove('grid');
-      paintMeta(selectedType);
-      pendingOcrConfirm = { data: ocrData, selectedType };
-      modal.classList.add('open');
-
-      const finish = typeKey => {
-        const m = OCR_TYPE_META[typeKey] || OCR_TYPE_META.transfer_bank;
-        const merged = { ...(pendingOcrConfirm?.data || {}), tx_type: typeKey, category: m.cat };
-        if (typeKey === 'token_pln' && (!merged.bank || merged.bank === 'BANK')) merged.bank = 'PLN PRABAYAR';
-        modal.classList.remove('open');
-        pendingOcrConfirm = null;
-        applyParsedReceipt(merged, true);
-        switchTab('preview');
-      };
-
+      picker.classList.add('hidden'); picker.classList.remove('grid'); paintMeta(selectedType);
+      pendingOcrConfirm = { data: ocrData, selectedType }; modal.classList.add('open');
+      const finish = typeKey => { const m = OCR_TYPE_META[typeKey] || OCR_TYPE_META.transfer_bank; const merged = { ...(pendingOcrConfirm?.data || {}), tx_type: typeKey, category: m.cat }; if (typeKey === 'token_pln' && (!merged.bank || merged.bank === 'BANK')) merged.bank = 'PLN PRABAYAR'; modal.classList.remove('open'); pendingOcrConfirm = null; applyParsedReceipt(merged, true); switchTab('preview'); };
       document.getElementById('ocrConfirmYes').onclick = () => finish(selectedType);
-      document.getElementById('ocrPickOther').onclick = () => {
-        const isOpen = !picker.classList.contains('hidden');
-        picker.classList.toggle('hidden', isOpen);
-        picker.classList.toggle('grid', !isOpen);
-      };
-      picker.querySelectorAll('[data-pick]').forEach(btn => {
-        btn.onclick = () => {
-          selectedType = btn.getAttribute('data-pick') || selectedType;
-          paintMeta(selectedType);
-          finish(selectedType);
-        };
-      });
-      document.getElementById('ocrCancelModal').onclick = () => {
-        modal.classList.remove('open');
-        pendingOcrConfirm = null;
-      };
+      document.getElementById('ocrPickOther').onclick = () => { const isOpen = !picker.classList.contains('hidden'); picker.classList.toggle('hidden', isOpen); picker.classList.toggle('grid', !isOpen); };
+      picker.querySelectorAll('[data-pick]').forEach(btn => { btn.onclick = () => { selectedType = btn.getAttribute('data-pick') || selectedType; paintMeta(selectedType); finish(selectedType); }; });
+      document.getElementById('ocrCancelModal').onclick = () => { modal.classList.remove('open'); pendingOcrConfirm = null; };
     }
 
     async function fetchGasJson(url, options = {}, timeoutMs = 25000) {
@@ -817,15 +710,11 @@
       try {
         const res = await fetch(url, { redirect: 'follow', cache: 'no-store', ...options, signal: ctrl ? ctrl.signal : undefined });
         const rawText = await res.text();
-        let json = null;
-        try { json = JSON.parse(rawText); } catch (_) {}
+        let json = null; try { json = JSON.parse(rawText); } catch (_) {}
         return { httpOk: res.ok, status: res.status, json, rawText };
       } catch (err) {
-        const isAbort = err && err.name === 'AbortError';
-        return { httpOk: false, status: 0, json: null, rawText: isAbort ? 'timeout' : String(err?.message || err || 'network_error') };
-      } finally {
-        if (timer) clearTimeout(timer);
-      }
+        return { httpOk: false, status: 0, json: null, rawText: err?.name === 'AbortError' ? 'timeout' : String(err?.message || err || 'network_error') };
+      } finally { if (timer) clearTimeout(timer); }
     }
 
     async function runBackendAiOcr(dataUrl, allowAutoSwitch = true) {
@@ -835,27 +724,19 @@
       const base64Data = String(compressed.dataUrl || '').split(',')[1] || '';
       if (!base64Data) { lastAiErrorMsg = 'empty_base64'; return { ok: false, error: 'empty_base64' }; }
       const resp = await fetchGasJson(GAS_LICENSE_URL, {
-        method: 'POST',
-        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({
-          action: 'ocr_receipt',
-          device_id: resolveDeviceId(),
-          category_hint: allowAutoSwitch ? 'auto' : state.receipt.category,
-          mime_type: compressed.mimeType,
-          image_base64: base64Data
-        })
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'ocr_receipt', device_id: resolveDeviceId(), category_hint: allowAutoSwitch ? 'auto' : state.receipt.category, mime_type: compressed.mimeType, image_base64: base64Data })
       }, 45000);
       const json = resp.json;
       if (!resp.httpOk || !json?.ok || !json?.data) {
         const errCode = json?.error || (resp.status ? `http_${resp.status}` : resp.rawText || 'ocr_failed');
-        const detail = json?.detail ? String(json.detail).replace(/\s+/g, ' ').slice(0, 120) : '';
-        lastAiErrorMsg = detail ? `${errCode}: ${detail}` : errCode;
-        return { ok: false, error: errCode, detail };
+        lastAiErrorMsg = json?.detail ? `${errCode}: ${String(json.detail).slice(0, 120)}` : errCode;
+        return { ok: false, error: errCode };
       }
       return { ok: true, data: json.data };
     }
 
-    function parseOcrComprehensive(rawText, allowAutoSwitch = true) {
+    function parseOcrComprehensive(rawText) {
       const text = String(rawText || '').replace(/\r/g, '');
       const lines = text.split('\n').map(l => l.trim()).filter(Boolean);
       const r = { ...defaultReceipt(state.receipt.category), ...state.receipt };
@@ -864,20 +745,13 @@
       if (groupedToken || (/(token|stroom|pln|kwh)/i.test(text) && /\d{20}/.test(text.replace(/\D/g, '')))) {
         const digits = (groupedToken ? groupedToken[1] : text).replace(/\D/g, '').slice(0, 20);
         if (digits.length === 20) { r.token = digits; r.category = 'token_pln'; r.bank = 'PLN PRABAYAR'; txType = 'token_pln'; }
-      } else if (/(tagihan|pascabayar|pdam|bpjs|periode)/i.test(text)) {
-        r.category = 'tagihan_listrik'; txType = 'tagihan_ppob';
-      } else if (/(dana|gopay|ovo|shopeepay|linkaja|isaku)/i.test(text)) {
-        txType = 'ewallet';
-      }
-      const bankMap = [
-        [/\bBCA\b/i, 'BCA'], [/\bBRI\b/i, 'BRI'], [/\bBNI\b/i, 'BNI'], [/\bMANDIRI\b/i, 'MANDIRI'],
-        [/\bBSI\b/i, 'BSI'], [/\bSEABANK\b/i, 'SEABANK'], [/\bJAGO\b/i, 'BANK JAGO'], [/\bNAGARI\b/i, 'BANK NAGARI'],
-        [/\bGOPAY\b/i, 'GOPAY'], [/\bSHOPEEPAY\b/i, 'SHOPEEPAY'], [/\bDANA\b/i, 'DANA'], [/\bOVO\b/i, 'OVO'], [/\bLINKAJA\b/i, 'LINKAJA']
-      ];
+      } else if (/(tagihan|pascabayar|pdam|bpjs|periode)/i.test(text)) { r.category = 'tagihan_listrik'; txType = 'tagihan_ppob'; }
+      else if (/(dana|gopay|ovo|shopeepay|linkaja|isaku)/i.test(text)) { txType = 'ewallet'; }
+      const bankMap = [[/\bBCA\b/i,'BCA'],[/\bBRI\b/i,'BRI'],[/\bBNI\b/i,'BNI'],[/\bMANDIRI\b/i,'MANDIRI'],[/\bBSI\b/i,'BSI'],[/\bSEABANK\b/i,'SEABANK'],[/\bJAGO\b/i,'BANK JAGO'],[/\bNAGARI\b/i,'BANK NAGARI'],[/\bGOPAY\b/i,'GOPAY'],[/\bSHOPEEPAY\b/i,'SHOPEEPAY'],[/\bDANA\b/i,'DANA'],[/\bOVO\b/i,'OVO'],[/\bLINKAJA\b/i,'LINKAJA']];
       for (const [re, label] of bankMap) { if (re.test(text)) { r.bank = label; break; } }
       const refMatch = text.match(/(?:no\.?\s*ref|ref(?:erensi)?|stan|rrn|id\s*trx|transaksi\s*id)[:\s#=-]*([A-Z0-9-]{6,28})/i);
       if (refMatch) r.ref = refMatch[1].replace(/\s+/g, '').toUpperCase();
-      const amounts = lines.flatMap(line => [...line.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)].map(m => ({ line, val: parseRp(m[1]) })).filter(x => x.val >= 1000));
+      const amounts = lines.flatMap(line => [...line.matchAll(/(?:rp\.?\s*|idr\s*)?(\d{1,3}(?:[.,]\d{3})+)/gi)].map(m => ({ line, val: parseRp(m[1]) }))).filter(x => x.val >= 1000);
       const adminItem = amounts.find(x => /(admin|biaya\s*adm|fee)/i.test(x.line));
       if (adminItem) r.admin = adminItem.val;
       const mainItem = amounts.find(x => /(total|jumlah\s*bayar|nominal\s*transfer|bayar)/i.test(x.line) && !/admin/i.test(x.line)) || amounts.filter(x => x.val !== r.admin).sort((a, b) => b.val - a.val)[0];
@@ -902,38 +776,24 @@
       window.setOcrLoading(true, 'Membaca Struk...', 'OCR AI universal...');
       try {
         const aiRes = await runBackendAiOcr(dataUrl, allowAutoSwitch);
-        if (aiRes && aiRes.ok && aiRes.data) {
-          window.setOcrLoading(false);
-          openOcrDetectModal(aiRes.data);
-          return;
-        }
+        if (aiRes?.ok && aiRes.data) { window.setOcrLoading(false); openOcrDetectModal(aiRes.data); return; }
         toast(`OCR AI gagal (${lastAiErrorMsg || 'unknown'}), pakai lokal`);
         window.setOcrLoading(true, 'Membaca Struk...', 'Fallback Tesseract OCR...');
         const pre1 = await preprocessImageForOcr(dataUrl, 'high_contrast');
         let res = await Tesseract.recognize(pre1.dataUrl, 'ind+eng');
         let txt = (res?.data?.text || '').trim();
-        if (txt.length < 25) {
-          const pre2 = await preprocessImageForOcr(dataUrl, 'threshold');
-          res = await Tesseract.recognize(pre2.dataUrl, 'ind+eng');
-          txt = (res?.data?.text || '').trim();
-        }
-        const parsed = parseOcrComprehensive(txt, allowAutoSwitch);
+        if (txt.length < 25) { const pre2 = await preprocessImageForOcr(dataUrl, 'threshold'); res = await Tesseract.recognize(pre2.dataUrl, 'ind+eng'); txt = (res?.data?.text || '').trim(); }
         window.setOcrLoading(false);
-        openOcrDetectModal(parsed);
-      } finally {
-        lockCategoryOnOcr = true;
-        window.setOcrLoading(false);
-        window.NitoPrintNative?.consumeSharedPayload?.();
-      }
+        openOcrDetectModal(parseOcrComprehensive(txt));
+      } finally { lockCategoryOnOcr = true; window.setOcrLoading(false); window.NitoPrintNative?.consumeSharedPayload?.(); }
     }
 
     async function syncLicenseFromServer(action = 'check_license') {
       const devId = resolveDeviceId();
-      if (!GAS_LICENSE_URL || !devId) return null;
+      if (!GAS_LICENSE_URL || !isHardwareBoundDevice()) { applyLicenseUi({ device_id: devId, is_pro: false, free_remaining: 5, about_status: 'Mode Web (Kunci Android diperlukan)' }, false); return null; }
       const url = `${GAS_LICENSE_URL}?action=${encodeURIComponent(action)}&device_id=${encodeURIComponent(devId)}&account_ref=${encodeURIComponent(devId)}`;
       const resp = await fetchGasJson(url, { method: 'GET' }, 15000);
-      const data = resp.json;
-      if (resp.httpOk && data && data.ok) { applyLicenseUi(data, true); return data; }
+      if (resp.httpOk && resp.json?.ok) { applyLicenseUi(resp.json, true); return resp.json; }
       return null;
     }
 
@@ -948,32 +808,52 @@
     };
     document.getElementById('btnRefreshApp')?.addEventListener('click', window.__forceRefreshApp);
 
-    function openUpgradePage() { stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active')); document.getElementById('tab-upgrade').classList.add('active'); document.getElementById('upgDeviceId').textContent = resolveDeviceId(); if (!activeOrderId) createUpgradeOrder(); startLicensePolling(); }
+    function openUpgradePage() {
+      if (!isHardwareBoundDevice()) { toast('Buka lewat aplikasi Android NitoPrint untuk aktivasi PRO'); return; }
+      stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active'));
+      document.getElementById('tab-upgrade').classList.add('active');
+      document.getElementById('upgDeviceId').textContent = resolveDeviceId();
+      if (!activeOrderId) createUpgradeOrder();
+      startLicensePolling();
+    }
     function closeUpgradePage() { stopLicensePolling(); switchTab('home'); }
     function stopLicensePolling() { clearInterval(licensePollTimer); licensePollTimer = null; }
     function startLicensePolling() { stopLicensePolling(); if (GAS_LICENSE_URL) licensePollTimer = setInterval(() => pollLicenseOnce(false), 7000); }
-    function setOrderBadge(s) { const el = document.getElementById('orderStatusBadge'), paid = String(s).toUpperCase() === 'PAID'; el.textContent = paid ? 'LUNAS' : 'MENUNGGU'; el.className = paid ? 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200' : 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200'; }
+    function setOrderBadge(s) {
+      const el = document.getElementById('orderStatusBadge'), paid = ['PAID','SETTLED','SUCCESS'].includes(String(s || '').toUpperCase());
+      el.textContent = paid ? 'LUNAS' : 'MENUNGGU';
+      el.className = paid ? 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200' : 'px-2.5 py-1 rounded-full text-[10.5px] font-extrabold bg-amber-100 text-amber-800 border border-amber-200';
+    }
     async function createUpgradeOrder() {
       const devId = resolveDeviceId();
-      const resp = await fetchGasJson(GAS_LICENSE_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'create_order', device_id: devId, account_ref: devId, payment_method: 'QRIS' }) }, 15000);
+      if (!isHardwareBoundDevice()) { toast('ID perangkat belum terkunci di Android'); return; }
+      const resp = await fetchGasJson(GAS_LICENSE_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'create_order', device_id: devId, account_ref: devId, payment_method: 'QRIS' })
+      }, 20000);
       const d = resp.json;
       if (resp.httpOk && d?.ok) {
         activeOrderId = d.order_id || '';
         document.getElementById('upgOrderId').textContent = activeOrderId;
         document.getElementById('upgAmount').textContent = `Rp ${fmtRp(d.total_amount || 50000)}`;
-        if (d.qr_url) { const img = document.getElementById('upgQrImage'); img.src = d.qr_url; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); }
+        if (d.gateway) document.getElementById('upgGatewayLabel').textContent = String(d.gateway).toUpperCase();
+        const qrSrc = d.qr_url || (d.qr_string ? `https://api.qrserver.com/v1/create-qr-code/?size=300x300&data=${encodeURIComponent(d.qr_string)}` : '');
+        if (qrSrc) { const img = document.getElementById('upgQrImage'); img.src = qrSrc; img.classList.remove('hidden'); document.getElementById('upgQrPlaceholder').classList.add('hidden'); }
+        if (d.checkout_url) { const a = document.getElementById('upgCheckoutLink'); a.href = d.checkout_url; document.getElementById('upgCheckoutWrap').classList.remove('hidden'); }
         setOrderBadge(d.status || 'PENDING');
         toast('Tagihan QRIS dibuat');
       } else { toast(`Gagal buat tagihan: ${d?.error || 'error'}`); }
     }
     async function pollLicenseOnce(fb) { const d = await syncLicenseFromServer('check_license').catch(() => null); if (d?.is_pro) { stopLicensePolling(); setOrderBadge('PAID'); toast('Akun PRO aktif'); closeUpgradePage(); } else if (fb) toast('Belum ada pembayaran masuk'); }
 
+    /* Langsung buka galeri foto tanpa menu pilih aplikasi / kamera */
     function openCategoryWithGallery(cat) {
       selectedCategory = cat || 'transfer';
       lockCategoryOnOcr = false;
       state.receipt = defaultReceipt(selectedCategory);
       syncPreviewTitle();
       renderReceipt();
+      if (window.NitoPrintNative?.openGalleryOnly) { try { window.NitoPrintNative.openGalleryOnly(selectedCategory); return; } catch (_) {} }
       if (window.NitoPrintNative?.openGallery) { try { window.NitoPrintNative.openGallery(selectedCategory); return; } catch (_) {} }
       triggerFallbackFilePicker();
     }
@@ -983,11 +863,26 @@
     window.onNitoPrintImageSelected = p => { if (p?.image) runOcr(p.image, true); };
     window.onNitoPrintShared = p => { if (p?.image) runOcr(p.image, true); };
 
-    const DEFAULT_BANNERS = [{ image: './banner-1.jpeg?v=28' }, { image: './banner-2.jpeg?v=28' }, { image: './banner-3.jpeg?v=28' }];
+    const DEFAULT_BANNERS = [{ image: './banner-1.jpeg?v=29' }, { image: './banner-2.jpeg?v=29' }, { image: './banner-3.jpeg?v=29' }];
+    function preloadBannerImages(items) {
+      items.forEach(it => { if (!it?.image) return; const im = new Image(); im.decoding = 'async'; im.src = it.image; });
+    }
     function renderBannerDots(c) { document.getElementById('bannerDots').innerHTML = Array.from({ length: c }, (_, i) => `<span id="dot${i}" class="h-1.5 rounded-full transition-all ${i === 0 ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'}"></span>`).join(''); }
     function syncBannerDots() { const track = document.getElementById('bannerTrack'), slides = track.querySelectorAll('.banner-slide'); if (!slides.length) return; bannerIdx = Math.min(Math.max(Math.round(track.scrollLeft / Math.max(1, (slides[0].clientWidth || track.clientWidth) + 12)), 0), slides.length - 1); slides.forEach((_, i) => { const d = document.getElementById(`dot${i}`); if (d) d.className = 'h-1.5 rounded-full transition-all ' + (i === bannerIdx ? 'w-5 bg-indigo-600' : 'w-1.5 bg-slate-300'); }); }
-    function renderBannerSlides(items) { const track = document.getElementById('bannerTrack'); if (!track || !Array.isArray(items) || !items.length) return; track.innerHTML = items.map(it => `<div class="banner-slide"><div class="banner-fallback"></div><img src="${String(it?.image || '').trim()}" alt="Banner" loading="eager" decoding="async" onload="this.previousElementSibling.style.opacity='0'" onerror="this.style.display='none'" /></div>`).join(''); renderBannerDots(items.length); clearInterval(bannerTimer); bannerTimer = setInterval(() => { const s = track.querySelectorAll('.banner-slide'); if (s.length <= 1) return; bannerIdx = (bannerIdx + 1) % s.length; track.scrollTo({ left: bannerIdx * ((s[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' }); syncBannerDots(); }, 5000); }
-    async function loadBannersFromJson() { let cached = null; try { cached = JSON.parse(localStorage.getItem(KEY_BANNER_CACHE) || 'null'); } catch (_) {} renderBannerSlides(Array.isArray(cached) && cached.length ? cached : DEFAULT_BANNERS); try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) { localStorage.setItem(KEY_BANNER_CACHE, JSON.stringify(j)); renderBannerSlides(j); } } } catch (_) {} }
+    function renderBannerSlides(items) {
+      const track = document.getElementById('bannerTrack');
+      if (!track || !Array.isArray(items) || !items.length) return;
+      preloadBannerImages(items);
+      track.innerHTML = items.map((it, idx) => `<div class="banner-slide"><div class="banner-fallback"></div><img src="${String(it?.image || '').trim()}" alt="Banner" loading="${idx === 0 ? 'eager' : 'lazy'}" decoding="async" onload="this.classList.add('loaded'); if(this.previousElementSibling) this.previousElementSibling.style.opacity='0';" onerror="this.style.display='none'" /></div>`).join('');
+      renderBannerDots(items.length);
+      clearInterval(bannerTimer);
+      bannerTimer = setInterval(() => { const s = track.querySelectorAll('.banner-slide'); if (s.length <= 1) return; bannerIdx = (bannerIdx + 1) % s.length; track.scrollTo({ left: bannerIdx * ((s[0].clientWidth || track.clientWidth) + 12), behavior: 'smooth' }); syncBannerDots(); }, 5500);
+    }
+    async function loadBannersFromJson() {
+      let cached = null; try { cached = JSON.parse(localStorage.getItem(KEY_BANNER_CACHE) || 'null'); } catch (_) {}
+      renderBannerSlides(Array.isArray(cached) && cached.length ? cached : DEFAULT_BANNERS);
+      try { const res = await fetch(`./banners.json?t=${Date.now()}`, { cache: 'no-store' }); if (res.ok) { const j = await res.json(); if (Array.isArray(j) && j.length) { localStorage.setItem(KEY_BANNER_CACHE, JSON.stringify(j)); renderBannerSlides(j); } } } catch (_) {}
+    }
 
     function switchTab(tab) { stopLicensePolling(); document.querySelectorAll('.tab-page').forEach(el => el.classList.remove('active')); document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active')); document.getElementById(`tab-${tab}`).classList.add('active'); document.querySelector(`.nav-btn[data-tab="${tab}"]`)?.classList.add('active'); if (tab === 'history') renderHistory(); if (tab === 'printer') { requestRealBluetoothDevices(); renderPrinterDevices(); } }
     function closeModal(id) { document.getElementById(id).classList.remove('open'); }
@@ -1010,10 +905,8 @@
       if (r.category === 'token_pln') { r.rek=g('rek','-'); r.meter=g('meter',r.rek); r.bank=g('bank','PLN PRABAYAR'); r.name=g('name','-'); r.tariff=g('tariff',r.tariff); r.kwh=g('kwh',r.kwh); r.token=g('token',''); r.ref=g('ref','-'); r.tid=g('tid','74FFED'); }
       else if (r.category === 'tagihan_listrik') { r.bank=g('bank','PLN PASCABAYAR'); r.rek=g('rek','-'); r.name=g('name','-'); r.period=g('period',r.period); r.tariff=g('tariff',r.tariff); r.ref=g('ref','-'); r.sn=g('sn',''); r.tid=g('tid','74FFED'); }
       else { r.ref=g('ref','-'); r.bank=g('bank','BANK'); r.rek=g('rek','-'); r.name=g('name','-'); r.status=g('status','SUKSES'); r.tid=g('tid','74FFED'); }
-      r.amount = Number(document.getElementById('ed_amount')?.value || 0);
-      r.admin = Number(document.getElementById('ed_admin')?.value || 0);
-      const now = formatNow();
-      r.dateStr = now.short; r.dateIso = now.isoDate; r.datePln = now.plnDate; r.timeHm = now.timeHm; r.timeHms = now.timeHms;
+      r.amount = Number(document.getElementById('ed_amount')?.value || 0); r.admin = Number(document.getElementById('ed_admin')?.value || 0);
+      const now = formatNow(); r.dateStr = now.short; r.dateIso = now.isoDate; r.datePln = now.plnDate; r.timeHm = now.timeHm; r.timeHms = now.timeHms;
       renderReceipt(); closeModal('editAdminModal');
     }
 
@@ -1042,12 +935,12 @@
 
     function applyLicenseUi(info, persist = true) {
       if (!info) return;
-      const finalId = getNativeDeviceId() || state.deviceId || info.device_id || resolveDeviceId();
-      state.deviceId = finalId; localStorage.setItem(KEY_DEVICE_ID, finalId);
-      if (typeof info.is_pro === 'boolean') state.isPro = info.is_pro;
+      const finalId = getNativeDeviceId() || resolveDeviceId();
+      state.deviceId = finalId;
+      if (typeof info.is_pro === 'boolean' && finalId !== 'WEB-UNBOUND') state.isPro = info.is_pro;
       if (info.free_remaining !== undefined && info.free_remaining !== null) state.remaining = Number(info.free_remaining);
       if (info.expires_at) state.expiresAt = info.expires_at;
-      if (persist) { try { localStorage.setItem(KEY_LICENSE_CACHE, JSON.stringify({ device_id: finalId, is_pro: state.isPro, free_remaining: state.remaining, expires_at: state.expiresAt, about_status: info.about_status || '' })); } catch (_) {} }
+      if (persist && finalId !== 'WEB-UNBOUND') { try { localStorage.setItem(KEY_LICENSE_CACHE, JSON.stringify({ device_id: finalId, is_pro: state.isPro, free_remaining: state.remaining, expires_at: state.expiresAt, about_status: info.about_status || '' })); } catch (_) {} }
       document.getElementById('deviceIdText').textContent = finalId;
       document.getElementById('upgDeviceId').textContent = finalId;
       document.getElementById('trialRow').classList.toggle('hidden', state.isPro);
@@ -1062,7 +955,7 @@
     window.onNativePrinterState = (connected, name, address) => { state.printerConnected = !!connected; state.printerName = connected ? (name || 'Printer Bluetooth') : ''; state.printerAddress = connected ? (address || '') : ''; document.getElementById('printerTitleText').textContent = state.printerConnected ? state.printerName : 'Belum ada printer'; document.getElementById('printerMacText').textContent = state.printerAddress || '-'; const dot = document.getElementById('printerDot'), btn = document.getElementById('printerStatusBtn'); if (state.printerConnected) { dot.className = 'radar-dot radar-active bg-emerald-500 text-emerald-500'; btn.textContent = 'Terhubung'; btn.className = 'text-xs font-extrabold text-emerald-600 cursor-default'; } else { dot.className = 'radar-dot bg-rose-500 text-rose-500'; btn.textContent = 'Hubungkan'; btn.className = 'text-xs font-extrabold text-rose-600 hover:underline'; } document.getElementById('btnDisconnectPrinter').disabled = !state.printerConnected; document.getElementById('btnTestPrint').disabled = !state.printerConnected; };
 
     if ('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('./sw.js?v=28').then(reg => { swRegistration = reg; if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }).catch(() => {});
+      navigator.serviceWorker.register('./sw.js?v=29').then(reg => { swRegistration = reg; if (reg.waiting) reg.waiting.postMessage({ type: 'SKIP_WAITING' }); }).catch(() => {});
       let refreshingBySw = false;
       navigator.serviceWorker.addEventListener('controllerchange', () => { if (refreshingBySw || isManualRefreshing) return; refreshingBySw = true; window.location.reload(); });
     }
